@@ -427,8 +427,7 @@ def test_vrid_mops_and_snmp_numeric_index():
     assert st.sets[0][0][0].endswith(".48.1"), f"got {st.sets[0][0][0]}"
 
 
-@pytest.mark.xfail(strict=True, reason="VRRP and VRRP tracking schema index fields lack wire mappings (#411)")
-def test_xfail_vrrp_schema_default_validate():
+def test_vrrp_schema_default_validate():
     engine = FeatureEngine(context={"ifindex_map": {"48": "vlan/3999"}})
     mt = FakeMOPSTransport()
     engine.execute(
