@@ -518,11 +518,34 @@ class MOPSDriver(BaseDriver):
         self._rowstatus_lifecycle(mib, table, rs_field, idx, payload, "update", create_method)
         return True
 
+    def _mops_row_exists(self, mib: str, table: str, rs_field: str, idx: Dict) -> Any:
+        client = getattr(self.transport, "client", None)
+        if not idx:
+            return None
+        query_fields = list(idx.keys()) + [rs_field]
+        if client is not None and hasattr(client, "get_multi"):
+            result = client.get_multi([(mib, table, query_fields)], decode_strings=False)
+        elif hasattr(self.transport, "get_multi"):
+            result = self.transport.get_multi([(mib, table, query_fields)])
+        else:
+            return None
+        if not isinstance(result, dict):
+            return None
+        rows = result.get(mib, {}).get(table, [])
+        if not isinstance(rows, list):
+            return None
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if all(str(row.get(k, "")).strip().lower() == str(v).strip().lower() for k, v in idx.items()):
+                return True
+        return False
+
     def delete_row(self, rs_source: Dict, rs_wire: str, index: Any,
                     index_field: str = None, **kwargs) -> bool:
         """Delete a table row via RowStatus destroy.
 
-        MOPS: POST with RowStatus=6 (destroy).
+        MOPS: POST with RowStatus=6 (destroy). Returns False if row is absent.
         """
         mib = rs_source.get("mib", "")
         table = rs_source.get("table", "")
@@ -530,6 +553,8 @@ class MOPSDriver(BaseDriver):
 
         payload = {rs_field: "6"}  # destroy
         idx = self._resolve_row_index(rs_source, index, index_field)
+        if self._mops_row_exists(mib, table, rs_field, idx) is False:
+            return False
         self.transport._apply_set(mib, table, payload, index=idx)
         return True
 

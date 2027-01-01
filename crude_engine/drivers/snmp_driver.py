@@ -743,52 +743,80 @@ class SNMPDriver(BaseDriver):
                 oid = f"{oid}.{suffix}"
             elif not oid.endswith(".0"):
                 oid += ".0"
+            if (wire_ctx.syntax or "").split("(")[0].strip() == "IpAddress":
+                encoded = self._snmp_ip_address(encoded)
             sets.append((oid, encoded))
 
         if sets:
             self._apply_set_with_lifecycle(sets, index, wire_def)
         return True
 
-    def _resolve_oid_suffix(self, index, index_field=None):
-        """Encode index to OID suffix string. Handles scalar and compound."""
-        if isinstance(index, dict):
-            suffix_parts = []
-            for field, val in index.items():
-                resolved_tag = self._resolve_tag("", {}, attr_name=field)
-                if resolved_tag:
-                    ctx = dict(self.context) if self.context else {}
-                    ctx["_direction"] = "ingress"
-                    val = transforms.resolve(resolved_tag, val, ctx=ctx)
-                part = str(val)
-                if " " in part:
-                    hex_parts = part.split()
-                    if all(len(p) == 2 for p in hex_parts):
-                        try:
-                            part = ".".join(str(int(p, 16)) for p in hex_parts)
-                        except ValueError:
-                            pass
-                suffix_parts.append(part)
-            return ".".join(suffix_parts)
-        if index_field:
-            resolved_tag = self._resolve_tag("", {}, attr_name=index_field)
-            if resolved_tag:
-                ctx = dict(self.context) if self.context else {}
-                ctx["_direction"] = "ingress"
-                index = transforms.resolve(resolved_tag, index, ctx=ctx)
-        idx_str = str(index)
-        if " " in idx_str:
-            parts = idx_str.split()
-            if all(len(p) == 2 for p in parts):
+    _VARLEN_SYNTAXES = frozenset({
+        "InetAddress", "InetAddressIPv4", "InetAddressIPv6",
+        "OCTET STRING", "DisplayString", "SnmpAdminString",
+    })
+    _FIXED_SYNTAXES = frozenset({"MacAddress", "PhysAddress"})
+
+    def _encode_index_part(self, field, val, is_implied=False, index_type=""):
+        resolved_tag = self._resolve_tag("", {}, attr_name=field) if field else ""
+        if resolved_tag:
+            ctx = dict(self.context) if self.context else {}
+            ctx["_direction"] = "ingress"
+            val = transforms.resolve(resolved_tag, val, ctx=ctx)
+        part = str(val)
+        syntax = (self.attr_syntaxes.get(field, "") or "").split("(")[0].strip() if field else ""
+        if " " in part:
+            hex_parts = part.split()
+            if all(len(p) == 2 for p in hex_parts):
                 try:
-                    idx_str = ".".join(str(int(p, 16)) for p in parts)
+                    octets = [str(int(p, 16)) for p in hex_parts]
+                    needs_len = (
+                        not is_implied
+                        and syntax not in self._FIXED_SYNTAXES
+                        and (syntax in self._VARLEN_SYNTAXES or index_type == "inet_address")
+                    )
+                    if needs_len:
+                        return ".".join([str(len(octets))] + octets)
+                    return ".".join(octets)
                 except ValueError:
                     pass
-        return idx_str
+        return part
+
+    def _resolve_oid_suffix(self, index, index_field=None, index_type=""):
+        """Encode index to OID suffix string. Handles scalar and compound."""
+        if isinstance(index, dict):
+            items = list(index.items())
+            suffix_parts = []
+            for i, (field, val) in enumerate(items):
+                is_last_implied = (index_type == "implied_string" and i == len(items) - 1)
+                suffix_parts.append(self._encode_index_part(
+                    field, val, is_implied=is_last_implied, index_type=index_type))
+            return ".".join(suffix_parts)
+        return self._encode_index_part(
+            index_field, index,
+            is_implied=(index_type == "implied_string"),
+            index_type=index_type)
+
+    @staticmethod
+    def _snmp_ip_address(value):
+        import ipaddress
+        import re
+        from pysnmp.proto.rfc1902 import IpAddress
+
+        if isinstance(value, IpAddress):
+            return value
+        if isinstance(value, (bytes, bytearray)):
+            return IpAddress(str(ipaddress.IPv4Address(bytes(value))))
+        text = str(value)
+        if re.fullmatch(r"[0-9a-fA-F]{2}( [0-9a-fA-F]{2}){3}", text):
+            return IpAddress(str(ipaddress.IPv4Address(bytes.fromhex(text))))
+        return IpAddress(str(ipaddress.IPv4Address(text)))
 
     def create_row(self, rs_source: Dict, rs_wire: str, index: Any,
                     fields: Dict, value_maps: Dict = None,
                     index_field: str = None,
                     create_method: str = "createAndWait",
+                    index_type: str = "",
                     **kwargs) -> bool:
         """Create a table row. Wire YAML declares the lifecycle method.
 
@@ -796,7 +824,7 @@ class SNMPDriver(BaseDriver):
         createAndWait: SET RowStatus.index=5, SET fields, SET RowStatus.index=1
         """
         oid_base = rs_source.get("oid", "")
-        idx_str = self._resolve_oid_suffix(index, index_field)
+        idx_str = self._resolve_oid_suffix(index, index_field, index_type=index_type)
         rs_oid = f"{oid_base}.{idx_str}"
 
         # Encode field values through matrix
@@ -811,13 +839,15 @@ class SNMPDriver(BaseDriver):
                 value = transforms.resolve(resolved_tag, value, ctx=ctx)
             # Unsigned syntaxes → Unsigned32 (declared in SNMP.yaml)
             syntax = self.attr_syntaxes.get(field_oid, "")
-            if syntax in unsigned and isinstance(value, (int, str)):
+            if (syntax or "").split("(")[0].strip() == "IpAddress":
+                value = self._snmp_ip_address(value)
+            elif syntax in unsigned and isinstance(value, (int, str)):
                 try:
                     from pysnmp.proto.rfc1902 import Unsigned32
                     value = Unsigned32(int(value))
                 except (ValueError, TypeError):
                     pass
-            sets.append((f"{field_oid}.{index}", value))
+            sets.append((f"{field_oid}.{idx_str}", value))
 
         if create_method == "createAndGo":
             # Single batch: all fields + RowStatus=4
@@ -825,23 +855,24 @@ class SNMPDriver(BaseDriver):
             self.transport._set_oids_sync(*sets)
         else:
             # createAndWait: RowStatus=5, set fields one by one, RowStatus=1
-            # Some tables reject batched field SETs — individual SETs are safest
             self.transport._set_oids_sync((rs_oid, 5))
             for oid_val in sets:
-                try:
-                    self.transport._set_oids_sync(oid_val)
-                except Exception as e:
-                    logger.debug(f"Field SET skipped ({oid_val[0]}): {e}")
+                self.transport._set_oids_sync(oid_val)
             self.transport._set_oids_sync((rs_oid, 1))
         return True
 
-    def delete_row(self, rs_source: Dict, rs_wire: str, index: Any, index_field: str = None, **kwargs) -> bool:
+    def delete_row(self, rs_source: Dict, rs_wire: str, index: Any,
+                    index_field: str = None, index_type: str = "", **kwargs) -> bool:
         """Delete a table row via RowStatus destroy.
 
-        SNMP: SET RowStatus OID.index = 6 (destroy).
+        SNMP: SET RowStatus OID.index = 6 (destroy). Returns False if row is absent.
         """
         oid_base = rs_source.get("oid", "")
-        idx_str = self._resolve_oid_suffix(index, index_field)
+        idx_str = self._resolve_oid_suffix(index, index_field, index_type=index_type)
+        if hasattr(self.transport, "_walk_sync"):
+            existing = self.transport._walk_sync(oid_base)
+            if isinstance(existing, dict) and idx_str not in existing:
+                return False
         rs_oid = f"{oid_base}.{idx_str}"
         self.transport._set_oids_sync((rs_oid, 6))
         return True

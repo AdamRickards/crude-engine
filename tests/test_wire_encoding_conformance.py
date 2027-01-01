@@ -340,8 +340,7 @@ def test_wire_range_boundaries_accept_edges_and_reject_out_of_range():
 # 5. Required #411 defect cases — xfail(strict=True)
 # ---------------------------------------------------------------------------
 
-@pytest.mark.xfail(strict=True, reason="SNMP IMPLIED string index sends literal name instead of ASCII subids (#411)")
-def test_xfail_snmp_implied_string_user():
+def test_snmp_implied_string_user():
     engine = FeatureEngine()
     expected = rfc2578_subids("implied_string", "crudetest1")
 
@@ -354,8 +353,7 @@ def test_xfail_snmp_implied_string_user():
     assert st_del.sets[0][0][0].endswith("." + expected), f"got {st_del.sets[0][0][0]}"
 
 
-@pytest.mark.xfail(strict=True, reason="SNMP IMPLIED string index sends literal trap name instead of ASCII subids (#411)")
-def test_xfail_snmp_implied_string_trap():
+def test_snmp_implied_string_trap():
     engine = FeatureEngine()
     expected = rfc2578_subids("implied_string", "crudetrap")
 
@@ -371,8 +369,7 @@ def test_xfail_snmp_implied_string_trap():
     assert st_del.sets[0][0][0].endswith("." + expected), f"got {st_del.sets[0][0][0]}"
 
 
-@pytest.mark.xfail(strict=True, reason="SNMP TACACS composite index omits InetAddressType and length prefix (#411)")
-def test_xfail_tacacs_snmp_composite_index():
+def test_tacacs_snmp_composite_index():
     engine = FeatureEngine()
     expected = f"{rfc2578_subids('integer', 1)}.{rfc2578_subids('inet_ipv4', '192.0.2.22')}"
     st = FakeSNMPTransport()
@@ -380,8 +377,7 @@ def test_xfail_tacacs_snmp_composite_index():
     assert st.sets[0][0][0].endswith("." + expected), f"got {st.sets[0][0][0]}"
 
 
-@pytest.mark.xfail(strict=True, reason="MOPS delete_tacacs_server drops hm2AgentTacacsServerIpAddrType (#411)")
-def test_xfail_tacacs_mops_delete_includes_addr_type():
+def test_tacacs_mops_delete_includes_addr_type():
     engine = FeatureEngine()
     mt = FakeMOPSTransport(existing_rows={
         "HM2-PLATFORM-TACACSCLIENT-MIB": {
@@ -444,8 +440,7 @@ def test_vrrp_schema_default_validate():
     assert mt2.calls
 
 
-@pytest.mark.xfail(strict=True, reason="Trap linked_tables filter compares schema names to protocol keys and drops all fields (#411)")
-def test_xfail_trap_linked_tables_send_fields():
+def test_trap_linked_tables_send_fields():
     engine = FeatureEngine()
     mt = FakeMOPSTransport()
     engine.execute("create_snmp_trap_dest", "mops", mt, is_setter=True, name="crudetrap", address="192.0.2.30")
@@ -454,8 +449,7 @@ def test_xfail_trap_linked_tables_send_fields():
     assert "snmpTargetParamsSecurityName" in written_cols
 
 
-@pytest.mark.xfail(strict=True, reason="SNMP create_row appends raw index dict to field OID at snmp_driver.py:820 (#411)")
-def test_xfail_snmp_vrrp_field_oid_uses_encoded_suffix():
+def test_snmp_vrrp_field_oid_uses_encoded_suffix():
     engine = FeatureEngine(context={"ifindex_map": {"48": "vlan/3999"}})
     st = FakeSNMPTransport()
     engine.execute(
@@ -469,16 +463,14 @@ def test_xfail_snmp_vrrp_field_oid_uses_encoded_suffix():
         assert "{" not in oid and "}" not in oid, f"dict repr leaked into OID: {oid}"
 
 
-@pytest.mark.xfail(strict=True, reason="SNMP create_row swallows failed createAndWait field SETs and returns True (#411)")
-def test_xfail_snmp_create_row_raises_on_field_set_failure():
+def test_snmp_create_row_raises_on_field_set_failure():
     engine = FeatureEngine()
     st = FakeSNMPTransport(fail_oid_prefix="1.3.6.1.4.1.248.11.23.1.5.10.1.2")
     with pytest.raises(RuntimeError):
         engine.execute("create_syslog_server", "snmp", st, is_setter=True, server_index=1, ip="192.0.2.10")
 
 
-@pytest.mark.xfail(strict=True, reason="delete_row returns True even when target row does not exist (#411)")
-def test_xfail_delete_missing_returns_false():
+def test_delete_missing_returns_false():
     engine = FeatureEngine()
     st = FakeSNMPTransport(walk_rows={"1.3.6.1.4.1.248.11.23.1.5.10.1.7": {}})
     res_snmp = engine.execute("delete_syslog_server", "snmp", st, is_setter=True, server_index=8)
@@ -487,3 +479,48 @@ def test_xfail_delete_missing_returns_false():
     mt = FakeMOPSTransport(existing_rows={})
     res_mops = engine.execute("delete_syslog_server", "mops", mt, is_setter=True, server_index=8)
     assert res_mops is False
+
+
+@pytest.mark.parametrize("address", ["172.31.213.1", "192.0.2.10"])
+def test_snmp_vrrp_primary_ip_uses_ipaddress(address, monkeypatch):
+    from unittest.mock import MagicMock
+    from pyasn1.codec.ber import encoder
+    from pysnmp.proto.rfc1902 import IpAddress
+
+    try:
+        import napalm.base.exceptions  # noqa: F401
+    except ImportError:
+        nb = MagicMock()
+        nb.ConnectionException = type("ConnectionException", (Exception,), {})
+        monkeypatch.setitem(sys.modules, "napalm", MagicMock())
+        monkeypatch.setitem(sys.modules, "napalm.base", MagicMock())
+        monkeypatch.setitem(sys.modules, "napalm.base.exceptions", nb)
+    from crude_engine.drivers.snmp_transport import SNMPHIOS
+
+    transport = SNMPHIOS("192.0.2.1", "test", "", 1)
+    encoded = []
+
+    async def capture(*pairs):
+        encoded.extend(pairs)
+
+    transport._set_oids = capture
+    st = FakeSNMPTransport()
+    st._set_oids_sync = transport._set_oids_sync
+    engine = FeatureEngine(context={"ifindex_map": {"48": "vlan/3999"}})
+    try:
+        result = engine.execute(
+            "create_vrrp", "snmp", st, is_setter=True,
+            index={"ifIndex": 48, "vrrpOperVrId": 1},
+            interface="vlan/3999", vrid=1, primary_ip=address,
+        )
+    finally:
+        transport.close()
+
+    assert result is True
+    values = dict(encoded)
+    primary = values["1.3.6.1.2.1.68.1.3.1.8.48.1"]
+    assert isinstance(primary, IpAddress)
+    assert bytes(primary) == ipaddress.IPv4Address(address).packed
+    assert encoder.encode(primary) == b"\x40\x04" + ipaddress.IPv4Address(address).packed
+    assert values["1.3.6.1.2.1.68.1.3.1.15.48.1"] == 1
+    assert encoder.encode(values["1.3.6.1.2.1.68.1.3.1.15.48.1"]) == b"\x02\x01\x01"
