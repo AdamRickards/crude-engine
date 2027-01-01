@@ -385,6 +385,7 @@ attributes:
           index_field: vrrpOperVrId
           index_fields: *id002
     create_method: createAndWait
+    index_type: composite
   vrrpoperstate:
     syntax: INTEGER
     type: integer
