@@ -1914,6 +1914,35 @@ class FeatureEngine:
             raise ValueError("DELETE requires 'index' parameter")
         return index
 
+    def _is_row_index_attr(self, kwarg_name, attr_ref, method_def, schema_attrs, protocol):
+        """True when the kwarg is the row index, which addresses the row and is not a written field."""
+        if kwarg_name == method_def.get("index_key") or kwarg_name in (method_def.get("index_fields") or []):
+            return True
+        row_status_name = method_def.get("row_status")
+        linked = method_def.get("linked_tables")
+        if not row_status_name and linked:
+            row_status_name = linked[0].get("row_status")
+        rs_ref = schema_attrs.get(row_status_name or "", {})
+        if not isinstance(rs_ref, dict) or not rs_ref.get("wire"):
+            return False
+        rs_ctx = self._gate2_resolve(row_status_name or "", rs_ref, protocol, validate=False)
+        wire_attrs = rs_ctx.wire_def.get("attributes", {})
+        rs_names = [row_status_name] + [t.get("row_status") for t in (linked or []) if isinstance(t, dict)]
+        names = set()
+        for rs_name in rs_names:
+            ref = schema_attrs.get(rs_name or "", {})
+            wire = str(ref.get("wire", "")).lower() if isinstance(ref, dict) else ""
+            for src in (wire_attrs.get(wire, {}).get("sources", {}) or {}).values():
+                if isinstance(src, dict) and "read" in src:
+                    src = src["read"]
+                if not isinstance(src, dict):
+                    continue
+                if src.get("index_field") and src.get("index_field") != "_enumerate":
+                    names.add(str(src["index_field"]).lower())
+                for f in src.get("index_fields") or []:
+                    names.add(str(f).lower())
+        return str(attr_ref.get("wire", "")).lower() in names
+
     def _build_crud_payload(self, method_def, schema_attrs, protocol,
                             kwargs, validate, trace):
         """Build wire field payload for CREATE: merge defaults, assemble, translate, gate2."""
@@ -1932,8 +1961,11 @@ class FeatureEngine:
             wire_source = attr_ref.get("source", "")
             if not wire_name or not wire_source:
                 continue
+            if self._is_row_index_attr(kwarg_name, attr_ref, method_def, schema_attrs, protocol):
+                continue
             wire_ctx = self._gate2_resolve(
-                kwarg_name, attr_ref, protocol, validate=False)
+                kwarg_name, attr_ref, protocol,
+                validate and protocol in ("mops", "snmp"))
             value = self._translate(kwarg_name, attr_ref, "ingress", value,
                                     self.context, trace=trace)
             if validate:
