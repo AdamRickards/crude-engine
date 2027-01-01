@@ -1790,7 +1790,8 @@ class FeatureEngine:
             method_def, schema_attrs, protocol, transport,
             index, payload, trace, **kwargs)
 
-    def _resolve_compound_index(self, method_def, schema_attrs, protocol, kwargs):
+    def _resolve_compound_index(self, method_def, schema_attrs, protocol, kwargs,
+                                scalar_index=None):
         """Resolve compound index from wire index_fields declaration.
 
         Used by both create and delete. Returns compound dict or None.
@@ -1812,18 +1813,29 @@ class FeatureEngine:
         if isinstance(rs_proto, dict) and "read" in rs_proto:
             rs_proto = rs_proto["read"]
         compound_fields = rs_proto.get("index_fields", []) if isinstance(rs_proto, dict) else []
+        primary_idx_field = rs_proto.get("index_field", "") if isinstance(rs_proto, dict) else ""
+        if not compound_fields:
+            for src in (rs_attr.get("sources") or {}).values():
+                s_read = src.get("read", src) if isinstance(src, dict) else {}
+                if isinstance(s_read, dict) and s_read.get("index_fields"):
+                    compound_fields = s_read["index_fields"]
+                    primary_idx_field = s_read.get("index_field", "")
+                    break
         if not compound_fields:
             return None
         merged = dict(method_def.get("defaults", {}))
         merged.update(kwargs)
         compound = {}
         for wire_field in compound_fields:
+            val = None
             for attr_name, attr_ref in schema_attrs.items():
                 if isinstance(attr_ref, dict) and attr_ref.get("wire", "").lower() == wire_field.lower():
                     val = merged.get(attr_name)
-                    if val is not None:
-                        compound[wire_field] = val
                     break
+            if val is None and scalar_index is not None and primary_idx_field and wire_field.lower() == primary_idx_field.lower():
+                val = scalar_index
+            if val is not None:
+                compound[wire_field] = val
         return compound if compound else None
 
     def _resolve_crud_index_create(self, method_def, schema_attrs,
@@ -1910,6 +1922,11 @@ class FeatureEngine:
         # Compound index from wire index_fields (same helper as create)
         if index is None:
             index = self._resolve_compound_index(method_def, schema_attrs, protocol, kwargs)
+        elif not isinstance(index, dict):
+            compound = self._resolve_compound_index(
+                method_def, schema_attrs, protocol, kwargs, scalar_index=index)
+            if compound:
+                index = compound
         if index is None:
             raise ValueError("DELETE requires 'index' parameter")
         return index
@@ -1953,6 +1970,7 @@ class FeatureEngine:
         fields = {}
         attr_types = {}
         attr_syntaxes = {}
+        schema_to_proto = {}
         for kwarg_name, value in merged.items():
             attr_ref = schema_attrs.get(kwarg_name)
             if not attr_ref or not isinstance(attr_ref, dict):
@@ -1977,9 +1995,10 @@ class FeatureEngine:
             fields[field_name] = value
             attr_types[field_name] = wire_ctx.schema_type
             attr_syntaxes[field_name] = wire_ctx.syntax
+            schema_to_proto[kwarg_name] = field_name
 
         return {"fields": fields, "attr_types": attr_types,
-                "attr_syntaxes": attr_syntaxes}
+                "attr_syntaxes": attr_syntaxes, "schema_to_proto": schema_to_proto}
 
     def _dispatch_crud_create(self, method_def, schema_attrs, protocol, transport,
                               index, payload, trace, **kwargs):
@@ -2027,12 +2046,18 @@ class FeatureEngine:
 
         driver = self._get_driver(protocol, transport, attr_types, attr_syntaxes)
 
+        schema_to_proto = payload.get("schema_to_proto", {})
+        create_kw = dict(method_def.get("defaults", {}))
+        create_kw.update(kwargs)
+
         # Linked tables: per-table context resolution
         if linked:
             for table_def in linked:
                 lt = self._resolve_rs_context(table_def["row_status"], schema_attrs, protocol)
-                lt_at = {lt["rs_wire"]: lt["rs_attr"].get("type", "")}
-                lt_as = {lt["rs_wire"]: lt["rs_attr"].get("syntax", "")}
+                lt_at = dict(attr_types)
+                lt_as = dict(attr_syntaxes)
+                lt_at[lt["rs_wire"]] = lt["rs_attr"].get("type", "")
+                lt_as[lt["rs_wire"]] = lt["rs_attr"].get("syntax", "")
                 # Register index field syntax/type so driver can CRUDE-encode
                 lt_idx_fields = list(index.keys()) if isinstance(index, dict) else ([lt["idx_field"]] if lt["idx_field"] else [])
                 for ifield in lt_idx_fields:
@@ -2046,14 +2071,19 @@ class FeatureEngine:
                         lt_as[ipf] = iw.get("syntax", "")
                 lt_driver = self._get_driver(protocol, transport, lt_at, lt_as)
                 f_filter = set(table_def.get("fields", []))
-                filtered = {k: v for k, v in fields.items() if k in f_filter} if f_filter else fields
+                proto_filter = {schema_to_proto.get(f, f) for f in f_filter}
+                filtered = {k: v for k, v in fields.items() if k in proto_filter} if f_filter else fields
                 lt_driver.create_row(lt["rs_proto"], lt["rs_wire"], encoded_index, filtered,
                                      lt["value_maps"], index_field=lt["idx_field"],
-                                     create_method=lt["create_method"])
+                                     create_method=lt["create_method"],
+                                     index_type=lt["rs_attr"].get("index_type", ""),
+                                     **create_kw)
             return True
         return driver.create_row(ctx["rs_proto"], ctx["rs_wire"], encoded_index, fields,
                                  ctx["value_maps"], index_field=idx_field,
-                                 create_method=ctx["create_method"])
+                                 create_method=ctx["create_method"],
+                                 index_type=ctx["rs_attr"].get("index_type", ""),
+                                 **create_kw)
 
     def _dispatch_crud_delete(self, method_def, schema_attrs, protocol, transport,
                               index, trace, **kwargs):
@@ -2093,6 +2123,7 @@ class FeatureEngine:
 
         # Linked tables: per-table context resolution
         if linked:
+            deleted = False
             for table_def in linked:
                 lt = self._resolve_rs_context(table_def["row_status"], schema_attrs, protocol)
                 lt_at = {lt["rs_wire"]: lt["rs_attr"].get("type", "")}
@@ -2109,11 +2140,16 @@ class FeatureEngine:
                         lt_at[ipf] = iw.get("type", "")
                         lt_as[ipf] = iw.get("syntax", "")
                 lt_driver = self._get_driver(protocol, transport, lt_at, lt_as)
-                lt_driver.delete_row(lt["rs_proto"], lt["rs_wire"], encoded_index,
-                                     index_field=lt["idx_field"], **kwargs)
-            return True
+                if lt_driver.delete_row(lt["rs_proto"], lt["rs_wire"], encoded_index,
+                                        index_field=lt["idx_field"],
+                                        index_type=lt["rs_attr"].get("index_type", ""),
+                                        **kwargs):
+                    deleted = True
+            return deleted
         return driver.delete_row(ctx["rs_proto"], ctx["rs_wire"], encoded_index,
-                                 index_field=idx_field, **kwargs)
+                                 index_field=idx_field,
+                                 index_type=ctx["rs_attr"].get("index_type", ""),
+                                 **kwargs)
 
     # ==================================================================
     # INFRASTRUCTURE — Loading, caching, index encoding
@@ -2166,12 +2202,19 @@ class FeatureEngine:
         """Find the index_field name from wire attr sources."""
         if rs_wire:
             wa = wire_attrs.get(rs_wire, {})
-            ps = wa.get("sources", {}).get(protocol, {})
+            sources = wa.get("sources", {})
+            ps = sources.get(protocol, {})
             src = ps.get("read", ps) if isinstance(ps, dict) else {}
             if isinstance(src, dict):
                 idx_f = src.get("index_field", "")
                 if idx_f and idx_f != "_enumerate":
                     return idx_f
+            for alt in sources.values():
+                alt_src = alt.get("read", alt) if isinstance(alt, dict) else {}
+                if isinstance(alt_src, dict):
+                    idx_f = alt_src.get("index_field", "")
+                    if idx_f and idx_f != "_enumerate":
+                        return idx_f
         for wa in wire_attrs.values():
             if not isinstance(wa, dict):
                 continue
