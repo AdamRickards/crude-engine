@@ -743,6 +743,8 @@ class SNMPDriver(BaseDriver):
                 oid = f"{oid}.{suffix}"
             elif not oid.endswith(".0"):
                 oid += ".0"
+            if (wire_ctx.syntax or "").split("(")[0].strip() == "IpAddress":
+                encoded = self._snmp_ip_address(encoded)
             sets.append((oid, encoded))
 
         if sets:
@@ -795,6 +797,21 @@ class SNMPDriver(BaseDriver):
             is_implied=(index_type == "implied_string"),
             index_type=index_type)
 
+    @staticmethod
+    def _snmp_ip_address(value):
+        import ipaddress
+        import re
+        from pysnmp.proto.rfc1902 import IpAddress
+
+        if isinstance(value, IpAddress):
+            return value
+        if isinstance(value, (bytes, bytearray)):
+            return IpAddress(str(ipaddress.IPv4Address(bytes(value))))
+        text = str(value)
+        if re.fullmatch(r"[0-9a-fA-F]{2}( [0-9a-fA-F]{2}){3}", text):
+            return IpAddress(str(ipaddress.IPv4Address(bytes.fromhex(text))))
+        return IpAddress(str(ipaddress.IPv4Address(text)))
+
     def create_row(self, rs_source: Dict, rs_wire: str, index: Any,
                     fields: Dict, value_maps: Dict = None,
                     index_field: str = None,
@@ -822,7 +839,9 @@ class SNMPDriver(BaseDriver):
                 value = transforms.resolve(resolved_tag, value, ctx=ctx)
             # Unsigned syntaxes → Unsigned32 (declared in SNMP.yaml)
             syntax = self.attr_syntaxes.get(field_oid, "")
-            if syntax in unsigned and isinstance(value, (int, str)):
+            if (syntax or "").split("(")[0].strip() == "IpAddress":
+                value = self._snmp_ip_address(value)
+            elif syntax in unsigned and isinstance(value, (int, str)):
                 try:
                     from pysnmp.proto.rfc1902 import Unsigned32
                     value = Unsigned32(int(value))

@@ -85,8 +85,12 @@ attributes:
     source: platform-routing
   # --- Per-instance index fields (decomposed from compound walk suffix) ---
   interface:
+    wire: ifindex
+    source: vrrp
     value_map: ifindex
-  vrid: {}
+  vrid:
+    wire: vrrpopervrid
+    source: vrrp
   admin_state:
     wire: vrrpoperadminstate
     source: vrrp
@@ -149,9 +153,15 @@ attributes:
     source: vrrp
   # --- Tracking (hm2AgentVrrpTrackingEntry, 3-part compound index) ---
   track_interface:
+    wire: hm2agentvrrptrackifindex
+    source: platform-routing
     value_map: ifindex
-  track_vrid: {}
-  track_name: {}
+  track_vrid:
+    wire: hm2agentvrrptrackvrid
+    source: platform-routing
+  track_name:
+    wire: hm2agentvrrptrackid
+    source: platform-routing
   decrement:
     wire: hm2agentvrrptrackdecrement
     source: platform-routing

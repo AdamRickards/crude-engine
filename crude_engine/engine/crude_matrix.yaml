@@ -52,6 +52,14 @@ InetPortNumber:
 VlanIndex:
   integer: crude_numeric
   float: crude_numeric
+VlanId:
+  integer: crude_numeric
+  float: crude_numeric
+  string: crude_numeric
+VrId:
+  integer: crude_numeric
+  float: crude_numeric
+  string: crude_numeric
 VlanIdOrNone:
   integer: crude_numeric
   float: crude_numeric
