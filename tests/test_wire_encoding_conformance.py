@@ -383,7 +383,17 @@ def test_xfail_tacacs_snmp_composite_index():
 @pytest.mark.xfail(strict=True, reason="MOPS delete_tacacs_server drops hm2AgentTacacsServerIpAddrType (#411)")
 def test_xfail_tacacs_mops_delete_includes_addr_type():
     engine = FeatureEngine()
-    mt = FakeMOPSTransport()
+    mt = FakeMOPSTransport(existing_rows={
+        "HM2-PLATFORM-TACACSCLIENT-MIB": {
+            "hm2AgentTacacsServerEntry": [
+                {
+                    "hm2AgentTacacsServerIpAddrType": "1",
+                    "hm2AgentTacacsServerIpAddress": "c0 00 02 16",
+                    "hm2AgentTacacsServerStatus": "1",
+                }
+            ]
+        }
+    })
     engine.execute("delete_tacacs_server", "mops", mt, is_setter=True, index="192.0.2.22")
     assert mt.calls[0]["index"] == {
         "hm2AgentTacacsServerIpAddrType": "1",
