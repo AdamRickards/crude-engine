@@ -401,16 +401,14 @@ def test_xfail_tacacs_mops_delete_includes_addr_type():
     }
 
 
-@pytest.mark.xfail(strict=True, reason="VlanId typed as string with no matrix row encodes 3999 as ASCII hex (#411)")
-def test_xfail_vlanid_mops_numeric_index():
+def test_vlanid_mops_numeric_index():
     engine = FeatureEngine()
     mt = FakeMOPSTransport()
     engine.execute("create_router_vri", "mops", mt, is_setter=True, vri_vlan_id=3999)
     assert mt.calls[0]["index"] == {"hm2AgentSwitchIpVlanId": "3999"}
 
 
-@pytest.mark.xfail(strict=True, reason="VrId typed as string with no matrix row encodes 1 as ASCII hex 31 (#411)")
-def test_xfail_vrid_mops_and_snmp_numeric_index():
+def test_vrid_mops_and_snmp_numeric_index():
     engine = FeatureEngine(context={"ifindex_map": {"48": "vlan/3999"}})
     mt = FakeMOPSTransport()
     engine.execute(
