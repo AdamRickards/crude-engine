@@ -152,12 +152,14 @@ def test_integer_index_value_stays_integer():
 
 
 def test_integer_index_value_rejects_non_numeric_suffix():
-    """Ifn't: a sibling suffix that is not numeric is dropped rather than returned as an index value."""
-    out = _gather(
-        "hm2devmgmtswfileidx",
-        INT_SOURCE,
-        {"1.2.x": "9"},
-        "Integer32",
-        "integer",
-    )
-    assert out["hm2devmgmtswfileidx"] == {}
+    """Ifn't: a sibling suffix that is not numeric raises ConversionError naming the OID and INDEX shape."""
+    with pytest.raises(ConversionError, match="rfc_index") as exc:
+        _gather(
+            "hm2devmgmtswfileidx",
+            INT_SOURCE,
+            {"1.2.x": "9"},
+            "Integer32",
+            "integer",
+        )
+    assert INT_SOURCE["oid"] in str(exc.value)
+    assert "INDEX" in str(exc.value)
