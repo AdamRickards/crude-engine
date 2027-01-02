@@ -103,6 +103,7 @@ RULES = {
     'method_known_keys': 'SCHEMA_MODEL Method-Level Keys tables',
     'method_verb_matches_type': 'SCHEMA_MODEL How It Fits Together: get_=Read, set_/activate_=Update, create_/delete_=lifecycle, clear_/reset=Execute',
     'execute_is_mib_action': 'SCHEMA_MODEL Execute Methods: no defaults; fields bound to writable MIB action objects whose readback is idle/noop/other',
+    'execute_declares_trigger': 'WIRE_SPEC Execute triggers: every execute field declares a wire trigger that resolves to a MIB enum label of its action object',
     'read_has_defaults': 'SCHEMA_MODEL Read Methods: defaults MUST',
     'defaults_keys_are_attributes': 'SCHEMA_MODEL principle 2: every defaults key MUST exist as an attribute (feature-level or method-scoped)',
     'dict_placeholder_declared': 'SCHEMA_MODEL Sub-tables: a dict placeholder in defaults is populated by sub_tables or a dict-valued attribute',
@@ -466,6 +467,88 @@ def check_execute(fname, mn, d, attrs, wire, mibs, add):
                     f'{field} is not a writable MIB action with idle/noop readback')
 
 
+# SNMPv2-TC (RFC 2579) is imported by vendor MIBs and is not part of the local MIB set.
+# Used only to resolve execute triggers; a locally loaded textual convention takes precedence.
+STANDARD_TRIGGER_ENUMS = {
+    'TruthValue': [('true', 1), ('false', 2)],
+}
+
+
+def trigger_enum(objs, tcs, field):
+    syn, labels = mib_enum(objs, tcs, field, None)
+    if labels:
+        return labels
+    body = objs.get(field.lower()) if field else None
+    if body is None or syn in tcs:
+        return None
+    if syn in STANDARD_TRIGGER_ENUMS:
+        return STANDARD_TRIGGER_ENUMS[syn]
+    # Other imported standard textual conventions, when pysnmp is installed.
+    try:
+        from pysnmp.smi import builder
+    except ImportError:
+        return None
+    mb = builder.MibBuilder()
+    for module in ('SNMPv2-TC', 'SNMP-FRAMEWORK-MIB', 'INET-ADDRESS-MIB'):
+        try:
+            tc, = mb.import_symbols(module, syn)
+            named = tc.namedValues
+            out = [(name, int(value)) for name, value in named.items()]
+            if out:
+                return out
+        except Exception:
+            continue
+    return None
+
+
+def check_execute_trigger(fname, mn, d, attrs, wire, mibs, add):
+    objs, tcs = mibs
+    rule = 'execute_declares_trigger'
+    fields = d.get('fields')
+    if not isinstance(fields, list) or not fields:
+        add(rule, fname, mn, detail='execute declares no field for a trigger')
+        return
+    ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+    for an in fields:
+        ad = merged(an, attrs, ma) if isinstance(an, str) else None
+        if not isinstance(ad, dict) or not ad.get('wire') or not ad.get('source'):
+            add(rule, fname, mn, str(an), 'execute field has no wire + source for a trigger')
+            continue
+        wa = wire_attr(wire, ad['source'], ad['wire'])
+        if not isinstance(wa, dict):
+            add(rule, fname, mn, an, 'execute field wire not found')
+            continue
+        if 'trigger' not in wa:
+            add(rule, fname, mn, an, f"wire {ad['wire']} declares no trigger")
+            continue
+        field = mib_field(wa) or str(ad['wire'])
+        declarations = [('', wa['trigger'])]
+        for key, data in wire.items():
+            if isinstance(key, str) and '/' in key and key.split('/', 1)[1] == ad['source']:
+                over = ((data or {}).get('attributes') or {}).get(ad['wire'])
+                if isinstance(over, dict) and over is not wa and 'trigger' in over:
+                    declarations.append((f'{key}: ', over['trigger']))
+        labels = trigger_enum(objs, tcs, field) if objs else None
+        for prefix, trigger in declarations:
+            if not isinstance(trigger, str) or not trigger:
+                add(rule, fname, mn, an,
+                    f'{prefix}trigger {trigger!r} must be a MIB enum label (quote boolean names)')
+            elif objs and not labels:
+                add(rule, fname, mn, an, f'{prefix}{field} has no resolvable MIB enum')
+            elif objs and trigger not in dict(labels):
+                add(rule, fname, mn, an,
+                    f'{prefix}trigger {trigger!r} is not a MIB enum label of {field} '
+                    f'{[name for name, _ in labels]}')
+            elif objs and trigger.lower() in ('other', 'idle', 'noop', 'no-op', 'none', 'ready', 'false'):
+                # Reject the idle value only when the MIB itself identifies it as such.
+                desc = mib_description(objs.get(field.lower(), ''))
+                readback = re.search(
+                    r"(?:returns?\s+(?:a\s+value\s+of\s+)?)['\"]?" + re.escape(trigger) + r"(?![\w-])",
+                    desc, re.I)
+                if readback:
+                    add(rule, fname, mn, an, f'{prefix}trigger {trigger!r} is the idle readback of {field}')
+
+
 def check_schema(fname, schema, wire, mibs):
     objs, tcs = mibs
     f = []
@@ -551,6 +634,7 @@ def check_schema(fname, schema, wire, mibs):
 
         if t == 'execute':
             check_execute(fname, mn, d, attrs, wire, mibs, add)
+            check_execute_trigger(fname, mn, d, attrs, wire, mibs, add)
 
         # An explicit upsert of a documented one-shot action is misclassified.
         if t == 'upsert' and objs and isinstance(d.get('fields'), list):

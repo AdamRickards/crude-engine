@@ -77,6 +77,23 @@ The `access:` tag dictates the requirement for a `write:` block:
           field: sysContact
 ```
 
+#### Execute triggers
+An action attribute used by a schema method of `type: execute` MUST declare `trigger:` alongside `syntax`, `type` and `access`. The value is the exact MIB enum label that performs the action, never a numeric value or the idle readback label. If the attribute's SYNTAX is a textual convention, the label comes from that convention's enumeration. Quote labels such as `'true'` so YAML keeps them as strings.
+
+```yaml
+  hm2devmgmtactionflushportstats:
+    syntax: INTEGER
+    type: integer
+    access: ru
+    trigger: flushPortStats    # other(1), flushPortStats(2)
+
+  hm2autodisableintfreset:
+    syntax: TruthValue
+    type: boolean
+    access: ru
+    trigger: 'true'            # TruthValue: true(1), false(2)
+```
+
 ---
 
 ## 4. Schema YAML Specification (`schemas/*.yaml`)

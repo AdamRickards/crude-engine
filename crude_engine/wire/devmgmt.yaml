@@ -404,6 +404,7 @@ attributes:
     syntax: TruthValue
     type: boolean
     access: ru
+    trigger: 'true'
     sources:
       snmp:
         read:
@@ -793,6 +794,7 @@ attributes:
     syntax: INTEGER
     type: integer
     access: ru
+    trigger: flushPortStats
     sources:
       snmp:
         read:

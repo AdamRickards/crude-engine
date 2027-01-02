@@ -288,6 +288,7 @@ def test_cli_always_exits_zero(capsys):
 EXECUTE_WIRE = copy.deepcopy(WIRE)
 EXECUTE_WIRE['demo']['attributes'].update({
     'demoflush': {'syntax': 'INTEGER', 'type': 'integer', 'access': 'ru',
+                  'trigger': 'flush',
                   'sources': {'mops': {'read': {'field': 'demoFlush'}}}},
     'demodurable': {'syntax': 'INTEGER', 'type': 'integer', 'access': 'ru',
                     'sources': {'mops': {'read': {'field': 'demoDurable'}}}},
@@ -323,6 +324,7 @@ def _(s):
 
 
 def test_execute_mib_action_passes():
+    """An execute method bound to a writable one-shot MIB action passes every G1 rule."""
     assert execute_hits(execute_base()) == set()
 
 
@@ -336,24 +338,28 @@ def test_execute_mib_action_passes():
     {'attributes': {'active': {'wire': 'demodurable', 'source': 'demo'}}},
 ])
 def test_execute_invalid_shape_or_stored_value_fails(change):
+    """An execute method with output data, missing fields or stored values is flagged by execute_is_mib_action."""
     s = execute_base()
     s['methods']['clear_demo'].update(change)
     assert 'execute_is_mib_action' in execute_hits(s)
 
 
 def test_execute_read_only_wire_fails():
+    """An execute method bound to read-only wire is flagged by execute_is_mib_action."""
     w = copy.deepcopy(EXECUTE_WIRE)
     w['demo']['attributes']['demoflush']['access'] = 'r'
     assert 'execute_is_mib_action' in execute_hits(execute_base(), w)
 
 
 def test_upsert_of_mib_action_fails():
+    """An upsert that writes a one-shot MIB action is flagged by execute_is_mib_action."""
     s = execute_base()
     s['methods']['set_demo'] = {'type': 'upsert', 'fields': ['flush']}
     assert 'execute_is_mib_action' in execute_hits(s)
 
 
 def test_execute_without_fields_fails():
+    """An execute method without fields is flagged by execute_is_mib_action."""
     s = execute_base()
     del s['methods']['clear_demo']['fields']
     assert 'execute_is_mib_action' in execute_hits(s)
@@ -375,6 +381,7 @@ def test_execute_without_fields_fails():
     ('auto_disable_timer', 'execute', False),
 ])
 def test_execute_and_activate_verb_mapping(name, typ, valid):
+    """Action verbs map to execute, activate maps to upsert, and mismatched verbs are flagged."""
     s = execute_base()
     field = 'active' if typ == 'upsert' else 'flush'
     s['methods'][name] = {'type': typ, 'fields': [field]}
@@ -389,6 +396,7 @@ def test_execute_and_activate_verb_mapping(name, typ, valid):
     ('profile.yaml', 'delete_profile'),
 ])
 def test_crud_without_row_status_is_limited_to_named_bindings(fname, name):
+    """Only the named create/delete methods with their exact bindings may omit RowStatus; changed bindings are flagged."""
     import validate_schemas
     with open(os.path.join(g1_rules.SCHEMAS_DIR, fname)) as fh:
         s = yaml.safe_load(fh)
@@ -409,9 +417,107 @@ def test_crud_without_row_status_is_limited_to_named_bindings(fname, name):
     ('protection', 'auto_disable_reset'),
 ])
 def test_live_execute_methods_pass_validation(feature, name):
+    """Both live action methods are declared execute and pass structural validation."""
     import validate_schemas
     fname = feature + '.yaml'
     with open(os.path.join(g1_rules.SCHEMAS_DIR, fname)) as fh:
         s = yaml.safe_load(fh)
     assert s['methods'][name]['type'] == 'execute'
     assert validate_schemas.validate_schema(fname, s, overlay_dirs={})[0] == []
+    s['methods'][name]['type'] = 'not-a-method-type'
+    errors, _ = validate_schemas.validate_schema(fname, s, overlay_dirs={})
+    assert any("invalid type 'not-a-method-type'" in e for e in errors)
+
+
+@breaks('execute_declares_trigger')
+def _(s):
+    s['methods']['clear_demo'] = {'type': 'execute', 'fields': ['mode']}
+
+
+def trigger_findings(s, wire, mibs=EXECUTE_MIBS):
+    return [f for f in g1_rules.check_schema('demo.yaml', s, wire, mibs)
+            if f['rule'] == 'execute_declares_trigger']
+
+
+def test_execute_trigger_label_passes():
+    """An execute trigger that is a MIB enum label passes and resolves to that label and its value."""
+    assert trigger_findings(execute_base(), EXECUTE_WIRE) == []
+    assert g1_rules.trigger_enum(*EXECUTE_MIBS, 'demoFlush') == [('other', 1), ('flush', 2)]
+
+
+@pytest.mark.parametrize('trigger', [2, '2', None, True, ['flush'], '', 'Flush', 'reset', 'active', 'other'])
+def test_execute_trigger_invalid_label_fails(trigger):
+    """A trigger that is numeric, non-textual, unknown, from another object or idle is flagged by execute_declares_trigger."""
+    w = copy.deepcopy(EXECUTE_WIRE)
+    w['demo']['attributes']['demoflush']['trigger'] = trigger
+    found = trigger_findings(execute_base(), w)
+    assert len(found) == 1
+    assert found[0]['method'] == 'clear_demo' and found[0]['field'] == 'flush'
+    assert f'trigger {trigger!r}' in found[0]['detail']
+
+
+def test_execute_trigger_missing_fails():
+    """An execute method with no trigger or no trigger field is flagged by execute_declares_trigger."""
+    w = copy.deepcopy(EXECUTE_WIRE)
+    del w['demo']['attributes']['demoflush']['trigger']
+    for mibs in (EXECUTE_MIBS, ({}, {})):
+        found = trigger_findings(execute_base(), w, mibs)
+        assert [f['detail'] for f in found] == ['wire demoflush declares no trigger']
+    s = execute_base()
+    s['methods']['clear_demo']['fields'] = []
+    assert trigger_findings(s, EXECUTE_WIRE)
+
+
+def test_execute_trigger_resolves_textual_conventions():
+    """Textual-convention triggers resolve through their enum labels, and labels outside that enum are flagged."""
+    s = execute_base()
+    w = copy.deepcopy(EXECUTE_WIRE)
+    wa = w['demo']['attributes']['demoflush']
+    wa.update(syntax='TruthValue', type='boolean', trigger='true')
+    mibs = (dict(EXECUTE_MIBS[0], demoflush='SYNTAX TruthValue MAX-ACCESS read-write'), EXECUTE_MIBS[1])
+    assert trigger_findings(s, w, mibs) == []
+    assert g1_rules.trigger_enum(*mibs, 'demoFlush') == [('true', 1), ('false', 2)]
+    wa['trigger'] = yaml.safe_load('trigger: true')['trigger']
+    assert trigger_findings(s, w, mibs)
+
+    local = (mibs[0], dict(mibs[1], TruthValue='SYNTAX INTEGER { false(2) }'))
+    wa['trigger'] = 'true'
+    assert trigger_findings(s, w, local)
+
+    custom_mibs = (dict(EXECUTE_MIBS[0], demoflush='SYNTAX DemoAction'),
+                   dict(EXECUTE_MIBS[1], DemoAction='SYNTAX INTEGER { idle(1), run(2) }'))
+    wa['trigger'] = 'run'
+    assert trigger_findings(s, w, custom_mibs) == []
+    wa['trigger'] = 'true'
+    assert trigger_findings(s, w, custom_mibs)
+
+
+def test_execute_trigger_checks_method_override_and_protocol_overlay():
+    """An invalid protocol-overlay trigger or a method override bound to wire without a trigger is flagged."""
+    s = execute_base()
+    w = copy.deepcopy(EXECUTE_WIRE)
+    w['ssh/demo'] = {'attributes': {'demoflush': {'trigger': 'unknown'}}}
+    assert trigger_findings(s, w)
+
+    w = copy.deepcopy(EXECUTE_WIRE)
+    s['methods']['clear_demo']['attributes'] = {'flush': {'wire': 'demodurable', 'source': 'demo'}}
+    assert trigger_findings(s, w)
+
+
+@pytest.mark.parametrize('feature,method,wire_name,label,value', [
+    ('interface', 'clear_interface_statistics', 'hm2devmgmtactionflushportstats', 'flushPortStats', 2),
+    ('protection', 'auto_disable_reset', 'hm2autodisableintfreset', 'true', 1),
+])
+def test_live_execute_trigger_is_mib_label(feature, method, wire_name, label, value):
+    """Each live execute method declares the MIB action label of its wire object, and that label resolves to the MIB value."""
+    wire = g1_rules.load_wire()
+    wa = g1_rules.wire_attr(wire, 'devmgmt', wire_name)
+    assert wa['trigger'] == label
+    assert isinstance(wa['trigger'], str)
+    with open(os.path.join(g1_rules.SCHEMAS_DIR, feature + '.yaml')) as fh:
+        s = yaml.safe_load(fh)
+    mibs = g1_rules.load_mibs(g1_rules.find_mib_dir())
+    findings = g1_rules.check_schema(feature + '.yaml', s, wire, mibs)
+    assert not [f for f in findings if f['rule'] == 'execute_declares_trigger' and f['method'] == method]
+    if mibs[0]:
+        assert dict(g1_rules.trigger_enum(*mibs, g1_rules.mib_field(wa)))[label] == value
