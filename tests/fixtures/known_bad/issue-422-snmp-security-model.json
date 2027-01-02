@@ -22,10 +22,48 @@
     "detail": "snmptargetparamssecuritymodel: value 00 below minimum 1"
   },
   "stored_wire_exchanges": [
-    {"oid": "1.3.6.1.6.3.12.1.2.1.3", "response": {}},
-    {"oid": "1.3.6.1.6.3.12.1.3.1.3", "response": {"118.49.95.116.114.97.112": "00"}},
-    {"oid": "1.3.6.1.6.3.12.1.3.1.4", "response": {"118.49.95.116.114.97.112": "74 72 61 70 5f 75 73 65 72"}},
-    {"oid": "1.3.6.1.6.3.12.1.3.1.5", "response": {"118.49.95.116.114.97.112": "00"}}
+    {
+      "oid": "1.3.6.1.6.3.12.1.2.1.3",
+      "response": {}
+    },
+    {
+      "oid": "1.3.6.1.6.3.12.1.3.1.3",
+      "response": {
+        "118.49.95.116.114.97.112": "00"
+      }
+    },
+    {
+      "oid": "1.3.6.1.6.3.12.1.3.1.4",
+      "response": {
+        "118.49.95.116.114.97.112": "74 72 61 70 5f 75 73 65 72"
+      }
+    },
+    {
+      "oid": "1.3.6.1.6.3.12.1.3.1.5",
+      "response": {
+        "118.49.95.116.114.97.112": "00"
+      }
+    }
   ],
-  "gold_counterpart": "pending: fresh SNMP capture after the fix is merged"
+  "gold_counterpart": {
+    "verdict": "gold",
+    "local_capture": "local/atlas/captures/gold/issue-422/atlas-v0-422-20270102__get_snmp_trap_destinations__snmp__baseline_read.json",
+    "replay_forward": "pass",
+    "replay_backward": "pass",
+    "conversion_verdict": "pass"
+  },
+  "issue_field_diff": [
+    {
+      "field": "snmptargetparamssecuritymodel",
+      "stored": "00",
+      "proven": "1"
+    },
+    {
+      "field": "snmptargetparamssecuritylevel",
+      "stored": "00",
+      "proven": "1",
+      "proven_user": "no-auth"
+    }
+  ],
+  "stage_separated_diff": "local/atlas/captures/gold/issue-422/known_bad/issue-422-buggy-vs-good.json (local only)"
 }

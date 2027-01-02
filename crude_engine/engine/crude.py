@@ -329,6 +329,79 @@ CONVERTER_DOMAINS = {
         "invalid_wire_samples": [None, "", "999", "invalid-999", True, False, [], {}],
         "invalid_user_samples": [None, "", "unknown", "invalid-999", 1, True, False, [], {}],
     },
+    ("crude_octet", (("expected_len", 2),)): {
+        "kind": "bounded",
+        "wire_domain": "2-byte hex-spaced or colon-hex string",
+        "user_domain": "colon-separated 2-byte lowercase hex string",
+        "valid_wire_samples": ["00 00", "01 23", "ff ff"],
+        "valid_user_samples": ["00:00", "01:23", "ff:ff"],
+        "invalid_wire_samples": [None, "", "00", "00 01 02", "zz zz", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "", "00", "00:01:02", "zz:zz", "invalid-999", 123, True, [], {}],
+    },
+    ("crude_octet", (("expected_len", 10),)): {
+        "kind": "bounded",
+        "wire_domain": "10-byte hex-spaced or colon-hex string",
+        "user_domain": "colon-separated 10-byte lowercase hex string",
+        "valid_wire_samples": [
+            "00 00 00 00 00 00 00 00 00 00",
+            "00 01 02 03 04 05 06 07 08 09",
+            "ff ff ff ff ff ff ff ff ff ff",
+        ],
+        "valid_user_samples": [
+            "00:00:00:00:00:00:00:00:00:00",
+            "00:01:02:03:04:05:06:07:08:09",
+            "ff:ff:ff:ff:ff:ff:ff:ff:ff:ff",
+        ],
+        "invalid_wire_samples": [None, "", "00 01", "zz zz zz zz zz zz zz zz zz zz", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "", "00:01", "zz:zz:zz:zz:zz:zz:zz:zz:zz:zz", "invalid-999", 123, True, [], {}],
+    },
+    ("crude_octet", (("expected_len", 14),)): {
+        "kind": "bounded",
+        "wire_domain": "14-byte hex-spaced or colon-hex string",
+        "user_domain": "colon-separated 14-byte lowercase hex string",
+        "valid_wire_samples": [
+            "00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+            "00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d",
+            "ff ff ff ff ff ff ff ff ff ff ff ff ff ff",
+        ],
+        "valid_user_samples": [
+            "00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "00:01:02:03:04:05:06:07:08:09:0a:0b:0c:0d",
+            "ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff",
+        ],
+        "invalid_wire_samples": [None, "", "00 01", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "", "00:01", "invalid-999", 123, True, [], {}],
+    },
+    ("crude_address", (("encoding", "ipv4z"),)): {
+        "kind": "bounded",
+        "wire_domain": "8-byte hex-spaced IPv4 + 4-byte big-endian zone index (RFC 4001)",
+        "user_domain": "canonical 'ipv4%zone' string (zone 0..4294967295)",
+        "valid_wire_samples": ["00 00 00 00 00 00 00 00", "c0 00 02 01 00 00 00 01", "ff ff ff ff ff ff ff ff"],
+        "valid_user_samples": ["0.0.0.0%0", "192.0.2.1%1", "255.255.255.255%4294967295"],
+        "invalid_wire_samples": [None, "", "c0 00 02 01", "zz zz zz zz 00 00 00 00", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "", "192.0.2.1", "256.0.2.1%0", "192.0.2.1%-1", "192.0.2.1%4294967296", "192.0.2.1%01", "invalid-999", 123, True, [], {}],
+    },
+    ("crude_address", (("encoding", "ipv6z"),)): {
+        "kind": "bounded",
+        "wire_domain": "20-byte hex-spaced IPv6 + 4-byte big-endian zone index (RFC 4001)",
+        "user_domain": "canonical 'ipv6%zone' string (zone 0..4294967295)",
+        "valid_wire_samples": [
+            "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+            "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 02",
+        ],
+        "valid_user_samples": ["::%0", "2001:db8::1%2"],
+        "invalid_wire_samples": [None, "", "c0 00 02 01", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "", "2001:db8::1", "192.0.2.1%0", "2001:db8::1%-1", "2001:db8::1%4294967296", "2001:db8::1%01", "invalid-999", 123, True, [], {}],
+    },
+    "crude_oid": {
+        "kind": "bounded",
+        "wire_domain": "dotted numeric OID string (2..128 arcs, each 0..4294967295, RFC 2578)",
+        "user_domain": "dotted numeric OID string (2..128 arcs, each 0..4294967295, RFC 2578)",
+        "valid_wire_samples": ["0.0", "1.3.6.1.2.1.1.1.0", "1.3.6.1.4.1.8072.3.2.10", "2.100.3"],
+        "valid_user_samples": ["0.0", "1.3.6.1.2.1.1.1.0", "1.3.6.1.4.1.8072.3.2.10", "2.100.3"],
+        "invalid_wire_samples": [None, "", "1", ".1.3.6", "1.3.6.", "1..3", "1.03.6", "1.-3.6", "1.3.abc", "1.4294967296", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "", "1", ".1.3.6", "1.3.6.", "1..3", "1.03.6", "1.-3.6", "1.3.abc", "1.4294967296", "invalid-999", 123, True, [], {}],
+    },
     "crude_taddress": {
         "kind": "bounded",
         "wire_domain": "6-byte space-separated hex (4-byte IPv4 + 2-byte big-endian UDP/TCP port 0..65535)",
@@ -834,8 +907,34 @@ def crude_address(val, ctx=None, encoding=None):
                 _reject("crude_address", direction, val, spec["wire_domain"], ctx)
         _reject("crude_address", direction, val, spec["wire_domain"], ctx)
 
+    if encoding in ("ipv4z", "ipv6z"):
+        spec = CONVERTER_DOMAINS[_domain_key("crude_address", {"encoding": encoding})]
+        ip_len = 4 if encoding == "ipv4z" else 16
+        ip_cls = ipaddress.IPv4Address if encoding == "ipv4z" else ipaddress.IPv6Address
+        total_len = ip_len + 4
+        if direction == "ingress":
+            if not isinstance(val, str) or "%" not in val:
+                _reject("crude_address", direction, val, spec["user_domain"], ctx)
+            ip_part, zone_part = val.strip().rsplit("%", 1)
+            if not re.match(r"^(?:0|[1-9][0-9]*)$", zone_part):
+                _reject("crude_address", direction, val, spec["user_domain"], ctx, "invalid zone index")
+            zone = int(zone_part)
+            if zone > 0xFFFFFFFF:
+                _reject("crude_address", direction, val, spec["user_domain"], ctx, "zone index out of uint32")
+            try:
+                addr = ip_cls(ip_part)
+            except ipaddress.AddressValueError:
+                _reject("crude_address", direction, val, spec["user_domain"], ctx, "invalid address")
+            return _format_hex_spaced(addr.packed + zone.to_bytes(4, "big"))
+        raw = _strict_hex_bytes(val, "crude_address", direction, spec["wire_domain"], ctx)
+        if len(raw) != total_len:
+            _reject("crude_address", direction, val, spec["wire_domain"], ctx, f"expected {total_len} bytes, got {len(raw)}")
+        addr = ip_cls(raw[:ip_len])
+        zone = int.from_bytes(raw[ip_len:], "big")
+        return f"{addr}%{zone}"
+
     if encoding is not None:
-        _reject("crude_address", direction, val, "encoding in {None, 'dotted'}", ctx)
+        _reject("crude_address", direction, val, "encoding in {None, 'dotted', 'ipv4z', 'ipv6z'}", ctx)
 
     spec = CONVERTER_DOMAINS["crude_address"]
     if direction == "ingress":
@@ -999,6 +1098,27 @@ def crude_enum(val, ctx=None):
     _reject("crude_enum", direction, val, spec["wire_domain"], ctx)
 
 
+_OID_ARC_RE = re.compile(r"^(?:0|[1-9][0-9]*)$")
+OID_MAX_ARCS = 128
+OID_ARC_MAX = 0xFFFFFFFF
+
+
+def crude_oid(val, ctx=None):
+    """Strict bidirectional OID: dotted numeric OID string (RFC 2578)."""
+    direction = (ctx or {}).get("_direction", "egress")
+    spec = CONVERTER_DOMAINS["crude_oid"]
+    domain_desc = spec["user_domain"] if direction == "ingress" else spec["wire_domain"]
+    if not isinstance(val, str) or not val or val != val.strip():
+        _reject("crude_oid", direction, val, domain_desc, ctx)
+    arcs = val.split(".")
+    if len(arcs) < 2 or len(arcs) > OID_MAX_ARCS:
+        _reject("crude_oid", direction, val, domain_desc, ctx, f"arc count {len(arcs)} not in 2..{OID_MAX_ARCS}")
+    for arc in arcs:
+        if not _OID_ARC_RE.match(arc) or int(arc) > OID_ARC_MAX:
+            _reject("crude_oid", direction, val, domain_desc, ctx, f"invalid arc {arc!r}")
+    return val
+
+
 def crude_taddress(val, ctx=None):
     """Strict bidirectional TAddress: 6-byte hex <-> 'ipv4:port' (or 'ipv4' with ctx['port'])."""
     direction = (ctx or {}).get("_direction", "egress")
@@ -1129,6 +1249,7 @@ REGISTRY = {
     "crude_octet": crude_octet,
     "crude_address": crude_address,
     "crude_enum": crude_enum,
+    "crude_oid": crude_oid,
     "crude_taddress": crude_taddress,
     "to_port_name": to_port_name,
     # Legacy alias kept until wire YAML key_tag refs are regenerated

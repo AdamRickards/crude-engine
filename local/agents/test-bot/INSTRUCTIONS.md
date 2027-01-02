@@ -60,6 +60,11 @@ Choose the proof lane the flowchart says. Capture/update
 `tests/fixtures/` with an honest `verified_via` when the hole says so.
 Validate content, not just shape (row count matching is not correctness).
 
+For every PR, verify the [../CHARTER.md](../CHARTER.md) merge gate:
+offline CI, converter conformance, ATLAS forwards and backwards against
+main, and known-bad regression tests for bug fixes. After a fix merges,
+take a fresh capture and promote it per the charter.
+
 ## Decision trail
 
 On the GitHub issue (short lines, no mermaid): flow step, what you

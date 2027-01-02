@@ -483,7 +483,18 @@ def main():
                         help="Show canonical shape warnings only")
     parser.add_argument('--json', action='store_true',
                         help="Machine-readable JSON output")
+    parser.add_argument('--g1-rules', action='store_true',
+                        help="G1 named-rule outlier report (warnings only, exit 0)")
+    parser.add_argument('--g1-candidates', action='store_true',
+                        help="With --g1-rules, also list unenforced candidate rules")
     args = parser.parse_args()
+
+    if args.g1_rules:
+        import g1_rules
+        argv = ['--candidates'] if args.g1_candidates else []
+        if args.json:
+            argv.append('--json')
+        return g1_rules.main(argv)
 
     overlay_dirs = load_overlays()
     schema_files = sorted(f for f in os.listdir(SCHEMAS_DIR) if f.endswith('.yaml'))
