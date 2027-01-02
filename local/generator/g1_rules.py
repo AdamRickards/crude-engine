@@ -501,6 +501,71 @@ def trigger_enum(objs, tcs, field):
     return None
 
 
+def check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add):
+    """Check the runtime encoding of an execute trigger on every protocol source."""
+    rule = 'execute_declares_trigger'
+    maps = dict(wire_maps(wire, ad['source']))
+    sources = [('', proto, src) for proto, src in (wa.get('sources') or {}).items()]
+    holders = [('', wa)]
+    for key, data in wire.items():
+        if isinstance(key, str) and '/' in key and key.split('/', 1)[1] == ad['source']:
+            maps.update((data or {}).get('value_maps') or {})
+            over = ((data or {}).get('attributes') or {}).get(ad['wire'])
+            if isinstance(over, dict) and over is not wa:
+                holders.append((f'{key}: ', over))
+                for proto, src in (over.get('sources') or {}).items():
+                    sources = [x for x in sources if x[1] != proto]
+                    sources.append((f'{key}: ', proto, src))
+
+    def report(where, detail):
+        add(rule, fname, mn, an, f'{where}{detail}')
+
+    if prefix:
+        overlay_proto = prefix[:-2].split('/', 1)[0]
+        sources = [x for x in sources if x[1] == overlay_proto]
+
+    if boolean:
+        for hprefix, holder in holders + [('schema: ', ad)]:
+            if 'value_map' in holder:
+                report(hprefix, 'TruthValue trigger must not declare value_map; crude_boolean encodes it')
+        for mprefix, proto, src in sources:
+            if not isinstance(src, dict):
+                continue
+            branches = [('', src)] + [(f'.{b}', src[b]) for b in ('read', 'write', 'create')
+                                      if isinstance(src.get(b), dict)]
+            for suffix, entry in branches:
+                if 'value_map' in entry:
+                    report(f'{mprefix}{proto}{suffix}: ',
+                           'TruthValue trigger must not declare value_map; crude_boolean encodes it')
+        return
+
+    if not sources:
+        report(prefix, f'wire declares no value_map for trigger {trigger!r}')
+    for mprefix, proto, src in sources:
+        where = f'{prefix or mprefix}{proto}: '
+        entry = src if isinstance(src, dict) else {}
+        if isinstance(entry.get('write'), dict) and 'value_map' in entry['write']:
+            entry = entry['write']
+        if 'value_map' not in entry:
+            report(where, f'trigger {trigger!r} is missing from value_map (no value_map declared)')
+            continue
+        spec = entry['value_map']
+        vm = spec if isinstance(spec, dict) else maps.get(spec) if isinstance(spec, str) else None
+        if not isinstance(vm, dict):
+            report(where, f'value_map {spec!r} cannot be resolved')
+            continue
+        matches = [k for k, v in vm.items() if isinstance(v, str) and v == label]
+        if not matches:
+            report(where, f'trigger {trigger!r} is missing from value_map')
+            continue
+        if labels:
+            expected = {str(v): n for n, v in labels}
+            if vm != expected:
+                report(where, f'value_map {vm!r} does not match MIB enum {expected!r}')
+        elif len(matches) != 1:
+            report(where, f'value_map repeats trigger {trigger!r}')
+
+
 def check_execute_trigger(fname, mn, d, attrs, wire, mibs, add):
     objs, tcs = mibs
     rule = 'execute_declares_trigger'
@@ -529,24 +594,37 @@ def check_execute_trigger(fname, mn, d, attrs, wire, mibs, add):
                 if isinstance(over, dict) and over is not wa and 'trigger' in over:
                     declarations.append((f'{key}: ', over['trigger']))
         labels = trigger_enum(objs, tcs, field) if objs else None
+        syntax = (_syntax(objs.get(field.lower(), '')) if objs else None) or wa.get('syntax')
+        boolean = syntax == 'TruthValue'
         for prefix, trigger in declarations:
-            if not isinstance(trigger, str) or not trigger:
+            label = trigger
+            if boolean:
+                if not isinstance(trigger, bool):
+                    add(rule, fname, mn, an,
+                        f'{prefix}trigger {trigger!r} must be a YAML boolean (true or false) for TruthValue')
+                    continue
+                label = 'true' if trigger else 'false'
+            if not isinstance(label, str) or not label:
                 add(rule, fname, mn, an,
-                    f'{prefix}trigger {trigger!r} must be a MIB enum label (quote boolean names)')
+                    f'{prefix}trigger {trigger!r} must be a MIB enum label (string)')
             elif objs and not labels:
                 add(rule, fname, mn, an, f'{prefix}{field} has no resolvable MIB enum')
-            elif objs and trigger not in dict(labels):
+            elif objs and label not in dict(labels):
                 add(rule, fname, mn, an,
                     f'{prefix}trigger {trigger!r} is not a MIB enum label of {field} '
                     f'{[name for name, _ in labels]}')
-            elif objs and trigger.lower() in ('other', 'idle', 'noop', 'no-op', 'none', 'ready', 'false'):
+            elif objs and label.lower() in ('other', 'idle', 'noop', 'no-op', 'none', 'ready', 'false'):
                 # Reject the idle value only when the MIB itself identifies it as such.
                 desc = mib_description(objs.get(field.lower(), ''))
                 readback = re.search(
-                    r"(?:returns?\s+(?:a\s+value\s+of\s+)?)['\"]?" + re.escape(trigger) + r"(?![\w-])",
+                    r"(?:returns?\s+(?:a\s+value\s+of\s+)?)['\"]?" + re.escape(label) + r"(?![\w-])",
                     desc, re.I)
                 if readback:
                     add(rule, fname, mn, an, f'{prefix}trigger {trigger!r} is the idle readback of {field}')
+                else:
+                    check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add)
+            else:
+                check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add)
 
 
 def check_schema(fname, schema, wire, mibs):

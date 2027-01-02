@@ -78,20 +78,41 @@ The `access:` tag dictates the requirement for a `write:` block:
 ```
 
 #### Execute triggers
-An action attribute used by a schema method of `type: execute` MUST declare `trigger:` alongside `syntax`, `type` and `access`. The value is the exact MIB enum label that performs the action, never a numeric value or the idle readback label. If the attribute's SYNTAX is a textual convention, the label comes from that convention's enumeration. Quote labels such as `'true'` so YAML keeps them as strings.
+An action attribute used by a schema method of `type: execute` MUST declare `trigger:` alongside `syntax`, `type` and `access`. The trigger must perform the action; it is never a numeric value or the idle readback value.
+
+- **MIB enum:** `trigger:` is the exact MIB enum label, as a string. If the attribute's SYNTAX is a textual convention, the label comes from that convention's enumeration. Each protocol source references a named `value_map` that maps every MIB enum value (quoted numeric keys) to its label.
+- **TruthValue:** `trigger:` is an unquoted YAML boolean. Do not add a `value_map`: `crude_boolean` already encodes TruthValue true=1 and false=2.
 
 ```yaml
+value_maps:
+  hm2devmgmtactionflushportstats_mib:
+    '1': other
+    '2': flushPortStats
+
+attributes:
   hm2devmgmtactionflushportstats:
     syntax: INTEGER
     type: integer
     access: ru
-    trigger: flushPortStats    # other(1), flushPortStats(2)
+    trigger: flushPortStats
+    sources:
+      snmp:
+        value_map: hm2devmgmtactionflushportstats_mib
+        read:
+          oid: 1.3.6.1.4.1.248.11.10.1.2.5
+          method: get
+      mops:
+        value_map: hm2devmgmtactionflushportstats_mib
+        read:
+          mib: HM2-DEVMGMT-MIB
+          table: hm2DeviceMgmtActionGroup
+          field: hm2DevMgmtActionFlushPortStats
 
   hm2autodisableintfreset:
     syntax: TruthValue
     type: boolean
     access: ru
-    trigger: 'true'            # TruthValue: true(1), false(2)
+    trigger: true              # TruthValue: true(1), false(2)
 ```
 
 ---
