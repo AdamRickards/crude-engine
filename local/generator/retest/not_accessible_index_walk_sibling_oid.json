@@ -10155,6 +10155,15 @@
     "feature": "vlan",
     "method": "create_vlan",
     "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "create_vlan",
+    "attr": "vlan_id",
     "protocol": "snmp",
     "change": "correction",
     "source": "q-bridge",
@@ -10173,6 +10182,15 @@
     "feature": "vlan",
     "method": "get_vlan_egress",
     "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "get_vlan_egress",
+    "attr": "vlan_id",
     "protocol": "snmp",
     "change": "correction",
     "source": "q-bridge",
@@ -10191,6 +10209,15 @@
     "feature": "vlan",
     "method": "get_vlans",
     "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "get_vlans",
+    "attr": "vlan_id",
     "protocol": "snmp",
     "change": "correction",
     "source": "q-bridge",
@@ -10209,6 +10236,15 @@
     "feature": "vlan",
     "method": "set_access_port",
     "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_access_port",
+    "attr": "vlan_id",
     "protocol": "snmp",
     "change": "correction",
     "source": "q-bridge",
@@ -10227,6 +10263,15 @@
     "feature": "vlan",
     "method": "set_vlan",
     "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan",
+    "attr": "vlan_id",
     "protocol": "snmp",
     "change": "correction",
     "source": "q-bridge",
@@ -10245,6 +10290,15 @@
     "feature": "vlan",
     "method": "set_vlan_egress",
     "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan_egress",
+    "attr": "vlan_id",
     "protocol": "snmp",
     "change": "correction",
     "source": "q-bridge",
@@ -10256,6 +10310,15 @@
     "attr": "vlan_id",
     "protocol": "snmp",
     "change": "shape",
+    "source": "q-bridge",
+    "wire": "dot1qvlanindex"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan_ingress",
+    "attr": "vlan_id",
+    "protocol": "mops",
+    "change": "correction",
     "source": "q-bridge",
     "wire": "dot1qvlanindex"
   },

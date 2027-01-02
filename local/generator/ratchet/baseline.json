@@ -71,6 +71,114 @@
         ]
       },
       "evidence": "RFC 2578 section 7.7; 5f4f386 (#39/#176); mops_hios.xml access=\"not accessible\" + parent Entry <Index>."
+    },
+    {
+      "cause": "MIB/RFC correction (#471 splice regressions)",
+      "rule": "not_accessible_index_walk_sibling_oid",
+      "change": "Sibling walks emitted by this rule now use the canonical 1.0.8802 prefix; INDEX columns with syntax SFlowDataSource (TC, base OBJECT IDENTIFIER) emit octet_string and IpAddress (RFC 2578 OCTET STRING SIZE 4) emit fixed_string size 4 instead of integer; lldpRemLocalPortNum walks declared sibling lldpRemSysName (.9, #85); dot1qVlanIndex walks declared dot1qVlanStaticEntry (1.3.6.1.2.1.17.7.1.4.3.1.1). Text diff lines rise where live wire lacks the sibling index_fields or uses alias names; semantic diffs fall 2714 -> 2712.",
+      "files": {
+        "ieee8021-secy.yaml": {
+          "diff_lines": [
+            215,
+            219
+          ],
+          "semantic_diffs": [
+            85,
+            85
+          ]
+        },
+        "ieee8021x-pae.yaml": {
+          "diff_lines": [
+            92,
+            93
+          ],
+          "semantic_diffs": [
+            32,
+            32
+          ]
+        },
+        "ipmroute-std.yaml": {
+          "diff_lines": [
+            182,
+            218
+          ],
+          "semantic_diffs": [
+            44,
+            44
+          ]
+        },
+        "platform-dvmrp.yaml": {
+          "diff_lines": [
+            121,
+            142
+          ],
+          "semantic_diffs": [
+            34,
+            34
+          ]
+        },
+        "platform-msrp.yaml": {
+          "diff_lines": [
+            61,
+            63
+          ],
+          "semantic_diffs": [
+            21,
+            21
+          ]
+        },
+        "platform-routing.yaml": {
+          "diff_lines": [
+            374,
+            383
+          ],
+          "semantic_diffs": [
+            102,
+            102
+          ]
+        },
+        "platform-switching.yaml": {
+          "diff_lines": [
+            293,
+            299
+          ],
+          "semantic_diffs": [
+            137,
+            137
+          ]
+        },
+        "portlocking.yaml": {
+          "diff_lines": [
+            9,
+            10
+          ],
+          "semantic_diffs": [
+            4,
+            4
+          ]
+        },
+        "q-bridge.yaml": {
+          "diff_lines": [
+            164,
+            157
+          ],
+          "semantic_diffs": [
+            57,
+            55
+          ]
+        },
+        "vrrp.yaml": {
+          "diff_lines": [
+            67,
+            68
+          ],
+          "semantic_diffs": [
+            45,
+            45
+          ]
+        }
+      },
+      "evidence": "#471; #85 (94cd8cf); #80/#243; RFC 2578 IpAddress"
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -82,8 +190,8 @@
     "differing_files": 93,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 7993,
-    "total_semantic_diffs": 2714
+    "total_diff_lines": 8067,
+    "total_semantic_diffs": 2712
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -261,7 +369,7 @@
     },
     "ieee8021-secy.yaml": {
       "status": "diff",
-      "diff_lines": 215,
+      "diff_lines": 219,
       "semantic_diffs": 85
     },
     "ieee8021-st.yaml": {
@@ -271,7 +379,7 @@
     },
     "ieee8021x-pae.yaml": {
       "status": "diff",
-      "diff_lines": 92,
+      "diff_lines": 93,
       "semantic_diffs": 32
     },
     "if-cap-stack.yaml": {
@@ -316,7 +424,7 @@
     },
     "ipmroute-std.yaml": {
       "status": "diff",
-      "diff_lines": 182,
+      "diff_lines": 218,
       "semantic_diffs": 44
     },
     "l2forwarding.yaml": {
@@ -481,7 +589,7 @@
     },
     "platform-dvmrp.yaml": {
       "status": "diff",
-      "diff_lines": 121,
+      "diff_lines": 142,
       "semantic_diffs": 34
     },
     "platform-loopback.yaml": {
@@ -506,7 +614,7 @@
     },
     "platform-msrp.yaml": {
       "status": "diff",
-      "diff_lines": 61,
+      "diff_lines": 63,
       "semantic_diffs": 21
     },
     "platform-multicast.yaml": {
@@ -546,7 +654,7 @@
     },
     "platform-routing.yaml": {
       "status": "diff",
-      "diff_lines": 374,
+      "diff_lines": 383,
       "semantic_diffs": 102
     },
     "platform-sflow.yaml": {
@@ -556,7 +664,7 @@
     },
     "platform-switching.yaml": {
       "status": "diff",
-      "diff_lines": 293,
+      "diff_lines": 299,
       "semantic_diffs": 137
     },
     "platform-tacacsclient.yaml": {
@@ -581,7 +689,7 @@
     },
     "portlocking.yaml": {
       "status": "diff",
-      "diff_lines": 9,
+      "diff_lines": 10,
       "semantic_diffs": 4
     },
     "power-ethernet.yaml": {
@@ -596,8 +704,8 @@
     },
     "q-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 164,
-      "semantic_diffs": 57
+      "diff_lines": 157,
+      "semantic_diffs": 55
     },
     "radius-acc-client.yaml": {
       "status": "diff",
@@ -721,7 +829,7 @@
     },
     "vrrp.yaml": {
       "status": "diff",
-      "diff_lines": 67,
+      "diff_lines": 68,
       "semantic_diffs": 45
     },
     "wwan.yaml": {

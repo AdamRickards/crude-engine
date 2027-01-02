@@ -228,6 +228,12 @@ def build_lookup_tables(root):
         if not name or syn is None:
             continue
         info = {"syntax": syn.get("name", ""), "bit_map": {}}
+        tc_rng = syn.find('Range')
+        if syn.get("name", "") == "OCTET STRING" and tc_rng is not None and tc_rng.get('value') and not tc_rng.get('upperValue'):
+            try:
+                info["fixed_size"] = int(tc_rng.get('value'))
+            except ValueError:
+                pass
         for enum in syn.findall('Enumeration'):
             try:
                 info["bit_map"][int(enum.get("value"))] = enum.get("name")
@@ -240,8 +246,40 @@ def build_lookup_tables(root):
     return obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name
 
 
-def _snmp_index_field_spec(d):
+_BASE_SYNTAXES = {
+    'INTEGER', 'Integer32', 'Unsigned32', 'Gauge32', 'Counter32', 'Counter64', 'TimeTicks',
+    'OCTET STRING', 'OBJECT IDENTIFIER', 'IpAddress', 'BITS', 'Opaque',
+}
+
+def _resolve_index_syntax(syn, tc_by_name):
+    """Follow a textual convention to its base syntax. Returns (base, fixed_size or None)."""
+    fixed = None
+    seen = set()
+    while syn and syn not in _BASE_SYNTAXES and syn in (tc_by_name or {}) and syn not in seen:
+        seen.add(syn)
+        info = tc_by_name[syn]
+        if info.get("fixed_size") and fixed is None:
+            fixed = info["fixed_size"]
+        syn = info.get("syntax", "")
+    return syn, fixed
+
+def _snmp_index_field_spec(d, tc_by_name=None):
     syn = d.get('syntax', '')
+    base, tc_fixed = _resolve_index_syntax(syn, tc_by_name)
+    if syn and syn not in _BASE_SYNTAXES and base not in _BASE_SYNTAXES and syn != 'MacAddress':
+        # Signalled error: an INDEX column syntax that is neither a base syntax nor a known TC.
+        raise ValueError(
+            f"not_accessible_index_walk_sibling_oid refused: INDEX column {d.get('name')} has syntax {syn!r} "
+            "that does not resolve to a base syntax"
+        )
+    if base != syn:
+        d = dict(d)
+        syn = base
+        if tc_fixed and not d.get('fixed_size'):
+            d['fixed_size'] = tc_fixed
+    if syn == 'IpAddress':
+        # RFC 2578 IpAddress: OCTET STRING (SIZE (4)).
+        return {"name": d['name'], "type": "fixed_string", "size": 4}
     if syn == 'MacAddress':
         return {"name": d['name'], "type": "fixed_string", "size": 6}
     if d.get('fixed_size'):
@@ -355,7 +393,7 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
         found_meta["parent_entry"] = parent_name
         if parent_name in index_meta and target_name in [d["name"] for d in index_meta[parent_name]] and mib_access == "not-accessible":
             found_meta["not_accessible_index"] = True
-            found_meta["snmp_index_fields"] = [_snmp_index_field_spec(d) for d in index_meta[parent_name]]
+            found_meta["snmp_index_fields"] = [_snmp_index_field_spec(d, tc_by_name) for d in index_meta[parent_name]]
         if "read-create" in mib_access or "read-write" in mib_access: found_meta["access"] = "ru"
         if found_meta["syntax"] == "RowStatus":
             found_meta["access"] = "crud"
@@ -446,14 +484,47 @@ def process_captured_pages():
                 feature_data["schemas"][f"read_{mib_id}"]["defaults"][clean_name] = get_default_for_type(stype)
                 snmp_read = {"oid": meta['oid'], "method": "walk" if meta["is_table"] else "get"}
                 if meta.get("not_accessible_index") and meta.get("parent_entry"):
-                    sib_name = _find_accessible_sibling(meta["parent_entry"], obj_by_name)
+                    src_decl = (overrides.get("sources") or {}).get(clean_name) or {}
+                    sib_entry = meta["parent_entry"]
+                    decl_table = src_decl.get("table")
+                    idx_specs = meta["snmp_index_fields"]
+                    if decl_table and decl_table != sib_entry:
+                        # Declared table (#455 sources.<attr>.table): walk that entry's accessible
+                        # sibling instead of the current entry, e.g. dot1qVlanStaticEntry for dot1qVlanIndex.
+                        decl_idx = [d["name"] for d in index_meta.get(decl_table, [])]
+                        if not decl_idx or not set(decl_idx) <= set(index_fields.get(sib_entry, [])):
+                            raise ValueError(
+                                f"not_accessible_index_walk_sibling_oid refused: declared table {decl_table} for {attr_name} "
+                                "is not an entry whose INDEX columns are a subset of this entry's INDEX"
+                            )
+                        sib_entry = decl_table
+                        idx_specs = [_snmp_index_field_spec(d, tc_by_name) for d in index_meta[decl_table]]
+                    sib_decl = src_decl.get("snmp_sibling")
+                    if sib_decl:
+                        sib = obj_by_name.get(sib_decl)
+                        sib_acc = (sib.get('access') or '').lower().replace(' ', '-') if sib is not None else ''
+                        if sib is None or sib.get('Parent', '') != sib_entry or sib_acc not in ('read-only', 'read-write', 'read-create'):
+                            raise ValueError(
+                                f"not_accessible_index_walk_sibling_oid refused: snmp_sibling {sib_decl} of {attr_name} "
+                                "is not an accessible column of the walked entry"
+                            )
+                        sib_name = sib_decl
+                    else:
+                        sib_name = _find_accessible_sibling(sib_entry, obj_by_name)
                     if sib_name:
                         sib_meta = resolve_meta(sib_name, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
                         if sib_meta and sib_meta.get("oid") and sib_meta["oid"] != "N/A":
-                            snmp_read["oid"] = sib_meta["oid"]
-                            snmp_read["index_fields"] = meta["snmp_index_fields"]
+                            sib_oid = str(sib_meta["oid"])
+                            # The sibling walk this rule emits uses the canonical iso.std.8802 prefix
+                            # 1.0.8802 (#448 rule); other emitted OIDs are left to #448.
+                            if sib_oid.startswith("1.3.6.1.2.1.0.8802."):
+                                sib_oid = sib_oid[len("1.3.6.1.2.1."):]
+                            if sib_oid.startswith("0.8802."):
+                                sib_oid = "1." + sib_oid
+                            snmp_read["oid"] = sib_oid
+                            snmp_read["index_fields"] = idx_specs
                             snmp_read["value_from_index"] = attr_name
-                            if len(meta["snmp_index_fields"]) == 1:
+                            if len(idx_specs) == 1:
                                 snmp_read["key_field"] = attr_name
                 mops_read = {"mib": meta['mib'], "table": meta['table'], "field": attr_name}
                 if meta["is_table"] and meta["index_field"]:
