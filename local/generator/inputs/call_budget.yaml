@@ -1,0 +1,84 @@
+# Declared input for generator rule: snmp_call_budget_no_gather
+# Secondary leaves whose SNMP gather walk (sources.snmp.read) is omitted so the
+# owning method stays within its SNMP call budget; the OID is kept under
+# sources.snmp.write so SET still works. MOPS reads are unchanged.
+# Evidence: 267eb85 (#47/#239), 73bf045 (#264/#267).
+version: 1
+rule: snmp_call_budget_no_gather
+no_gather:
+  - attribute: hm2ifaceautopowerdown
+    wire_file: devmgmt.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2ifacecablecrossing
+    wire_file: devmgmt.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2ifacepowerstate
+    wire_file: devmgmt.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2ledportsignaling
+    wire_file: diagnostic.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: ifmauautonegadminstatus
+    wire_file: mau.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: ifmauautonegsupported
+    wire_file: mau.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: ifmaudefaulttype
+    wire_file: mau.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: ifmaumediaavailable
+    wire_file: mau.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2agentportmaxframesize
+    wire_file: platform-switching.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2trackinterfacestatustrackid
+    wire_file: tracking.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2trafficmgmtifflowcontrol
+    wire_file: trafficmgmt.yaml
+    method: get_interfaces
+    evidence: "267eb85 (#47/#239)"
+  - attribute: hm2diagifaceutilization
+    wire_file: diagnostic.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: hm2diagifaceutilizationalarmcondition
+    wire_file: diagnostic.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: hm2diagifaceutilizationalarmlowerthreshold
+    wire_file: diagnostic.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: hm2diagifaceutilizationalarmupperthreshold
+    wire_file: diagnostic.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: hm2diagifaceutilizationcontrolinterval
+    wire_file: diagnostic.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: etherstatscollisions
+    wire_file: rmon.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: etherstatscrcalignerrors
+    wire_file: rmon.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"
+  - attribute: etherstatsfragments
+    wire_file: rmon.yaml
+    method: get_interface_statistics
+    evidence: "73bf045 (#264/#267)"

@@ -28,6 +28,7 @@ master_schema_path = os.path.join(_REPO_ROOT, 'docs/napalm-hios-2-6-schema.md')
 # Default output stays off live wire; --isolated --outdir overrides.
 output_dir = os.path.join(_REPO_ROOT, 'local/reference/webUI')
 overrides_path = os.path.join(_REPO_ROOT, 'local/generator/overrides.yaml')
+call_budget_path = os.path.join(_REPO_ROOT, 'local/generator/inputs/call_budget.yaml')
 
 def _refuse_live_wire(path):
     ap = os.path.abspath(path).replace("\\", "/")
@@ -38,6 +39,19 @@ def load_overrides():
     if not os.path.exists(overrides_path): return {}
     with open(overrides_path, "r") as f:
         return yaml.safe_load(f) or {}
+
+def load_call_budget():
+    if not os.path.exists(call_budget_path): return set()
+    with open(call_budget_path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    items = data.get("no_gather") or []
+    # Signalled error: every declared no_gather entry must name its attribute, method and evidence.
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or not all(item.get(k) for k in ("attribute", "method", "evidence")):
+            raise ValueError(
+                f"snmp_call_budget_no_gather refused: no_gather entry {i} must declare attribute, method and evidence"
+            )
+    return {str(item["attribute"]).strip().lower() for item in items}
 
 def load_master_meta():
     meta_db = {}
@@ -381,6 +395,7 @@ def process_captured_pages():
     tree = ET.parse(xml_schema_path); root = tree.getroot()
     master_db = load_master_meta()
     overrides = load_overrides()
+    no_gather_attrs = load_call_budget()
     obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name = build_lookup_tables(root)
 
     mib_features = {}
@@ -412,7 +427,8 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
-                attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
+                snmp_source = {"write": {"oid": meta['oid']}} if clean_name in no_gather_attrs else {"read": snmp_read}
+                attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": snmp_source, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
                 # where live wants string without inline map (#162 named teach).
@@ -437,7 +453,10 @@ def process_captured_pages():
                 if type_override: attr_entry["type"] = type_override
                 src_ov = (overrides.get("sources") or {}).get(clean_name) or {}
                 if src_ov.get("oid"):
-                    attr_entry["sources"]["snmp"]["read"]["oid"] = src_ov["oid"]
+                    if "read" in attr_entry["sources"]["snmp"]:
+                        attr_entry["sources"]["snmp"]["read"]["oid"] = src_ov["oid"]
+                    elif "write" in attr_entry["sources"]["snmp"]:
+                        attr_entry["sources"]["snmp"]["write"]["oid"] = src_ov["oid"]
                 if src_ov.get("table"):
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
@@ -476,7 +495,7 @@ def process_captured_pages():
     print(f"Generated {count} + 1 context-sources v2.6 Wire YAMLs using MIB-based naming.")
 
 def _cli(argv=None):
-    global xml_schema_path, overrides_path, master_schema_path, output_dir
+    global xml_schema_path, overrides_path, call_budget_path, master_schema_path, output_dir
     parser = argparse.ArgumentParser(
         description="Leftover MIB→wire generator. Not live law. Temp outdir only."
     )
@@ -487,12 +506,14 @@ def _cli(argv=None):
     parser.add_argument("--xml", default=xml_schema_path,
                         help="mops_hios.xml path (in-tree local/reference/MOPS/)")
     parser.add_argument("--overrides", default=overrides_path)
+    parser.add_argument("--call-budget", default=call_budget_path)
     parser.add_argument("--master", default=master_schema_path)
     args = parser.parse_args(argv)
     if not args.isolated:
         raise SystemExit("leftover batch_generate_MIB is not live law; pass --isolated --outdir /tmp/...")
     xml_schema_path = args.xml
     overrides_path = args.overrides
+    call_budget_path = args.call_budget
     master_schema_path = args.master
     output_dir = args.outdir
     _refuse_live_wire(output_dir)
