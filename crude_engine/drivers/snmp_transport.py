@@ -28,7 +28,7 @@ try:
     from pysnmp.proto.secmod.rfc3414.localkey import hash_passphrase_md5
 except ImportError:
     from pysnmp.proto.secmod.rfc3414.localkey import hashPassphraseMD5 as hash_passphrase_md5
-from pyasn1.type.univ import Integer
+from pyasn1.type.univ import Integer, ObjectIdentifier
 from pysnmp.proto.rfc1902 import Integer32, Unsigned32, OctetString, IpAddress
 from napalm.base.exceptions import ConnectionException
 
@@ -169,8 +169,8 @@ class SNMPHIOS:
                          'Gauge32', 'TimeTicks', 'Unsigned32') or isinstance(val, Integer):
             return str(int(val))
 
-        # ObjectIdentifier → dotted string (not bytes — OIDs are structural, not content)
-        if type_name == 'ObjectIdentifier':
+        # ObjectIdentifier → dotted string (ASN.1 universal tag 6, not class name)
+        if getattr(val, 'tagSet', None) == ObjectIdentifier.tagSet or isinstance(val, ObjectIdentifier):
             return val.prettyPrint()
 
         # Everything else → hex-spaced bytes (same format as MOPS)
