@@ -131,6 +131,37 @@ def get_default_for_type(stype):
     if stype == "list": return []
     return ""
 
+_TWO_VALUE_BOOL_PAIRS = {
+    frozenset(("enable", "disable")): ("enable", "disable"),
+    frozenset(("true", "false")): ("true", "false"),
+    frozenset(("yes", "no")): ("yes", "no"),
+    frozenset(("active", "inactive")): ("active", "inactive"),
+}
+
+def build_enum_value_map(syntax, stype, enumerations=None, tc_info=None):
+    """Return code -> label (or bool for invertible two-value kinds) from MIB enums."""
+    s = str(syntax).strip()
+    if stype == "boolean" or s == "BITS" or s == "RowStatus":
+        return None
+    if any(x in s for x in ("TruthValue", "HmEnabledStatus", "EnabledStatus")):
+        return None
+    pairs = []
+    if enumerations:
+        for e in enumerations:
+            v, n = e.get("value"), e.get("name")
+            if v is not None and n is not None:
+                pairs.append((str(v), str(n)))
+    elif tc_info and tc_info.get("syntax") != "BITS" and tc_info.get("enumerations"):
+        pairs = list(tc_info["enumerations"])
+    if not pairs:
+        return None
+    if len(pairs) == 2:
+        low = {n.lower() for _, n in pairs}
+        if frozenset(low) in _TWO_VALUE_BOOL_PAIRS:
+            pos, _ = _TWO_VALUE_BOOL_PAIRS[frozenset(low)]
+            return {v: (n.lower() == pos) for v, n in pairs}
+    return {v: n for v, n in pairs}
+
 def build_lookup_tables(root):
     obj_by_name = {}
     for obj in root.findall('.//ObjectType'):
@@ -220,14 +251,20 @@ def build_lookup_tables(root):
         syn = tc.find('Syntax')
         if not name or syn is None:
             continue
-        info = {"syntax": syn.get("name", ""), "bit_map": {}}
+        info = {"syntax": syn.get("name", ""), "bit_map": {}, "enumerations": []}
         for enum in syn.findall('Enumeration'):
+            val = enum.get("value")
+            ename = enum.get("name")
+            if val is not None and ename is not None:
+                info["enumerations"].append((str(val), str(ename)))
             try:
-                info["bit_map"][int(enum.get("value"))] = enum.get("name")
+                info["bit_map"][int(val)] = ename
             except (TypeError, ValueError):
                 pass
         if not info["bit_map"]:
             info.pop("bit_map")
+        if not info["enumerations"]:
+            info.pop("enumerations")
         tc_by_name[name] = info
 
     return obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name
@@ -394,7 +431,8 @@ def process_captured_pages():
     all_mib_features = sorted(mib_features.keys())
     for mib_id in all_mib_features:
         attrs_found = {attr: True for attr in mib_features[mib_id]}
-        feature_data = {"version": "2.6.0", "feature": mib_id, 
+        feature_value_maps = {}
+        feature_data = {"version": "2.6.0", "feature": mib_id,
                         "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}}, "attributes": {}}
         for attr_name in sorted(attrs_found.keys()):
             meta = resolve_meta(attr_name, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
@@ -412,7 +450,15 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
-                attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
+                vm_dict = build_enum_value_map(syntax, stype, enumerations=meta.get("enumerations"), tc_info=meta.get("tc"))
+                snmp_src = {"read": snmp_read}
+                mops_src = {"read": mops_read}
+                if vm_dict:
+                    vm_name = f"{clean_name}_mib"
+                    feature_value_maps[vm_name] = vm_dict
+                    snmp_src = {"value_map": vm_name, "read": snmp_read}
+                    mops_src = {"value_map": vm_name, "read": mops_read}
+                attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": snmp_src, "mops": mops_src}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
                 # where live wants string without inline map (#162 named teach).
@@ -443,6 +489,14 @@ def process_captured_pages():
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
                 feature_data["attributes"][clean_name] = attr_entry
+        if feature_value_maps:
+            feature_data = {
+                "version": feature_data["version"],
+                "feature": feature_data["feature"],
+                "value_maps": feature_value_maps,
+                "schemas": feature_data["schemas"],
+                "attributes": feature_data["attributes"],
+            }
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
         count += 1

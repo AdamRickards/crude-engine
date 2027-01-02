@@ -91,9 +91,7 @@ class TestMibRatchet(unittest.TestCase):
             self.assertEqual(x["generator_rule"], rule)
             self.assertEqual(x["generator_output"], expected)
             for protocol in ("mops", "snmp"):
-                e = entries[(x["file"], w, f"sources.{protocol}.value_map")]
-                self.assertEqual(e["class"], "generator_rule")
-                self.assertEqual(e["proposed_rule"], rule)
+                self.assertNotIn((x["file"], w, f"sources.{protocol}.value_map"), entries)
             for d in x["diff_values"]:
                 if d["kind"] != "differing_live_value":
                     continue

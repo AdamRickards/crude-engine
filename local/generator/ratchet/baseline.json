@@ -51,6 +51,26 @@
           "diff_lines_now": 14
         }
       }
+    },
+    {
+      "cause": "MIB correction (mib_enum_label_value_map + two_value_enum_to_bool)",
+      "rule": "mib_enum_label_value_map+two_value_enum_to_bool",
+      "change": "Generator now emits MIB-derived value_maps (1050 maps across 95 files) and snmp/mops value_map bindings for all non-boolean/non-RowStatus MIB enums. Cleared 120 attribute value_map bindings; untouched live enum attributes that previously returned raw integers now show as wire_leftover diffs.",
+      "summary": {
+        "identical_files": [
+          59,
+          17
+        ],
+        "total_diff_lines": [
+          1786,
+          9808
+        ],
+        "total_semantic_diffs": [
+          996,
+          7899
+        ]
+      },
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027 (vendor MIB files are authoritative for enum names; two-value enable/disable, true/false, yes/no, active/inactive -> bool)."
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -58,12 +78,12 @@
     "emit_files": 118,
     "live_files": 118,
     "common_files": 117,
-    "identical_files": 59,
-    "differing_files": 58,
+    "identical_files": 17,
+    "differing_files": 100,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1786,
-    "total_semantic_diffs": 996
+    "total_diff_lines": 9808,
+    "total_semantic_diffs": 7899
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -73,121 +93,121 @@
   ],
   "top_10_by_diff_lines": [
     {
-      "file": "diagnostic.yaml",
-      "diff_lines": 192,
-      "semantic_diffs": 136
-    },
-    {
-      "file": "platform-routing.yaml",
-      "diff_lines": 159,
-      "semantic_diffs": 34
-    },
-    {
       "file": "devmgmt.yaml",
-      "diff_lines": 152,
-      "semantic_diffs": 103
-    },
-    {
-      "file": "l2redundancy.yaml",
-      "diff_lines": 129,
-      "semantic_diffs": 89
+      "diff_lines": 636,
+      "semantic_diffs": 538
     },
     {
       "file": "platform-switching.yaml",
-      "diff_lines": 127,
-      "semantic_diffs": 81
+      "diff_lines": 393,
+      "semantic_diffs": 299
     },
     {
-      "file": "ieee8021-secy.yaml",
-      "diff_lines": 123,
-      "semantic_diffs": 56
+      "file": "platform-routing.yaml",
+      "diff_lines": 370,
+      "semantic_diffs": 212
     },
     {
-      "file": "ieee8021-q-bridge.yaml",
-      "diff_lines": 114,
-      "semantic_diffs": 20
+      "file": "diagnostic.yaml",
+      "diff_lines": 361,
+      "semantic_diffs": 246
     },
     {
-      "file": "lldp.yaml",
-      "diff_lines": 70,
-      "semantic_diffs": 25
+      "file": "pim-std.yaml",
+      "diff_lines": 350,
+      "semantic_diffs": 309
     },
     {
-      "file": "ieee8021-bridge.yaml",
-      "diff_lines": 61,
-      "semantic_diffs": 27
+      "file": "fw.yaml",
+      "diff_lines": 328,
+      "semantic_diffs": 284
     },
     {
-      "file": "ip-forward.yaml",
-      "diff_lines": 60,
-      "semantic_diffs": 20
+      "file": "if.yaml",
+      "diff_lines": 321,
+      "semantic_diffs": 309
+    },
+    {
+      "file": "l2redundancy.yaml",
+      "diff_lines": 305,
+      "semantic_diffs": 215
+    },
+    {
+      "file": "timesync.yaml",
+      "diff_lines": 296,
+      "semantic_diffs": 261
+    },
+    {
+      "file": "ipmcast.yaml",
+      "diff_lines": 227,
+      "semantic_diffs": 202
     }
   ],
   "files": {
     "bridge.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 39,
+      "semantic_diffs": 33
     },
     "cam-mgmt.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 58,
+      "semantic_diffs": 48
     },
     "devmgmt.yaml": {
       "status": "diff",
-      "diff_lines": 152,
-      "semantic_diffs": 103
+      "diff_lines": 636,
+      "semantic_diffs": 538
     },
     "dhcps.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 36,
+      "semantic_diffs": 31
     },
     "diagnostic.yaml": {
       "status": "diff",
-      "diff_lines": 192,
-      "semantic_diffs": 136
+      "diff_lines": 361,
+      "semantic_diffs": 246
     },
     "dns.yaml": {
       "status": "diff",
-      "diff_lines": 7,
-      "semantic_diffs": 5
+      "diff_lines": 32,
+      "semantic_diffs": 28
     },
     "dos-mitigation.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 43,
+      "semantic_diffs": 35
     },
     "dual-rstp.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 11,
+      "semantic_diffs": 8
     },
     "efm-cu.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 115,
+      "semantic_diffs": 104
     },
     "etb.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 41,
+      "semantic_diffs": 36
     },
     "fan.yaml": {
       "status": "diff",
-      "diff_lines": 7,
-      "semantic_diffs": 5
+      "diff_lines": 12,
+      "semantic_diffs": 8
     },
     "filemgmt.yaml": {
       "status": "diff",
-      "diff_lines": 23,
-      "semantic_diffs": 18
+      "diff_lines": 107,
+      "semantic_diffs": 89
     },
     "fw.yaml": {
       "status": "diff",
-      "diff_lines": 6,
-      "semantic_diffs": 6
+      "diff_lines": 328,
+      "semantic_diffs": 284
     },
     "gui.yaml": {
       "status": "identical",
@@ -195,14 +215,14 @@
       "semantic_diffs": 0
     },
     "hc-rmon.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 6,
+      "semantic_diffs": 4
     },
     "hirschmann-discovery-mgmt.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 55,
+      "semantic_diffs": 46
     },
     "hirschmann-snmp-return-set.yaml": {
       "status": "identical",
@@ -210,39 +230,39 @@
       "semantic_diffs": 0
     },
     "iec-62439-3.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 91,
+      "semantic_diffs": 77
     },
     "ieee8021-as-v2.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 113,
+      "semantic_diffs": 103
     },
     "ieee8021-as.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 100,
+      "semantic_diffs": 92
     },
     "ieee8021-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 61,
-      "semantic_diffs": 27
+      "diff_lines": 112,
+      "semantic_diffs": 71
     },
     "ieee8021-pae.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 70,
+      "semantic_diffs": 60
     },
     "ieee8021-q-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 114,
-      "semantic_diffs": 20
+      "diff_lines": 174,
+      "semantic_diffs": 70
     },
     "ieee8021-secy.yaml": {
       "status": "diff",
-      "diff_lines": 123,
-      "semantic_diffs": 56
+      "diff_lines": 167,
+      "semantic_diffs": 91
     },
     "ieee8021-st.yaml": {
       "status": "identical",
@@ -251,8 +271,8 @@
     },
     "ieee8021x-pae.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 96,
+      "semantic_diffs": 81
     },
     "if-cap-stack.yaml": {
       "status": "identical",
@@ -266,38 +286,38 @@
     },
     "if.yaml": {
       "status": "diff",
-      "diff_lines": 26,
-      "semantic_diffs": 21
+      "diff_lines": 321,
+      "semantic_diffs": 309
     },
     "industrial-protocols.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 76,
+      "semantic_diffs": 63
     },
     "iomodule.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 24,
+      "semantic_diffs": 20
     },
     "ip-forward.yaml": {
       "status": "diff",
-      "diff_lines": 60,
-      "semantic_diffs": 20
+      "diff_lines": 139,
+      "semantic_diffs": 94
     },
     "ip.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 159,
+      "semantic_diffs": 136
     },
     "ipmcast.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 227,
+      "semantic_diffs": 202
     },
     "ipmroute-std.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 80,
+      "semantic_diffs": 73
     },
     "l2forwarding.yaml": {
       "status": "identical",
@@ -305,44 +325,44 @@
       "semantic_diffs": 0
     },
     "l2mcast.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 12,
+      "semantic_diffs": 9
     },
     "l2redundancy-dlr.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 113,
+      "semantic_diffs": 98
     },
     "l2redundancy-lre.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 11,
+      "semantic_diffs": 8
     },
     "l2redundancy.yaml": {
       "status": "diff",
-      "diff_lines": 129,
-      "semantic_diffs": 89
+      "diff_lines": 305,
+      "semantic_diffs": 215
     },
     "l3redundancy.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 75,
+      "semantic_diffs": 64
     },
     "lag.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 31,
+      "semantic_diffs": 26
     },
     "license-mgmt.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 26,
+      "semantic_diffs": 21
     },
     "link-backup.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 16,
+      "semantic_diffs": 13
     },
     "lldp-ext-dot1.yaml": {
       "status": "diff",
@@ -351,73 +371,73 @@
     },
     "lldp-ext-dot3.yaml": {
       "status": "diff",
-      "diff_lines": 36,
-      "semantic_diffs": 13
+      "diff_lines": 45,
+      "semantic_diffs": 21
     },
     "lldp-ext-hm.yaml": {
       "status": "diff",
-      "diff_lines": 5,
-      "semantic_diffs": 5
+      "diff_lines": 61,
+      "semantic_diffs": 52
     },
     "lldp-ext-med.yaml": {
       "status": "diff",
-      "diff_lines": 3,
-      "semantic_diffs": 3
+      "diff_lines": 102,
+      "semantic_diffs": 87
     },
     "lldp-ext-pno.yaml": {
       "status": "diff",
-      "diff_lines": 4,
-      "semantic_diffs": 4
+      "diff_lines": 45,
+      "semantic_diffs": 38
     },
     "lldp.yaml": {
       "status": "diff",
-      "diff_lines": 70,
-      "semantic_diffs": 25
+      "diff_lines": 193,
+      "semantic_diffs": 139
     },
     "logging.yaml": {
       "status": "diff",
-      "diff_lines": 17,
-      "semantic_diffs": 14
+      "diff_lines": 132,
+      "semantic_diffs": 131
     },
     "mac-notification.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 7,
+      "semantic_diffs": 5
     },
     "macsec.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 28,
+      "semantic_diffs": 22
     },
     "mau.yaml": {
       "status": "diff",
-      "diff_lines": 20,
-      "semantic_diffs": 12
+      "diff_lines": 177,
+      "semantic_diffs": 152
     },
     "mdns-sd.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 25,
+      "semantic_diffs": 20
     },
     "mgmd-std.yaml": {
       "status": "diff",
-      "diff_lines": 2,
-      "semantic_diffs": 2
+      "diff_lines": 85,
+      "semantic_diffs": 74
     },
     "mgmtaccess.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 115,
+      "semantic_diffs": 97
     },
     "nat.yaml": {
       "status": "diff",
-      "diff_lines": 3,
-      "semantic_diffs": 3
+      "diff_lines": 73,
+      "semantic_diffs": 61
     },
     "netconfig.yaml": {
       "status": "diff",
-      "diff_lines": 19,
-      "semantic_diffs": 13
+      "diff_lines": 155,
+      "semantic_diffs": 129
     },
     "netobj.yaml": {
       "status": "identical",
@@ -430,14 +450,14 @@
       "semantic_diffs": 0
     },
     "ospf-trap.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 69,
+      "semantic_diffs": 61
     },
     "ospf.yaml": {
       "status": "diff",
-      "diff_lines": 36,
-      "semantic_diffs": 22
+      "diff_lines": 116,
+      "semantic_diffs": 86
     },
     "p-bridge.yaml": {
       "status": "diff",
@@ -445,24 +465,24 @@
       "semantic_diffs": 8
     },
     "pim-bsr.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 53,
+      "semantic_diffs": 46
     },
     "pim-std.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 350,
+      "semantic_diffs": 309
     },
     "platform-dot1x-advanced.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 131,
+      "semantic_diffs": 116
     },
     "platform-dvmrp.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 13,
+      "semantic_diffs": 10
     },
     "platform-loopback.yaml": {
       "status": "identical",
@@ -470,9 +490,9 @@
       "semantic_diffs": 0
     },
     "platform-macsec.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 46,
+      "semantic_diffs": 37
     },
     "platform-mmrp.yaml": {
       "status": "identical",
@@ -485,14 +505,14 @@
       "semantic_diffs": 0
     },
     "platform-msrp.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 42,
+      "semantic_diffs": 37
     },
     "platform-multicast.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 126,
+      "semantic_diffs": 111
     },
     "platform-mvrp.yaml": {
       "status": "identical",
@@ -501,33 +521,33 @@
     },
     "platform-portsecurity.yaml": {
       "status": "diff",
-      "diff_lines": 6,
-      "semantic_diffs": 4
+      "diff_lines": 4,
+      "semantic_diffs": 2
     },
     "platform-qos-acl.yaml": {
       "status": "diff",
-      "diff_lines": 4,
-      "semantic_diffs": 4
+      "diff_lines": 129,
+      "semantic_diffs": 108
     },
     "platform-qos-cos.yaml": {
       "status": "diff",
-      "diff_lines": 9,
-      "semantic_diffs": 4
+      "diff_lines": 35,
+      "semantic_diffs": 26
     },
     "platform-qos-diffserv-private.yaml": {
       "status": "diff",
-      "diff_lines": 6,
-      "semantic_diffs": 6
+      "diff_lines": 204,
+      "semantic_diffs": 182
     },
     "platform-radius.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 48,
+      "semantic_diffs": 41
     },
     "platform-routing.yaml": {
       "status": "diff",
-      "diff_lines": 159,
-      "semantic_diffs": 34
+      "diff_lines": 370,
+      "semantic_diffs": 212
     },
     "platform-sflow.yaml": {
       "status": "identical",
@@ -536,48 +556,48 @@
     },
     "platform-switching.yaml": {
       "status": "diff",
-      "diff_lines": 127,
-      "semantic_diffs": 81
+      "diff_lines": 393,
+      "semantic_diffs": 299
     },
     "platform-tacacsclient.yaml": {
       "status": "diff",
-      "diff_lines": 6,
-      "semantic_diffs": 4
+      "diff_lines": 11,
+      "semantic_diffs": 8
     },
     "platform-timerange.yaml": {
       "status": "diff",
-      "diff_lines": 2,
-      "semantic_diffs": 2
+      "diff_lines": 13,
+      "semantic_diffs": 10
     },
     "platform-timezone.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 85,
+      "semantic_diffs": 76
     },
     "poe.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 38,
+      "semantic_diffs": 32
     },
     "portlocking.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 77,
+      "semantic_diffs": 63
     },
     "power-ethernet.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 35,
+      "semantic_diffs": 29
     },
     "pwrmgmt.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 61,
+      "semantic_diffs": 51
     },
     "q-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 59,
-      "semantic_diffs": 32
+      "diff_lines": 85,
+      "semantic_diffs": 51
     },
     "radius-acc-client.yaml": {
       "status": "identical",
@@ -590,9 +610,9 @@
       "semantic_diffs": 0
     },
     "remote-authentication.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 43,
+      "semantic_diffs": 36
     },
     "rfc1213.yaml": {
       "status": "identical",
@@ -600,34 +620,34 @@
       "semantic_diffs": 0
     },
     "ripv2.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 23,
+      "semantic_diffs": 19
     },
     "rmon.yaml": {
       "status": "diff",
-      "diff_lines": 15,
-      "semantic_diffs": 9
+      "diff_lines": 140,
+      "semantic_diffs": 114
     },
     "rmon2.yaml": {
       "status": "diff",
-      "diff_lines": 9,
-      "semantic_diffs": 9
+      "diff_lines": 103,
+      "semantic_diffs": 88
     },
     "rstp.yaml": {
       "status": "diff",
-      "diff_lines": 6,
-      "semantic_diffs": 6
+      "diff_lines": 18,
+      "semantic_diffs": 15
     },
     "sflow.yaml": {
       "status": "diff",
-      "diff_lines": 47,
-      "semantic_diffs": 19
+      "diff_lines": 66,
+      "semantic_diffs": 35
     },
     "snmp-community.yaml": {
       "status": "diff",
-      "diff_lines": 4,
-      "semantic_diffs": 4
+      "diff_lines": 13,
+      "semantic_diffs": 11
     },
     "snmp-framework.yaml": {
       "status": "identical",
@@ -640,24 +660,24 @@
       "semantic_diffs": 0
     },
     "snmp-notification.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 35,
+      "semantic_diffs": 29
     },
     "snmp-target.yaml": {
       "status": "diff",
-      "diff_lines": 11,
-      "semantic_diffs": 7
+      "diff_lines": 26,
+      "semantic_diffs": 19
     },
     "snmp-user-based-sm.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 9,
+      "semantic_diffs": 7
     },
     "snmp-view-based-acm.yaml": {
       "status": "diff",
-      "diff_lines": 14,
-      "semantic_diffs": 6
+      "diff_lines": 53,
+      "semantic_diffs": 40
     },
     "snmpv2.yaml": {
       "status": "diff",
@@ -666,48 +686,48 @@
     },
     "timesync.yaml": {
       "status": "diff",
-      "diff_lines": 11,
-      "semantic_diffs": 8
+      "diff_lines": 296,
+      "semantic_diffs": 261
     },
     "tracking.yaml": {
       "status": "diff",
-      "diff_lines": 25,
-      "semantic_diffs": 15
+      "diff_lines": 50,
+      "semantic_diffs": 37
     },
     "trafficmgmt.yaml": {
       "status": "diff",
-      "diff_lines": 5,
-      "semantic_diffs": 3
+      "diff_lines": 21,
+      "semantic_diffs": 15
     },
     "tsn.yaml": {
       "status": "diff",
-      "diff_lines": 16,
-      "semantic_diffs": 12
+      "diff_lines": 49,
+      "semantic_diffs": 41
     },
     "ttdp.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 91,
+      "semantic_diffs": 76
     },
     "usermgmt.yaml": {
       "status": "diff",
-      "diff_lines": 47,
-      "semantic_diffs": 38
+      "diff_lines": 119,
+      "semantic_diffs": 99
     },
     "vpn.yaml": {
       "status": "diff",
-      "diff_lines": 1,
-      "semantic_diffs": 1
+      "diff_lines": 160,
+      "semantic_diffs": 140
     },
     "vrrp.yaml": {
       "status": "diff",
-      "diff_lines": 45,
+      "diff_lines": 46,
       "semantic_diffs": 39
     },
     "wwan.yaml": {
-      "status": "identical",
-      "diff_lines": 0,
-      "semantic_diffs": 0
+      "status": "diff",
+      "diff_lines": 223,
+      "semantic_diffs": 194
     }
   }
 }
