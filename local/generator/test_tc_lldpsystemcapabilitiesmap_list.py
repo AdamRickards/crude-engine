@@ -86,12 +86,14 @@ class TestLldpSystemCapabilitiesMap(unittest.TestCase):
         cls.doc = emit(MIB_BITS)
 
     def test_exact_tc_is_list(self):
+        """Claim: syntax_to_type("LldpSystemCapabilitiesMap") returns "list" (with or without tc_info), and the list default is []."""
         tc = {"syntax": "BITS", "bit_map": dict(MIB_BITS)}
         self.assertEqual(gen.syntax_to_type("LldpSystemCapabilitiesMap", tc_info=tc), "list")
         self.assertEqual(gen.syntax_to_type("LldpSystemCapabilitiesMap"), "list")
         self.assertEqual(gen.get_default_for_type("list"), [])
 
     def test_emit_uses_mib_bit_labels(self):
+        """Claim: each emitted LldpSystemCapabilitiesMap attribute has type list, bit_map equal to the LLDP-MIB BITS labels, and default []."""
         defaults = self.doc["schemas"]["read_lldp"]["defaults"]
         for name in OBJECTS:
             key = name.lower()
@@ -102,11 +104,13 @@ class TestLldpSystemCapabilitiesMap(unittest.TestCase):
             self.assertEqual(defaults[key], [], key)
 
     def test_labels_come_from_input_mib(self):
+        """Claim: the emitted bit_map labels are read from the input MIB's BITS definition, not hard-coded."""
         doc = emit({0: "firstLabel", 2: "otherLabel"})
         attr = doc["attributes"]["lldplocsyscapenabled"]
         self.assertEqual(attr["bit_map"], {0: "firstLabel", 2: "otherLabel"})
 
     def test_other_tc_bits_unchanged(self):
+        """Ifn't: the rule does not fire on other TC-BITS (LldpLinkAggStatusMap, IEEE8021PbbIngressEgress, a name extending LldpSystemCapabilitiesMap); they stay string without bit_map."""
         tc = {"syntax": "BITS", "bit_map": {0: "aggCapable"}}
         for syntax in ("LldpLinkAggStatusMap", "IEEE8021PbbIngressEgress",
                        "LldpSystemCapabilitiesMapExtended"):
@@ -118,6 +122,7 @@ class TestLldpSystemCapabilitiesMap(unittest.TestCase):
         self.assertEqual(gen.syntax_to_type("VlanId"), "string")
 
     def test_catalog_agrees_with_fixture(self):
+        """Fixture check: the SNMP standards catalog defines LldpSystemCapabilitiesMap as LLDP-MIB BITS with the same bit labels as the test fixture."""
         path = os.path.join(HERE, "..", "..", "tests", "snmp_standards_catalog.json")
         with open(path, encoding="utf-8") as fh:
             tc = json.load(fh)["tcs"]["LldpSystemCapabilitiesMap"]
@@ -126,6 +131,7 @@ class TestLldpSystemCapabilitiesMap(unittest.TestCase):
         self.assertEqual(tc["bits"], list(MIB_BITS))
 
     def test_ratchet_rise_and_live_leftovers_recorded(self):
+        """Claim: the recorded ratchet rise for this rule is logged as a MIB correction from the previous baseline, and the live lldp type leftovers are logged as wire_leftover string -> list."""
         base = read_json("baseline.json")
         rise = next(r for r in base["recorded_rises"]
                     if r.get("rule") == "lldp_system_capabilities_map_bits_list")
