@@ -101,6 +101,35 @@ class TestRetestSet(unittest.TestCase):
         with self.assertRaises(ValueError):
             retest_set.compute(self.before, os.path.join(self.tmp.name, "absent"), self.schemas)
 
+    def test_ifnt_consumer_mapping_malformed_emit_signals_error(self):
+        """Ifn't: an emit file whose attributes block is not a mapping stops retest derivation and signals a malformed emit."""
+        self.write(self.before, "bridge.yaml", {"attributes": {"address": attr()}})
+        with open(os.path.join(self.after, "bridge.yaml"), "w", encoding="utf-8") as fh:
+            fh.write("attributes: [address]\n")
+        with self.assertRaisesRegex(ValueError, "Malformed emit .*attributes must be a mapping"):
+            retest_set.compute(self.before, self.after, self.schemas)
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_ifnt_unbound_attribute_not_mapping_signals_error(self):
+        """Ifn't: an added or removed wire attribute whose definition is not a mapping stops retest derivation and signals a malformed emit."""
+        self.write(self.before, "bridge.yaml", {"attributes": {"removed": attr()}})
+        self.write(self.after, "bridge.yaml", {"attributes": {"added": ["not", "a", "mapping"]}})
+        with self.assertRaisesRegex(ValueError, "Malformed emit .*attribute added must be a mapping"):
+            retest_set.compute(self.before, self.after, self.schemas)
+
+    def test_ifnt_value_maps_not_mapping_signals_error(self):
+        """Ifn't: an emit whose value_maps block is not a mapping stops retest derivation and signals a malformed emit."""
+        a = attr()
+        a["sources"]["snmp"]["value_map"] = "m"
+        self.write(self.before, "bridge.yaml", {"value_maps": {"m": {"1": 1}}, "attributes": {"address": a}})
+        self.write(self.after, "bridge.yaml", {"value_maps": ["m"], "attributes": {"address": a}})
+        with self.assertRaisesRegex(ValueError, "Malformed emit .*value_maps must be a mapping"):
+            retest_set.compute(self.before, self.after, self.schemas)
+
+    def test_ifnt_unparsable_emit_signals_error(self):
+        """Ifn't: an emit file that is not valid YAML stops retest derivation and signals malformed YAML."""
+        self.write(self.before, "bridge.yaml", {"attributes": {"address": attr()}})
+        with open(os.path.join(self.after, "bridge.yaml"), "w", encoding="utf-8") as fh:
+            fh.write("attributes: [\n")
+        with self.assertRaisesRegex(ValueError, "Malformed YAML"):
+            retest_set.compute(self.before, self.after, self.schemas)
+
