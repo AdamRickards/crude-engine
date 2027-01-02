@@ -171,6 +171,8 @@ Execute methods have no `defaults` or output sub-tables. The trigger in `fields`
 
 Named exception: `hm2AutoDisableIntfReset` is described by the MIB only as "Port Auto Disable interface reset." (TruthValue, default `false`). The CLI resets the interface and reactivates the port. The MIB does not state its readback, so this object is accepted only while its DESCRIPTION remains unchanged.
 
+Every field listed by an execute method MUST bind to a wire attribute that declares a `trigger:` (see [WIRE_SPEC.md](WIRE_SPEC.md)). For a MIB enum, the trigger is a string label, and each protocol source has a `value_map` matching that MIB enum. For TruthValue, the trigger is a YAML boolean (`trigger: true`) and no `value_map` is declared, because `crude_boolean` encodes true=1 and false=2. A method-scoped override in `attributes` changes which wire attribute is used. `execute_declares_trigger` checks the trigger and its encoding against that action object. The trigger is a wire declaration, not a method default.
+
 Existing transport-level execute operations remain in `drivers/*.yaml` `execute_methods`.
 
 ### CRUD Methods (`type: create`, `type: delete`)
