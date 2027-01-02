@@ -2,6 +2,22 @@ version: "2.6.0"
 feature: logging-ssh
 description: "SSH CLI sources for syslog — hand-authored, generator ignores *-ssh.yaml"
 
+value_maps:
+  # CLI 10.3 "show logging host" Min. Severity prints the severity word.
+  hm2logsyslogserverlevelupto_ssh:
+    emergency: emergency
+    alert: alert
+    critical: critical
+    error: error
+    warning: warning
+    notice: notice
+    informational: informational
+    debug: debug
+  # CLI 10.3 logging host add [transport <P-3>]: udp | tls.
+  hm2logsyslogservertransporttype_ssh:
+    udp: udp
+    tls: tls
+
 attributes:
   hm2logsyslogadminstatus:
     sources:
@@ -30,12 +46,12 @@ attributes:
   hm2logsyslogserverlevelupto:
     sources:
       ssh:
-        read: {command: "show logging host", parser: paired_rows, column: 3}
+        read: {command: "show logging host", parser: paired_rows, column: 3, tag: value_map, map: hm2logsyslogserverlevelupto_ssh}
 
   hm2logsyslogservertransporttype:
     sources:
       ssh:
-        read: {command: "show logging host", parser: paired_rows, line: 1, column: 0}
+        read: {command: "show logging host", parser: paired_rows, line: 1, column: 0, tag: value_map, map: hm2logsyslogservertransporttype_ssh}
 
   hm2logsyslogserverlogtype:
     sources:

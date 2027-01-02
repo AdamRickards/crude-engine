@@ -57,7 +57,7 @@ attributes:
   hm2fmprofilefingerprintverified:
     sources:
       ssh:
-        read: {command: "show config profiles nvm", parser: paired_rows, lines_per_record: 3, line: 1, column: 2}
+        read: {command: "show config profiles nvm", parser: paired_rows, lines_per_record: 3, line: 1, column: 3}
 
   hm2fmprofileencryptionactive:
     sources:
