@@ -24,7 +24,8 @@ WIRE_DIR = os.path.join(ROOT, 'crude_engine', 'wire')
 
 READ_TYPES = {'dict', 'list', 'list_append'}
 WRITE_TYPES = {'upsert', 'create', 'delete'}
-METHOD_TYPES = READ_TYPES | WRITE_TYPES
+EXECUTE_TYPES = {'execute'}
+METHOD_TYPES = READ_TYPES | WRITE_TYPES | EXECUTE_TYPES
 TOP_KEYS = {'version', 'feature', 'description', 'methods', 'attributes'}
 TOP_REQUIRED = ('version', 'feature', 'methods', 'attributes')
 METHOD_KEYS = {
@@ -43,8 +44,37 @@ COLLECT_VALUES = {'value', 'list'}
 VERB_TYPES = {
     'get': READ_TYPES,
     'set': {'upsert'},
+    'activate': {'upsert'},  # activate_profile sets hm2FMProfileActive
     'create': {'create'},
     'delete': {'delete'},
+    'clear': EXECUTE_TYPES,
+    'reset': EXECUTE_TYPES,
+    'flush': EXECUTE_TYPES,
+}
+# Named methods whose action verb is not the first word of the name.
+METHOD_VERB_TYPES = {
+    'auto_disable_reset': EXECUTE_TYPES,
+}
+
+# These MIB objects create/delete entries directly; their MIB has no RowStatus
+# for this operation. Only these methods, with exactly these bindings, may omit it.
+CRUD_WITHOUT_ROW_STATUS = {
+    ('port_security.yaml', 'create_port_security', 'create'): {
+        ('platform-portsecurity', 'hm2agentportsecuritymacaddressadd'),
+        ('platform-portsecurity', 'hm2agentportsecurityipaddressadd'),
+    },
+    ('port_security.yaml', 'delete_port_security', 'delete'): {
+        ('platform-portsecurity', 'hm2agentportsecuritymacaddressremove'),
+        ('platform-portsecurity', 'hm2agentportsecurityipaddressremove'),
+    },
+    ('profile.yaml', 'delete_profile', 'delete'): {
+        ('filemgmt', 'hm2fmprofileaction'),
+    },
+}
+
+# The MIB and CLI describe a one-shot reset, but the MIB does not state readback.
+EXECUTE_READBACK_UNDECLARED = {
+    'hm2autodisableintfreset': 'Port Auto Disable interface reset.',
 }
 CALLER_FLAGS = {'validate', 'trace'}
 BOOL_TCS = {'HmEnabledStatus', 'TruthValue', 'EnabledStatus'}
@@ -71,7 +101,9 @@ RULES = {
     'top_description_present': 'SCHEMA_MODEL Top-Level Keys: description SHOULD',
     'method_type_declared': 'SCHEMA_MODEL principle 3: type determines shape',
     'method_known_keys': 'SCHEMA_MODEL Method-Level Keys tables',
-    'method_verb_matches_type': 'SCHEMA_MODEL How It Fits Together: get_=Read, set_=Update, create_/delete_=RowStatus lifecycle',
+    'method_verb_matches_type': 'SCHEMA_MODEL How It Fits Together: get_=Read, set_/activate_=Update, create_/delete_=lifecycle, clear_/reset=Execute',
+    'execute_is_mib_action': 'SCHEMA_MODEL Execute Methods: no defaults; fields bound to writable MIB action objects whose readback is idle/noop/other',
+    'execute_declares_trigger': 'WIRE_SPEC Execute triggers: every execute field declares a wire trigger that resolves to a MIB enum label of its action object',
     'read_has_defaults': 'SCHEMA_MODEL Read Methods: defaults MUST',
     'defaults_keys_are_attributes': 'SCHEMA_MODEL principle 2: every defaults key MUST exist as an attribute (feature-level or method-scoped)',
     'dict_placeholder_declared': 'SCHEMA_MODEL Sub-tables: a dict placeholder in defaults is populated by sub_tables or a dict-valued attribute',
@@ -287,7 +319,7 @@ def setter_names(d, attrs):
     fields = d.get('fields')
     if isinstance(fields, list) and fields:
         names.update(fields)
-    elif d.get('type') == 'upsert':
+    elif d.get('type') in ('upsert', 'execute'):
         names.update(attrs.keys())
     else:
         for k in ('required',):
@@ -343,6 +375,258 @@ def output_keys(d):
 
 # -- checks ----------------------------------------------------------------
 
+def crud_without_row_status(fname, method_name, d, attributes):
+    """True only for the named create/delete methods whose MIBs define no RowStatus."""
+    if not isinstance(d, dict) or 'row_status' in d or 'linked_tables' in d:
+        return False
+    expected = CRUD_WITHOUT_ROW_STATUS.get((os.path.basename(fname), method_name, d.get('type')))
+    fields = d.get('fields')
+    if not expected or not isinstance(fields, list) or not fields:
+        return False
+    ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+    actual = set()
+    for field in fields:
+        if not isinstance(field, str):
+            return False
+        ad = merged(field, attributes, ma)
+        if not isinstance(ad, dict):
+            return False
+        actual.add((ad.get('source'), ad.get('wire')))
+    return actual == expected
+
+
+def mib_description(body):
+    m = re.search(r'DESCRIPTION\s+"((?:[^"]|"")*)"', body or '', re.S)
+    return ' '.join(m.group(1).split()) if m else ''
+
+
+def mib_is_action(objs, tcs, field):
+    """Detect a writable MIB object whose DESCRIPTION declares an idle/noop readback."""
+    body = objs.get(field.lower()) if field else None
+    if body is None:
+        return False
+    access = re.search(r'MAX-ACCESS\s+([\w-]+)', body)
+    if not access or access.group(1) not in ('read-write', 'write-only', 'read-create'):
+        return False
+    desc = mib_description(body)
+    declared = EXECUTE_READBACK_UNDECLARED.get(field.lower())
+    if declared is not None and desc == declared:
+        return True
+    syn, labels = mib_enum(objs, tcs, field, None)
+    if not labels:
+        return False
+    idle = {name for name, _ in labels
+            if name.lower() in ('other', 'idle', 'noop', 'no-op', 'none', 'ready', 'false')}
+    for sentence in re.split(r'(?<=[.!?])\s+', desc):
+        if not re.search(r'\b(read(?:ing)?|returns?)\b', sentence, re.I):
+            continue
+        for label in idle:
+            pattern = r"(?<![\w-])" + re.escape(label) + r"(?![\w-])"
+            if re.search(r"(?:returns?|read(?:ing)?\s+(?:back\s+)?as)\s+(?:always\s+)?"
+                         r"(?:a\s+value\s+of\s+)?['\"]?" + pattern, sentence, re.I):
+                return len(labels) > 1
+    return False
+
+
+def check_execute(fname, mn, d, attrs, wire, mibs, add):
+    objs, tcs = mibs
+    rule = 'execute_is_mib_action'
+    for key in ('defaults', 'sub_tables'):
+        if key in d:
+            add(rule, fname, mn, key, f'execute declares {key}')
+    fields = d.get('fields')
+    if not isinstance(fields, list) or not fields:
+        add(rule, fname, mn, detail='execute must declare the MIB action object in fields')
+        return
+    ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+    checked = list(fields)
+    selectors = set()
+    for k in ('primary_key', 'index_key'):
+        if isinstance(d.get(k), str):
+            selectors.add(d[k])
+    if isinstance(d.get('index_fields'), list):
+        selectors.update(x for x in d['index_fields'] if isinstance(x, str))
+    checked += [k for k in ma if k not in checked and k not in selectors]
+    if isinstance(d.get('required'), list):
+        checked += [k for k in d['required'] if k not in checked and k not in selectors]
+    for an in checked:
+        ad = merged(an, attrs, ma) if isinstance(an, str) else None
+        if not isinstance(ad, dict) or not ad.get('wire') or not ad.get('source'):
+            add(rule, fname, mn, str(an), 'execute field has no wire + source')
+            continue
+        wa = wire_attr(wire, ad['source'], ad['wire'])
+        if not isinstance(wa, dict):
+            add(rule, fname, mn, an, 'execute field wire not found')
+            continue
+        if not any(c in str(wa.get('access', '')) for c in ('u', 'c')):
+            add(rule, fname, mn, an, 'execute field wire is not writable')
+        if objs:
+            field = mib_field(wa) or str(ad['wire'])
+            if not mib_is_action(objs, tcs, field):
+                add(rule, fname, mn, an,
+                    f'{field} is not a writable MIB action with idle/noop readback')
+
+
+# SNMPv2-TC (RFC 2579) is imported by vendor MIBs and is not part of the local MIB set.
+# Used only to resolve execute triggers; a locally loaded textual convention takes precedence.
+STANDARD_TRIGGER_ENUMS = {
+    'TruthValue': [('true', 1), ('false', 2)],
+}
+
+
+def trigger_enum(objs, tcs, field):
+    syn, labels = mib_enum(objs, tcs, field, None)
+    if labels:
+        return labels
+    body = objs.get(field.lower()) if field else None
+    if body is None or syn in tcs:
+        return None
+    if syn in STANDARD_TRIGGER_ENUMS:
+        return STANDARD_TRIGGER_ENUMS[syn]
+    # Other imported standard textual conventions, when pysnmp is installed.
+    try:
+        from pysnmp.smi import builder
+    except ImportError:
+        return None
+    mb = builder.MibBuilder()
+    for module in ('SNMPv2-TC', 'SNMP-FRAMEWORK-MIB', 'INET-ADDRESS-MIB'):
+        try:
+            tc, = mb.import_symbols(module, syn)
+            named = tc.namedValues
+            out = [(name, int(value)) for name, value in named.items()]
+            if out:
+                return out
+        except Exception:
+            continue
+    return None
+
+
+def check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add):
+    """Check the runtime encoding of an execute trigger on every protocol source."""
+    rule = 'execute_declares_trigger'
+    maps = dict(wire_maps(wire, ad['source']))
+    sources = [('', proto, src) for proto, src in (wa.get('sources') or {}).items()]
+    holders = [('', wa)]
+    for key, data in wire.items():
+        if isinstance(key, str) and '/' in key and key.split('/', 1)[1] == ad['source']:
+            maps.update((data or {}).get('value_maps') or {})
+            over = ((data or {}).get('attributes') or {}).get(ad['wire'])
+            if isinstance(over, dict) and over is not wa:
+                holders.append((f'{key}: ', over))
+                for proto, src in (over.get('sources') or {}).items():
+                    sources = [x for x in sources if x[1] != proto]
+                    sources.append((f'{key}: ', proto, src))
+
+    def report(where, detail):
+        add(rule, fname, mn, an, f'{where}{detail}')
+
+    if prefix:
+        overlay_proto = prefix[:-2].split('/', 1)[0]
+        sources = [x for x in sources if x[1] == overlay_proto]
+
+    if boolean:
+        for hprefix, holder in holders + [('schema: ', ad)]:
+            if 'value_map' in holder:
+                report(hprefix, 'TruthValue trigger must not declare value_map; crude_boolean encodes it')
+        for mprefix, proto, src in sources:
+            if not isinstance(src, dict):
+                continue
+            branches = [('', src)] + [(f'.{b}', src[b]) for b in ('read', 'write', 'create')
+                                      if isinstance(src.get(b), dict)]
+            for suffix, entry in branches:
+                if 'value_map' in entry:
+                    report(f'{mprefix}{proto}{suffix}: ',
+                           'TruthValue trigger must not declare value_map; crude_boolean encodes it')
+        return
+
+    if not sources:
+        report(prefix, f'wire declares no value_map for trigger {trigger!r}')
+    for mprefix, proto, src in sources:
+        where = f'{prefix or mprefix}{proto}: '
+        entry = src if isinstance(src, dict) else {}
+        if isinstance(entry.get('write'), dict) and 'value_map' in entry['write']:
+            entry = entry['write']
+        if 'value_map' not in entry:
+            report(where, f'trigger {trigger!r} is missing from value_map (no value_map declared)')
+            continue
+        spec = entry['value_map']
+        vm = spec if isinstance(spec, dict) else maps.get(spec) if isinstance(spec, str) else None
+        if not isinstance(vm, dict):
+            report(where, f'value_map {spec!r} cannot be resolved')
+            continue
+        matches = [k for k, v in vm.items() if isinstance(v, str) and v == label]
+        if not matches:
+            report(where, f'trigger {trigger!r} is missing from value_map')
+            continue
+        if labels:
+            expected = {str(v): n for n, v in labels}
+            if vm != expected:
+                report(where, f'value_map {vm!r} does not match MIB enum {expected!r}')
+        elif len(matches) != 1:
+            report(where, f'value_map repeats trigger {trigger!r}')
+
+
+def check_execute_trigger(fname, mn, d, attrs, wire, mibs, add):
+    objs, tcs = mibs
+    rule = 'execute_declares_trigger'
+    fields = d.get('fields')
+    if not isinstance(fields, list) or not fields:
+        add(rule, fname, mn, detail='execute declares no field for a trigger')
+        return
+    ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+    for an in fields:
+        ad = merged(an, attrs, ma) if isinstance(an, str) else None
+        if not isinstance(ad, dict) or not ad.get('wire') or not ad.get('source'):
+            add(rule, fname, mn, str(an), 'execute field has no wire + source for a trigger')
+            continue
+        wa = wire_attr(wire, ad['source'], ad['wire'])
+        if not isinstance(wa, dict):
+            add(rule, fname, mn, an, 'execute field wire not found')
+            continue
+        if 'trigger' not in wa:
+            add(rule, fname, mn, an, f"wire {ad['wire']} declares no trigger")
+            continue
+        field = mib_field(wa) or str(ad['wire'])
+        declarations = [('', wa['trigger'])]
+        for key, data in wire.items():
+            if isinstance(key, str) and '/' in key and key.split('/', 1)[1] == ad['source']:
+                over = ((data or {}).get('attributes') or {}).get(ad['wire'])
+                if isinstance(over, dict) and over is not wa and 'trigger' in over:
+                    declarations.append((f'{key}: ', over['trigger']))
+        labels = trigger_enum(objs, tcs, field) if objs else None
+        syntax = (_syntax(objs.get(field.lower(), '')) if objs else None) or wa.get('syntax')
+        boolean = syntax == 'TruthValue'
+        for prefix, trigger in declarations:
+            label = trigger
+            if boolean:
+                if not isinstance(trigger, bool):
+                    add(rule, fname, mn, an,
+                        f'{prefix}trigger {trigger!r} must be a YAML boolean (true or false) for TruthValue')
+                    continue
+                label = 'true' if trigger else 'false'
+            if not isinstance(label, str) or not label:
+                add(rule, fname, mn, an,
+                    f'{prefix}trigger {trigger!r} must be a MIB enum label (string)')
+            elif objs and not labels:
+                add(rule, fname, mn, an, f'{prefix}{field} has no resolvable MIB enum')
+            elif objs and label not in dict(labels):
+                add(rule, fname, mn, an,
+                    f'{prefix}trigger {trigger!r} is not a MIB enum label of {field} '
+                    f'{[name for name, _ in labels]}')
+            elif objs and label.lower() in ('other', 'idle', 'noop', 'no-op', 'none', 'ready', 'false'):
+                # Reject the idle value only when the MIB itself identifies it as such.
+                desc = mib_description(objs.get(field.lower(), ''))
+                readback = re.search(
+                    r"(?:returns?\s+(?:a\s+value\s+of\s+)?)['\"]?" + re.escape(label) + r"(?![\w-])",
+                    desc, re.I)
+                if readback:
+                    add(rule, fname, mn, an, f'{prefix}trigger {trigger!r} is the idle readback of {field}')
+                else:
+                    check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add)
+            else:
+                check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add)
+
+
 def check_schema(fname, schema, wire, mibs):
     objs, tcs = mibs
     f = []
@@ -383,9 +667,10 @@ def check_schema(fname, schema, wire, mibs):
             add('method_type_declared', fname, mn, detail=f'type {t!r} is not one of {sorted(METHOD_TYPES)}')
             continue
         verb = mn.split('_')[0]
-        if verb not in VERB_TYPES:
-            add('method_verb_matches_type', fname, mn, detail=f'verb {verb!r} is not get/set/create/delete (type {t})')
-        elif t not in VERB_TYPES[verb]:
+        allowed_types = METHOD_VERB_TYPES.get(mn, VERB_TYPES.get(verb))
+        if allowed_types is None:
+            add('method_verb_matches_type', fname, mn, detail=f'verb {verb!r} is not a known method verb (type {t})')
+        elif t not in allowed_types:
             add('method_verb_matches_type', fname, mn, detail=f'{verb}_ method has type {t}')
 
         ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
@@ -425,8 +710,26 @@ def check_schema(fname, schema, wire, mibs):
         if t == 'upsert' and 'defaults' in d:
             add('upsert_has_no_defaults', fname, mn, detail='upsert declares defaults')
 
+        if t == 'execute':
+            check_execute(fname, mn, d, attrs, wire, mibs, add)
+            check_execute_trigger(fname, mn, d, attrs, wire, mibs, add)
+
+        # An explicit upsert of a documented one-shot action is misclassified.
+        if t == 'upsert' and objs and isinstance(d.get('fields'), list):
+            ma_set = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+            for an in d['fields']:
+                ad = merged(an, attrs, ma_set) if isinstance(an, str) else None
+                if not isinstance(ad, dict) or not ad.get('wire'):
+                    continue
+                wa = wire_attr(wire, ad.get('source'), ad['wire'])
+                if isinstance(wa, dict):
+                    field = mib_field(wa) or str(ad['wire'])
+                    if mib_is_action(objs, tcs, field):
+                        add('execute_is_mib_action', fname, mn, an,
+                            f'upsert writes one-shot MIB action {field}; use execute')
+
         if t in ('create', 'delete'):
-            if 'row_status' not in d and 'linked_tables' not in d:
+            if 'row_status' not in d and 'linked_tables' not in d and not crud_without_row_status(fname, mn, d, attrs):
                 add('crud_row_status', fname, mn, detail=f'{t} has neither row_status nor linked_tables')
             rs = d.get('row_status')
             if isinstance(rs, str) and rs not in known:
@@ -454,7 +757,7 @@ def check_schema(fname, schema, wire, mibs):
                     add('linked_tables_shape', fname, mn, lt['row_status'], 'linked row_status is not an attribute')
             check_enums(fname, mn, d, attrs, ma, wire, mibs, add)
 
-        if t in WRITE_TYPES:
+        if t in WRITE_TYPES or t in EXECUTE_TYPES:
             index_names = set()
             if isinstance(d.get('index_key'), str):
                 index_names.add(d['index_key'])

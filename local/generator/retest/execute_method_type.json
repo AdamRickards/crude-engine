@@ -1,0 +1,200 @@
+[
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flush_statistics",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtactionflushportstats"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flush_statistics",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtactionflushportstats"
+  },
+  {
+    "feature": "port_security",
+    "method": "create_port_security",
+    "attr": "mac_add",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritymacaddressadd"
+  },
+  {
+    "feature": "port_security",
+    "method": "create_port_security",
+    "attr": "mac_add",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritymacaddressadd"
+  },
+  {
+    "feature": "port_security",
+    "method": "create_port_security",
+    "attr": "mac_add",
+    "protocol": "ssh",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritymacaddressadd"
+  },
+  {
+    "feature": "port_security",
+    "method": "create_port_security",
+    "attr": "ip_add",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecurityipaddressadd"
+  },
+  {
+    "feature": "port_security",
+    "method": "create_port_security",
+    "attr": "ip_add",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecurityipaddressadd"
+  },
+  {
+    "feature": "port_security",
+    "method": "create_port_security",
+    "attr": "ip_add",
+    "protocol": "ssh",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecurityipaddressadd"
+  },
+  {
+    "feature": "port_security",
+    "method": "delete_port_security",
+    "attr": "mac_remove",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritymacaddressremove"
+  },
+  {
+    "feature": "port_security",
+    "method": "delete_port_security",
+    "attr": "mac_remove",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritymacaddressremove"
+  },
+  {
+    "feature": "port_security",
+    "method": "delete_port_security",
+    "attr": "mac_remove",
+    "protocol": "ssh",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritymacaddressremove"
+  },
+  {
+    "feature": "port_security",
+    "method": "delete_port_security",
+    "attr": "ip_remove",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecurityipaddressremove"
+  },
+  {
+    "feature": "port_security",
+    "method": "delete_port_security",
+    "attr": "ip_remove",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecurityipaddressremove"
+  },
+  {
+    "feature": "port_security",
+    "method": "delete_port_security",
+    "attr": "ip_remove",
+    "protocol": "ssh",
+    "change": "correction",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecurityipaddressremove"
+  },
+  {
+    "feature": "profile",
+    "method": "delete_profile",
+    "attr": "profile_action",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "filemgmt",
+    "wire": "hm2fmprofileaction"
+  },
+  {
+    "feature": "profile",
+    "method": "delete_profile",
+    "attr": "profile_action",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "filemgmt",
+    "wire": "hm2fmprofileaction"
+  },
+  {
+    "feature": "profile",
+    "method": "delete_profile",
+    "attr": "profile_action",
+    "protocol": "ssh",
+    "change": "correction",
+    "source": "filemgmt",
+    "wire": "hm2fmprofileaction"
+  },
+  {
+    "feature": "profile",
+    "method": "delete_profile",
+    "attr": "index",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "filemgmt",
+    "wire": "hm2fmprofileindex"
+  },
+  {
+    "feature": "profile",
+    "method": "delete_profile",
+    "attr": "index",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "filemgmt",
+    "wire": "hm2fmprofileindex"
+  },
+  {
+    "feature": "profile",
+    "method": "delete_profile",
+    "attr": "index",
+    "protocol": "ssh",
+    "change": "correction",
+    "source": "filemgmt",
+    "wire": "hm2fmprofileindex"
+  },
+  {
+    "feature": "protection",
+    "method": "auto_disable_reset",
+    "attr": "auto_disable_reset",
+    "protocol": "mops",
+    "change": "correction",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "auto_disable_reset",
+    "attr": "auto_disable_reset",
+    "protocol": "snmp",
+    "change": "correction",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  }
+]

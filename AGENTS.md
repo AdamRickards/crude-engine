@@ -50,7 +50,7 @@ Iteration lives between floor and ceiling, on the rails. Cycle 0 floor is offlin
 
 AI-written Python drivers rot: narrow context, spaghetti, `isinstance` policy, lost trust. **YAML is the answer. Vendor agnosticism is the answer.**
 
-- YAML for functions (schema `type:` is C/R/U/D: create/delete/dict|list/upsert). Execute (E) is `drivers/*.yaml` `execute_methods`, not `type: execute`.
+- YAML for functions (schema `type:` is C/R/U/D/E: create/delete/dict|list/upsert/execute). Execute (E) is schema `type: execute` for MIB actions, plus `drivers/*.yaml` `execute_methods` for transport-level operations.
 - YAML for connections (transport / wire)
 - YAML for transforms (crude_matrix — encodings, not Python type sniffing)
 - Wire contracts **generated** (from MIBs etc.)

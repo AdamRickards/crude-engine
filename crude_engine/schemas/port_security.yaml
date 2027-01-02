@@ -36,10 +36,12 @@ methods:
   set_port_security:
     type: upsert
   create_port_security:
-    type: upsert
+    type: create
+    index_key: interface
     fields: [mac_add, ip_add]
   delete_port_security:
-    type: upsert
+    type: delete
+    index_key: interface
     fields: [mac_remove, ip_remove]
 attributes:
   # --- Global scalars ---

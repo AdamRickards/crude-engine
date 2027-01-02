@@ -16,7 +16,14 @@ This document is the formal specification for schema YAMLs in crude-engine. Ever
    - An undeclared `defaults` key never enters Gate 2; Gate 1 exit alone is a lie.
    - Empty `{}` is only for honest no-wire (e.g. SSH execute blobs like `get_config` running/startup).
    - Floor for this class: `python3 scripts/check_catalogue.py --composed`.
-3. **`type` determines shape.** `dict` = flat or keyed dict. `list` / `list_append` = list of dicts. `upsert` / `create` / `delete` = write operations.
+3. **`type` determines shape.** `dict` = flat or keyed dict. `list` / `list_append` = list of dicts. `upsert` / `create` / `delete` = write operations. `execute` = action (E).
+
+   set: give something a value. execute: do something to something.
+
+   Readback test (MIB): if the written MIB value reads back equal (idempotent), the method is set/upsert; if it is a one-shot action that reads back idle/noop with the effect visible elsewhere, the method is execute.
+
+   YANG 1.1 ([RFC 7950](https://www.rfc-editor.org/rfc/rfc7950)) §3 defines "action" as "An operation defined for a node in the data tree"; §4.2.9 describes actions as operations tied to a container or list data node, as distinct from configuration data nodes that are given values. CRUDE names this type `execute`.
+
 4. **`wire` + `source` bind to the device.** Every attribute that touches the device MUST declare its wire binding. Compute-only attributes MAY omit them.
 5. **Method scope is explicit.** `defaults` keys define what a getter returns. `fields` restrict what a setter accepts. `sub_tables.field_map` declares nested structure.
 
@@ -33,7 +40,8 @@ Schema (one per feature)
 │   ├── get_<feature>()        → Read: returns defaults contract
 │   ├── set_<feature>()        → Update: writes to device
 │   ├── create_<feature>()     → Create: RowStatus lifecycle
-│   └── delete_<feature>()     → Delete: RowStatus lifecycle
+│   ├── delete_<feature>()     → Delete: RowStatus lifecycle
+│   └── clear_<feature>()      → Execute: one-shot action
 └── attributes:
     ├── <name>: wire + source   → bound to device via wire YAML
     ├── <name>: compute         → derived from other attrs (no wire)
@@ -149,6 +157,24 @@ No other top-level keys are valid.
 | `index_filter` | OPT | string | Regex filter on valid index values |
 | `attributes` | OPT | dict | Method-scoped attribute overrides |
 
+### Execute Methods (`type: execute`)
+
+| Key | Req | Type | Description |
+|-----|-----|------|-------------|
+| `type` | MUST | enum | `execute` |
+| `fields` | MUST | list | Writable MIB action object(s) that trigger the action |
+| `index_filter` | OPT | string | Regex filter on valid index values |
+| `index_key` | OPT | string | Index field selecting the target |
+| `attributes` | OPT | dict | Method-scoped attribute overrides |
+
+Execute methods have no `defaults` or output sub-tables. The trigger in `fields` is the device object written to perform the action; it is not a stored setting. `execute_is_mib_action` checks the MIB DESCRIPTION for an idle/noop/other readback (Hirschmann MIBs use `other`). An `upsert` whose explicit `fields` write such an object is also flagged.
+
+Named exception: `hm2AutoDisableIntfReset` is described by the MIB only as "Port Auto Disable interface reset." (TruthValue, default `false`). The CLI resets the interface and reactivates the port. The MIB does not state its readback, so this object is accepted only while its DESCRIPTION remains unchanged.
+
+Every field listed by an execute method MUST bind to a wire attribute that declares a `trigger:` (see [WIRE_SPEC.md](WIRE_SPEC.md)). For a MIB enum, the trigger is a string label, and each protocol source has a `value_map` matching that MIB enum. For TruthValue, the trigger is a YAML boolean (`trigger: true`) and no `value_map` is declared, because `crude_boolean` encodes true=1 and false=2. A method-scoped override in `attributes` changes which wire attribute is used. `execute_declares_trigger` checks the trigger and its encoding against that action object. The trigger is a wire declaration, not a method default.
+
+Existing transport-level execute operations remain in `drivers/*.yaml` `execute_methods`.
+
 ### CRUD Methods (`type: create`, `type: delete`)
 
 | Key | Req | Type | Description |
@@ -159,6 +185,8 @@ No other top-level keys are valid.
 | `required` | OPT | list | Fields required for create |
 | `defaults` | OPT | dict | Default values for create (e.g. `addr_type: 1`) |
 | `linked_tables` | OPT | list | Multi-table CRUD (see Linked Tables) |
+
+Three named create/delete methods write MIB objects that add or remove entries directly, because those MIBs define no RowStatus for the operation. They declare `fields` and `index_key` instead of `row_status`: `create_port_security`, `delete_port_security` (port-security add/remove objects) and `delete_profile` (`hm2FMProfileAction` `delete(2)`). Any other create/delete method still requires `row_status` or `linked_tables`.
 
 ### Sub-Table Keys (nested under `sub_tables`)
 
@@ -210,7 +238,7 @@ No other top-level keys are valid.
 
 | Key | Req | Type | Description |
 |-----|-----|------|-------------|
-| `access` | OPT | string | Attribute access mode. Live count: **15** attributes, all `access: crud` (RowStatus lifecycle columns). Values in use: `crud`. SCHEMA_PRIMITIVES also names `r` / `ru`. This is an attribute key, not a method `type:` — Execute (E) stays in protocol YAML `execute_methods`, not `type: execute`. |
+| `access` | OPT | string | Attribute access mode. Live count: **15** attributes, all `access: crud` (RowStatus lifecycle columns). Values in use: `crud`. SCHEMA_PRIMITIVES also names `r` / `ru`. This is an attribute key, not a method `type:`. |
 
 No other attribute-level keys are valid.
 

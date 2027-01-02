@@ -106,7 +106,7 @@ methods:
         wire: hm2autodisablereasonoperation
         source: devmgmt
   auto_disable_reset:
-    type: upsert
+    type: execute
     fields: [auto_disable_reset]
     index_filter: '^\d+/\d+$'
 attributes:

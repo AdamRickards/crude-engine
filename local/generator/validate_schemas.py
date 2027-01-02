@@ -42,10 +42,10 @@ VALID_ATTR_KEYS = {
     'key_map',
 }
 
-VALID_METHOD_TYPES = {'dict', 'list', 'list_append', 'upsert', 'create', 'delete'}
+VALID_METHOD_TYPES = {'dict', 'list', 'list_append', 'upsert', 'create', 'delete', 'execute'}
 
 READ_TYPES = {'dict', 'list', 'list_append'}
-WRITE_TYPES = {'upsert', 'create', 'delete'}
+WRITE_TYPES = {'upsert', 'create', 'delete', 'execute'}
 
 # ── NAPALM-shaped key detection ──────────────────────────────────────
 
@@ -224,7 +224,7 @@ def setter_attr_names(m_def, attributes):
         m_def.get('attributes'), dict) else {}
     if isinstance(fields, list) and fields:
         names.update(fields)
-    elif m_type == 'upsert':
+    elif m_type in ('upsert', 'execute'):
         if isinstance(attributes, dict):
             names.update(attributes.keys())
     else:
@@ -394,17 +394,16 @@ def validate_schema(filename, schema, overlay_dirs):
                 errors.append(
                     f"Method '{method_name}': has key_map but no primary_key")
 
-        # CRUD methods must have row_status + index_key
-        if m_type == 'create':
-            if 'row_status' not in m_def and 'linked_tables' not in m_def:
+        # CRUD methods must have row_status + index_key, except the named
+        # methods whose MIBs create/delete entries without RowStatus.
+        if m_type in ('create', 'delete'):
+            if BASE_DIR not in sys.path:
+                sys.path.insert(0, BASE_DIR)
+            from g1_rules import crud_without_row_status
+            if ('row_status' not in m_def and 'linked_tables' not in m_def
+                    and not crud_without_row_status(filename, method_name, m_def, attributes)):
                 errors.append(
-                    f"Method '{method_name}': create method needs "
-                    f"'row_status' or 'linked_tables'")
-
-        if m_type == 'delete':
-            if 'row_status' not in m_def and 'linked_tables' not in m_def:
-                errors.append(
-                    f"Method '{method_name}': delete method needs "
+                    f"Method '{method_name}': {m_type} method needs "
                     f"'row_status' or 'linked_tables'")
 
         # SCHEMA_MODEL CRUD: index_key MUST ("Index field for row addressing")

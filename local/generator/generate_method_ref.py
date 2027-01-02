@@ -19,7 +19,7 @@ OUTPUT_FILE = os.path.join(BASE_DIR, '../../docs/METHOD_REFERENCE.md')
 
 TYPE_LABELS = {
     'dict': 'Read', 'list': 'Read', 'list_append': 'Read',
-    'upsert': 'Update', 'create': 'Create', 'delete': 'Delete',
+    'upsert': 'Update', 'create': 'Create', 'delete': 'Delete', 'execute': 'Execute',
 }
 
 
@@ -61,6 +61,7 @@ def generate():
 
     schema_count = 0
     method_count = 0
+    schema_execute_count = 0
 
     for sf in schema_files:
         schema = load_yaml(os.path.join(SCHEMAS_DIR, sf))
@@ -86,6 +87,8 @@ def generate():
             pk = m_def.get('primary_key')
             required = m_def.get('required', [])
 
+            if m_type == 'execute':
+                schema_execute_count += 1
             line = f'- **`{method_name}()`** \u2014 {label}'
             if pk:
                 line += f', keyed by `{pk}`'
@@ -117,8 +120,8 @@ def generate():
 
     # Insert summary after header
     doc.insert(2, f'**{method_count} methods** '
-               f'({method_count - len(execute_methods)}C/R/U/D + '
-               f'{len(execute_methods)}E) across '
+               f'({method_count - len(execute_methods) - schema_execute_count}C/R/U/D + '
+               f'{len(execute_methods) + schema_execute_count}E) across '
                f'**{schema_count} features**\n')
 
     output = '\n'.join(doc)

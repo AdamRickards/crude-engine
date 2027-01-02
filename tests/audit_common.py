@@ -333,6 +333,7 @@ _TYPE_TO_KIND = {
     "upsert": "setter",
     "create": "crud_create",
     "delete": "crud_delete",
+    "execute": "setter",
 }
 
 

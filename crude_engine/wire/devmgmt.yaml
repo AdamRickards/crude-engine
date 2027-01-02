@@ -1,6 +1,9 @@
 version: 2.6.0
 feature: devmgmt
 value_maps:
+  hm2devmgmtactionflushportstats_mib:
+    '1': other
+    '2': flushPortStats
   autodisable_reason_id:
     '1': link-flap
     '2': crc-error
@@ -404,6 +407,7 @@ attributes:
     syntax: TruthValue
     type: boolean
     access: ru
+    trigger: true
     sources:
       snmp:
         read:
@@ -793,12 +797,15 @@ attributes:
     syntax: INTEGER
     type: integer
     access: ru
+    trigger: flushPortStats
     sources:
       snmp:
+        value_map: hm2devmgmtactionflushportstats_mib
         read:
           oid: 1.3.6.1.4.1.248.11.10.1.2.5
           method: get
       mops:
+        value_map: hm2devmgmtactionflushportstats_mib
         read:
           mib: HM2-DEVMGMT-MIB
           table: hm2DeviceMgmtActionGroup
