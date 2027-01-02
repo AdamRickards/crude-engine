@@ -110,6 +110,7 @@ RULES = {
     'upsert_has_no_defaults': 'SCHEMA_MODEL Write methods: upsert methods do not have defaults',
     'crud_row_status': 'SCHEMA_MODEL CRUD Methods: row_status MUST (or linked_tables)',
     'crud_index_declared': 'SCHEMA_MODEL CRUD Methods: index_key MUST (index_fields / linked_tables / required accepted as today)',
+    'ifindex_selector_declares_key_map': 'SCHEMA_MODEL Port selectors: a method whose selector or index is a port on an ifIndex-indexed MIB table MUST declare key_map',
     'key_map_needs_primary_key': 'SCHEMA_MODEL Read Methods: primary_key COND, required for table getters',
     'primary_key_is_attribute': 'SCHEMA_MODEL principle 5: keys a method uses are declared attributes',
     'sub_table_required_keys': 'SCHEMA_MODEL Sub-Table Keys: primary_key MUST, field_map MUST',
@@ -221,14 +222,27 @@ def find_mib_dir():
     return None
 
 
+class MibObjects(dict):
+    """MIB object bodies, with the parent object of each OID."""
+
+    def __init__(self):
+        super().__init__()
+        self.parents = {}
+
+
 def load_mibs(mib_dir):
-    objs, tcs = {}, {}
+    objs, tcs = MibObjects(), {}
     if not mib_dir:
         return objs, tcs
     for path in glob.glob(os.path.join(mib_dir, '*.mib')):
         text = _strip_comments(open(path, errors='replace').read())
         for m in re.finditer(r'^\s*(\w+)\s+OBJECT-TYPE(.*?)::=\s*\{', text, re.S | re.M):
-            objs.setdefault(m.group(1).lower(), m.group(2))
+            name = m.group(1).lower()
+            if name not in objs:
+                objs[name] = m.group(2)
+                parent = re.match(r'\s*(\w+)\s+\d+', text[m.end():m.end() + 200])
+                if parent:
+                    objs.parents[name] = parent.group(1)
         for m in re.finditer(
                 r'^\s*(\w+)\s*::=\s*TEXTUAL-CONVENTION(.*?)'
                 r'(?=^\s*\w+\s*(?:::)?=?\s*(?:TEXTUAL-CONVENTION|OBJECT-TYPE|MODULE-IDENTITY|'
@@ -627,6 +641,182 @@ def check_execute_trigger(fname, mn, d, attrs, wire, mibs, add):
                 check_trigger_maps(fname, mn, an, ad, wire, wa, prefix, trigger, label, labels, boolean, add)
 
 
+def _mib_clauses(body):
+    return re.sub(r'"(?:[^"]|"")*"', '""', body or '')
+
+
+def interface_index(name, objs, tcs):
+    """ifIndex itself, or an index object whose syntax is an InterfaceIndex convention."""
+    name = re.sub(r'^IMPLIED\s+', '', str(name).strip())
+    if name.lower() == 'ifindex':
+        return True
+    syn = _syntax(_mib_clauses(objs.get(name.lower(), '')))
+    seen = set()
+    while syn and syn not in seen:
+        if syn in ('InterfaceIndex', 'InterfaceIndexOrZero'):
+            return True
+        seen.add(syn)
+        syn = _syntax(_mib_clauses(tcs.get(syn, '')))
+    return False
+
+
+def binding_indexes(wa, objs, tcs):
+    """Return the table INDEX from the MIB, falling back to the wire declaration."""
+    parents = getattr(objs, 'parents', {})
+    branches = []
+    sources = wa.get('sources') or {}
+    if isinstance(sources, dict):
+        for src in sources.values():
+            if isinstance(src, dict):
+                branches.append(src)
+                branches.extend(src[k] for k in ('read', 'write', 'create') if isinstance(src.get(k), dict))
+    tables = []
+    for br in branches:
+        if br.get('field'):
+            parent = parents.get(str(br['field']).lower())
+            if parent:
+                tables.append(parent)
+        if br.get('table'):
+            tables.append(str(br['table']))
+    for table in tables:
+        seen = set()
+        while table and table.lower() not in seen:
+            seen.add(table.lower())
+            body = _mib_clauses(objs.get(table.lower(), ''))
+            m = re.search(r'\bINDEX\s*\{([^}]*)\}', body)
+            if m:
+                return [re.sub(r'^IMPLIED\s+', '', x.strip()) for x in m.group(1).split(',') if x.strip()]
+            aug = re.search(r'\bAUGMENTS\s*\{\s*(\w+)\s*\}', body)
+            table = aug.group(1) if aug else None
+    found = []
+    for br in branches:
+        fields = br.get('index_fields')
+        values = fields if isinstance(fields, list) and fields else [br.get('index_field')]
+        current = []
+        for v in values:
+            if isinstance(v, dict):
+                v = v.get('name')
+            if isinstance(v, str) and v:
+                current.append(v)
+        if any(interface_index(v, objs, tcs) for v in current):
+            return current
+        if current and not found:
+            found = current
+    return found
+
+
+def check_ifindex_selector(fname, mn, d, attrs, wire, mibs, add, methods=None):
+    objs, tcs = mibs
+    rule = 'ifindex_selector_declares_key_map'
+    ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+    t = d.get('type')
+    subs = d.get('sub_tables') if isinstance(d.get('sub_tables'), dict) else {}
+    defs = d.get('defaults') if isinstance(d.get('defaults'), dict) else {}
+
+    def names_of(value):
+        return list(value) if isinstance(value, (list, tuple, set)) else []
+
+    def check(names, selector, holder, path=None):
+        if holder.get('key_map'):
+            return
+        for an in names:
+            if not isinstance(an, str):
+                continue
+            ad = merged(an, attrs, ma)
+            if not isinstance(ad, dict) or not ad.get('wire') or not ad.get('source'):
+                continue
+            wa = wire_attr(wire, ad['source'], ad['wire'])
+            if not isinstance(wa, dict):
+                continue
+            indexes = binding_indexes(wa, objs, tcs)
+            ports = [i for i in indexes if interface_index(i, objs, tcs)]
+            if not ports:
+                continue
+            # A compound table keyed by another value (for example an ARP entry
+            # keyed by IP address) does not use the port as this method's selector.
+            if len(indexes) > 1 and isinstance(selector, str) and not holder.get('index_fields'):
+                sel = merged(selector, attrs, ma)
+                if isinstance(sel, dict) and sel.get('wire'):
+                    sw = wire_attr(wire, sel.get('source'), sel['wire'])
+                    if isinstance(sw, dict):
+                        sf = str(mib_field(sw) or sel['wire']).lower()
+                        other = [i.lower() for i in indexes if i not in ports]
+                        if sf in other:
+                            continue
+            add(rule, fname, mn, path or (selector if isinstance(selector, str) else an),
+                f'{ad["wire"]} is indexed by {", ".join(indexes)}; declare key_map: ifindex')
+            return
+
+    declared = []
+    for k in ('index_fields',):
+        declared.extend(names_of(d.get(k)))
+
+    if t in READ_TYPES:
+        selector = d.get('index_key') or d.get('primary_key')
+        if selector or declared or d.get('index_filter'):
+            names = [selector] + declared + [
+                k for k, v in defs.items() if k not in subs]
+            check(names, selector, d)
+    else:
+        selector = d.get('index_key') or d.get('primary_key')
+        names = [selector] + declared
+        for k in ('row_status',):
+            if isinstance(d.get(k), str):
+                names.append(d[k])
+        for lt in names_of(d.get('linked_tables')):
+            if isinstance(lt, dict):
+                names.append(lt.get('row_status'))
+                names.extend(names_of(lt.get('fields')))
+        implicit = t == 'upsert' and not d.get('fields')
+        if implicit and isinstance(d.get('index_key'), str) and ma:
+            # A method-scoped setter that names its selector uses only its own attributes.
+            write_names = list(ma)
+        elif implicit and methods and mn.startswith('set_') and isinstance(
+                methods.get('get_' + mn[4:]), dict):
+            # An unrestricted setter paired with a getter writes the getter's scope.
+            getter = resolve('get_' + mn[4:], methods)
+            gm = getter.get('attributes') if isinstance(getter.get('attributes'), dict) else {}
+            ma = dict(gm)
+            for k, v in (d.get('attributes') or {}).items():
+                ma[k] = merged(k, gm, {k: v})
+            write_names = [a for _, a, _ in output_fields(getter)]
+            write_names.extend(d.get('attributes') or {})
+            # Writable attributes that no getter lists are also available to the setter.
+            listed = set()
+            for other_name, other in methods.items():
+                if isinstance(other, dict):
+                    other = resolve(other_name, methods)
+                    if isinstance(other, dict) and other.get('type') in READ_TYPES:
+                        listed.update(a for _, a, _ in output_fields(other) if isinstance(a, str))
+                        listed.update((other.get('attributes') or {}).keys())
+            write_names.extend(a for a in attrs if a not in listed and a not in ma)
+        else:
+            write_names = sorted(str(n) for n in setter_names(d, dict(attrs, **ma)))
+        if implicit:
+            filtered = []
+            for n in write_names:
+                ad = merged(n, attrs, ma) if isinstance(n, str) else None
+                wa = wire_attr(wire, ad.get('source'), ad.get('wire')) if isinstance(ad, dict) and ad.get('wire') else None
+                if isinstance(wa, dict) and wa.get('access') == 'r':
+                    continue
+                filtered.append(n)
+            write_names = filtered
+        names.extend(write_names)
+        if not d.get('fields') and t in ('create', 'delete') and not any(names):
+            names.extend(attrs)
+        check(names, selector, d)
+
+    for sn, st in subs.items():
+        if not isinstance(st, dict):
+            continue
+        fm = st.get('field_map') if isinstance(st.get('field_map'), dict) else {}
+        sd = st.get('defaults') if isinstance(st.get('defaults'), dict) else {}
+        pk = st.get('primary_key')
+        mapped_pk = fm.get(pk, pk) if isinstance(pk, str) else None
+        names = [mapped_pk] + list(fm.values()) + [fm.get(k, k) for k in sd]
+        check(names, mapped_pk, st, path=f'sub_tables.{sn}')
+
+
 def check_schema(fname, schema, wire, mibs):
     objs, tcs = mibs
     f = []
@@ -706,6 +896,8 @@ def check_schema(fname, schema, wire, mibs):
             check_sub_tables(fname, mn, d, defs, subs, known, add)
             check_canonical(fname, mn, d, add)
             check_enums(fname, mn, d, attrs, ma, wire, mibs, add)
+
+        check_ifindex_selector(fname, mn, d, attrs, wire, mibs, add, methods=methods)
 
         if t == 'upsert' and 'defaults' in d:
             add('upsert_has_no_defaults', fname, mn, detail='upsert declares defaults')
