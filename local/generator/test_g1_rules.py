@@ -4,6 +4,7 @@ import os
 import sys
 
 import pytest
+import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import g1_rules  # noqa: E402
@@ -98,7 +99,7 @@ def _(s):
 
 @breaks('method_verb_matches_type')
 def _(s):
-    s['methods']['activate_demo'] = {'type': 'upsert'}
+    s['methods']['frobnicate_demo'] = {'type': 'upsert'}
 
 
 @breaks('read_has_defaults')
@@ -282,3 +283,135 @@ def test_empty_attribute_is_index_only():
 def test_cli_always_exits_zero(capsys):
     assert g1_rules.main([]) == 0
     assert 'G1 schema rules report' in capsys.readouterr().out
+
+
+EXECUTE_WIRE = copy.deepcopy(WIRE)
+EXECUTE_WIRE['demo']['attributes'].update({
+    'demoflush': {'syntax': 'INTEGER', 'type': 'integer', 'access': 'ru',
+                  'sources': {'mops': {'read': {'field': 'demoFlush'}}}},
+    'demodurable': {'syntax': 'INTEGER', 'type': 'integer', 'access': 'ru',
+                    'sources': {'mops': {'read': {'field': 'demoDurable'}}}},
+})
+EXECUTE_MIBS = (
+    dict(MIBS[0],
+         demoflush="SYNTAX INTEGER { other(1), flush(2) } MAX-ACCESS read-write "
+                   "DESCRIPTION \"Setting the object to flush will clear statistics. "
+                   "Reading the object always returns 'other'.\"",
+         demodurable='SYNTAX INTEGER { active(1), inactive(2) } MAX-ACCESS read-write '
+                     'DESCRIPTION "Setting the variable to active(1) enables the profile."'),
+    MIBS[1],
+)
+
+
+def execute_base():
+    s = base()
+    s['attributes']['flush'] = {'wire': 'demoflush', 'source': 'demo'}
+    s['attributes']['active'] = {'wire': 'demodurable', 'source': 'demo'}
+    s['methods']['clear_demo'] = {'type': 'execute', 'fields': ['flush'],
+                                  'index_filter': r'^\d+/\d+$'}
+    return s
+
+
+def execute_hits(s, wire=None):
+    return {f['rule'] for f in g1_rules.check_schema(
+        'demo.yaml', s, EXECUTE_WIRE if wire is None else wire, EXECUTE_MIBS)}
+
+
+@breaks('execute_is_mib_action')
+def _(s):
+    s['methods']['clear_demo'] = {'type': 'execute', 'fields': ['mode']}
+
+
+def test_execute_mib_action_passes():
+    assert execute_hits(execute_base()) == set()
+
+
+@pytest.mark.parametrize('change', [
+    {'fields': ['active']},
+    {'fields': []},
+    {'fields': ['missing']},
+    {'defaults': {}},
+    {'sub_tables': {}},
+    {'required': ['active']},
+    {'attributes': {'active': {'wire': 'demodurable', 'source': 'demo'}}},
+])
+def test_execute_invalid_shape_or_stored_value_fails(change):
+    s = execute_base()
+    s['methods']['clear_demo'].update(change)
+    assert 'execute_is_mib_action' in execute_hits(s)
+
+
+def test_execute_read_only_wire_fails():
+    w = copy.deepcopy(EXECUTE_WIRE)
+    w['demo']['attributes']['demoflush']['access'] = 'r'
+    assert 'execute_is_mib_action' in execute_hits(execute_base(), w)
+
+
+def test_upsert_of_mib_action_fails():
+    s = execute_base()
+    s['methods']['set_demo'] = {'type': 'upsert', 'fields': ['flush']}
+    assert 'execute_is_mib_action' in execute_hits(s)
+
+
+def test_execute_without_fields_fails():
+    s = execute_base()
+    del s['methods']['clear_demo']['fields']
+    assert 'execute_is_mib_action' in execute_hits(s)
+
+
+@pytest.mark.parametrize('name,typ,valid', [
+    ('clear_demo', 'execute', True),
+    ('reset_demo', 'execute', True),
+    ('flush_demo', 'execute', True),
+    ('auto_disable_reset', 'execute', True),
+    ('activate_demo', 'upsert', True),
+    ('clear_demo', 'upsert', False),
+    ('auto_disable_reset', 'upsert', False),
+    ('activate_demo', 'execute', False),
+    ('set_demo', 'execute', False),
+    ('get_demo', 'execute', False),
+    ('create_demo', 'execute', False),
+    ('delete_demo', 'execute', False),
+    ('auto_disable_timer', 'execute', False),
+])
+def test_execute_and_activate_verb_mapping(name, typ, valid):
+    s = execute_base()
+    field = 'active' if typ == 'upsert' else 'flush'
+    s['methods'][name] = {'type': typ, 'fields': [field]}
+    hits = execute_hits(s)
+    assert ('method_verb_matches_type' not in hits) is valid
+    assert 'method_type_declared' not in hits
+
+
+@pytest.mark.parametrize('fname,name', [
+    ('port_security.yaml', 'create_port_security'),
+    ('port_security.yaml', 'delete_port_security'),
+    ('profile.yaml', 'delete_profile'),
+])
+def test_crud_without_row_status_is_limited_to_named_bindings(fname, name):
+    import validate_schemas
+    with open(os.path.join(g1_rules.SCHEMAS_DIR, fname)) as fh:
+        s = yaml.safe_load(fh)
+    method = s['methods'][name]
+    assert validate_schemas.validate_schema(fname, s, overlay_dirs={})[0] == []
+    assert g1_rules.crud_without_row_status(fname, name, method, s['attributes'])
+
+    changed = copy.deepcopy(s)
+    changed['methods'][name]['fields'] = ['missing']
+    errors, _ = validate_schemas.validate_schema(fname, changed, overlay_dirs={})
+    assert any('row_status' in e for e in errors)
+    findings = g1_rules.check_schema(fname, changed, g1_rules.load_wire(), ({}, {}))
+    assert any(f['rule'] == 'crud_row_status' and f['method'] == name for f in findings)
+
+
+@pytest.mark.parametrize('feature,name', [
+    ('interface', 'clear_interface_statistics'),
+    ('protection', 'auto_disable_reset'),
+])
+def test_live_execute_methods_pass_validation(feature, name):
+    import validate_schemas
+    fname = feature + '.yaml'
+    with open(os.path.join(g1_rules.SCHEMAS_DIR, fname)) as fh:
+        s = yaml.safe_load(fh)
+    assert s['methods'][name]['type'] == 'execute'
+    assert validate_schemas.validate_schema(fname, s, overlay_dirs={})[0] == []

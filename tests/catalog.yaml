@@ -8,8 +8,8 @@ source: 'crude_engine/schemas/*.yaml type: + drivers/*.yaml execute_methods'
 counts:
   entries: 231
   read: 77
-  roundtrip: 101
-  execute: 12
+  roundtrip: 99
+  execute: 14
   lifecycle: 41
 skipped_untyped:
 - feature: interface
@@ -32,11 +32,11 @@ entries:
   access: lifecycle
   feature: arp
   protocol: mops
-- name: auto_disable_reset.roundtrip
-  access: U
+- name: auto_disable_reset.execute
+  access: E
   method: auto_disable_reset
   feature: protection
-  schema_type: upsert
+  schema_type: execute
 - name: banner.lifecycle.mops
   access: lifecycle
   feature: banner
@@ -55,11 +55,11 @@ entries:
   - MOPS
   - SNMP
   - SSH
-- name: clear_interface_statistics.roundtrip
-  access: U
+- name: clear_interface_statistics.execute
+  access: E
   method: clear_interface_statistics
   feature: interface
-  schema_type: upsert
+  schema_type: execute
 - name: cli.execute
   access: E
   method: cli
@@ -105,10 +105,10 @@ entries:
   feature: ntp
   schema_type: create
 - name: create_port_security.roundtrip
-  access: U
+  access: C
   method: create_port_security
   feature: port_security
-  schema_type: upsert
+  schema_type: create
 - name: create_radius_server.roundtrip
   access: C
   method: create_radius_server
@@ -194,15 +194,15 @@ entries:
   feature: ntp
   schema_type: delete
 - name: delete_port_security.roundtrip
-  access: U
+  access: D
   method: delete_port_security
   feature: port_security
-  schema_type: upsert
+  schema_type: delete
 - name: delete_profile.roundtrip
-  access: U
+  access: D
   method: delete_profile
   feature: profile
-  schema_type: upsert
+  schema_type: delete
 - name: delete_radius_server.roundtrip
   access: D
   method: delete_radius_server

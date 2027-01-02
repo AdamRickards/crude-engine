@@ -62,7 +62,8 @@ methods:
       - utilization_alarm_lower
       - utilization_alarm_upper
   clear_interface_statistics:
-    type: upsert
+    type: execute
+    fields: [flush_statistics]
   get_ip_addresses:
     type: dict
     defaults:

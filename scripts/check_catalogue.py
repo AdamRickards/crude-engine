@@ -66,6 +66,17 @@ def execute_methods():
     return sorted(names)
 
 
+def schema_execute_methods():
+    found = []
+    for fname in sorted(os.listdir(SCHEMAS)):
+        if fname.endswith(".yaml"):
+            data = load_yaml(os.path.join(SCHEMAS, fname)) or {}
+            for name, method in (data.get("methods") or {}).items():
+                if isinstance(method, dict) and method.get("type") == "execute":
+                    found.append(name)
+    return found
+
+
 def schema_count():
     return len([f for f in os.listdir(SCHEMAS) if f.endswith(".yaml")])
 
@@ -125,9 +136,9 @@ def check_e_count(errors):
         return
     text = open(API_REF).read()
     header = parse_api_header(text)
-    live_e = execute_methods()
+    live_e = sorted(set(execute_methods()) | set(schema_execute_methods()))
     print(
-        f"E={len(live_e)} (drivers/*.yaml execute_methods, not schema type:)"
+        f"E={len(live_e)} (drivers/*.yaml execute_methods + schema type: execute)"
         + (f": {', '.join(live_e)}" if live_e else "")
     )
     if header is None:
@@ -135,7 +146,7 @@ def check_e_count(errors):
         return
     if header["E"] != len(live_e):
         fail(
-            f"API_REFERENCE header E={header['E']} but protocol YAML "
+            f"API_REFERENCE header E={header['E']} but protocol YAML and schemas "
             f"declares {len(live_e)} execute methods: {', '.join(live_e)}",
             errors,
         )

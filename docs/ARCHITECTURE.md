@@ -214,7 +214,7 @@ Attribute-level:
 - `regex:` — extract/transform value with regex pattern. Transition step (runs in YAML key order, per-value on dicts). String config: `regex: '(\d+)$'` returns group(1). Dict config: `regex: {regex: '(\d+)\.(\d+)', format: '{0}.{1}'}` for multi-group format. Preserves input shape — dict in → dict out, scalar in → scalar out. Combine with `collect: value` before `regex:` when a walk attr needs scalar extraction
 
 Method-level:
-- `type:` — CRUDE operation: `dict`, `list`, `upsert`, `create`, `delete`
+- `type:` — CRUDE operation: `dict`, `list`, `upsert`, `create`, `delete`, `execute`
 - `defaults:` — output contract (only these keys appear in GET output, defines method gather scope)
 - `fields:` — write scope (only these attrs can be SET by this method)
 - `schema:` — method alias (reuse another method's definition)

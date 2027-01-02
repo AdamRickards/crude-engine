@@ -2,7 +2,7 @@
 
 Auto-generated from schema + protocol YAMLs. For full detail including per-protocol sources, see [API_REFERENCE.md](API_REFERENCE.md).
 
-**192 methods** (180C/R/U/D + 12E) across **46 features**
+**192 methods** (178C/R/U/D + 14E) across **46 features**
 
 ## aca
 _External NVM (ACA) configuration — selected memory, sync state, per-slot settings_
@@ -107,7 +107,7 @@ _Physical and logical interface configuration and status_
 - **`get_interface_statistics()`** — Read, keyed by `name`
   Returns: `tx_errors`, `rx_errors`, `tx_discards`, `rx_discards`, `tx_octets`, `rx_octets`, `tx_unicast_packets`, `rx_unicast_packets`, `tx_multicast_packets`, `rx_multicast_packets`, `tx_broadcast_packets`, `rx_broadcast_packets`, `fragments`, `crc_errors`, `collisions`, `late_collisions`, `utilization`, `utilization_interval`, `utilization_alarm_lower`, `utilization_alarm_upper`, `utilization_alarm`
 - **`set_interface_utilization()`** — Update
-- **`clear_interface_statistics()`** — Update
+- **`clear_interface_statistics()`** — Execute
 - **`get_ip_addresses()`** — Read
   Returns: `ipv4`
 - **`get_interfaces_ip()`** — read
@@ -223,8 +223,8 @@ _Port Security (MAC limiting) per-port configuration_
 - **`get_port_security()`** — Read
   Returns: `global_enabled`, `mode`, `auto_disable_enabled`, `ports`
 - **`set_port_security()`** — Update
-- **`create_port_security()`** — Update
-- **`delete_port_security()`** — Update
+- **`create_port_security()`** — Create
+- **`delete_port_security()`** — Delete
 
 ## profile
 _Device configuration profiles (NVM/ENVM)_
@@ -232,7 +232,7 @@ _Device configuration profiles (NVM/ENVM)_
 - **`get_profiles()`** — Read, keyed by `index`
   Returns: `name`, `active`, `fingerprint`, `firmware_version`, `datetime`, `fingerprint_verified`, `encrypted`, `encryption_verified`
 - **`activate_profile()`** — Update
-- **`delete_profile()`** — Update
+- **`delete_profile()`** — Delete
 
 ## protection
 _Network protection features: Storm Control, Loop Protection, and Auto-Disable_
@@ -249,7 +249,7 @@ _Network protection features: Storm Control, Loop Protection, and Auto-Disable_
 - **`get_auto_disable_reasons()`** — Read, keyed by `reason`
   Returns: `enabled`, `category`
 - **`set_auto_disable_reason()`** — Update
-- **`auto_disable_reset()`** — Update
+- **`auto_disable_reset()`** — Execute
 
 ## qos
 _Quality of Service (QoS) and Traffic Class mapping_

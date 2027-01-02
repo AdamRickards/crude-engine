@@ -31,7 +31,7 @@ CATALOG = os.path.join(ROOT, "tests", "catalog.yaml")
 # SCHEMA_MODEL + generate_method_ref TYPE_LABELS. Missing type is a
 # schema hole (alias via `schema:`), not a catalog method.
 READ_TYPES = {"dict", "list", "list_append"}
-WRITE_MAP = {"create": "C", "upsert": "U", "delete": "D"}
+WRITE_MAP = {"create": "C", "upsert": "U", "delete": "D", "execute": "E"}
 ACCESS_SUFFIX = {"R": "read", "C": "roundtrip", "U": "roundtrip", "D": "roundtrip", "E": "execute"}
 
 
@@ -115,7 +115,7 @@ def build_entries():
             access = WRITE_MAP[schema_type]
             features_with_write.add(feature)
             add({
-                "name": f"{method}.roundtrip",
+                "name": f"{method}.{ACCESS_SUFFIX[access]}",
                 "access": access,
                 "method": method,
                 "feature": feature,

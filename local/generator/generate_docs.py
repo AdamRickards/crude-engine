@@ -236,7 +236,7 @@ def generate():
         for method_name, m_def in schema.get('methods', {}).items():
             m_type = m_def.get('type', 'read')
             count_type = 'read' if m_type in ('dict', 'read') else m_type
-            # E is protocol YAML execute_methods, never schema type:
+            # Schema execute methods are added to the E header count below.
             if count_type != 'execute':
                 total_methods[count_type] = total_methods.get(count_type, 0) + 1
 
@@ -278,7 +278,7 @@ def generate():
     doc.append("Automatically generated from schema, wire, and protocol YAMLs.\n")
 
     e_names = execute_methods()
-    e_count = len(e_names)
+    e_count = len(e_names) + sum(1 for f in features for m in f['methods_info'] if m['type'] == 'execute')
     total = sum(total_methods.values()) + e_count
     doc.append(f"**{len(features)} features** | **{total} methods** "
                f"({total_methods.get('create', 0)}C "
