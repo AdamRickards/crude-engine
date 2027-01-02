@@ -38,6 +38,14 @@ class MOPSDriver(BaseDriver):
         # Phase 1: Build merged query
         mops_queries = {}  # (mib, table) → set of field names
         for name, source in sources:
+            if "mib" not in source or "table" not in source:
+                continue
+            container = self._conceptual_container(name, source)
+            if container:
+                raise transforms.ConversionError(
+                    "mops_container", "egress", container,
+                    "readable MOPS column", field=container,
+                    reason="not-accessible Entry/Table container is not a readable MOPS object")
             mib, table = source["mib"], source["table"]
             key = (mib, table)
             if key not in mops_queries:
@@ -126,6 +134,22 @@ class MOPSDriver(BaseDriver):
     # List→dict conversion (the core MOPS table handler)
     # ------------------------------------------------------------------
 
+
+
+    def _conceptual_container(self, name, source):
+        field = source.get("field")
+        if not isinstance(field, str):
+            return None
+        syntax = self.attr_syntaxes.get(name) or ""
+        gate = source.get("_gate3_attr")
+        if not syntax and isinstance(gate, dict):
+            syntax = gate.get("syntax") or ""
+        if not isinstance(syntax, str) or not syntax.endswith("Entry"):
+            return None
+        table_name = syntax[:-len("Entry")] + "Table"
+        if field.lower() == syntax.lower() or field.lower() == table_name.lower():
+            return field
+        return None
 
     def _mops_compound_octet_key(self, row, source, value_maps):
         """Build a dotted key from every INDEX column when key_tag crude_octet
