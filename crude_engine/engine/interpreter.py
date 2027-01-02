@@ -147,32 +147,37 @@ class FeatureEngine:
         """
         trace = resolved.trace
         kwargs = dict(resolved.clean_kwargs)
+        self.last_conversions = []
+        self._active_trace = trace
+        self._caller_validate = resolved.validate
+        try:
+            # Gate 1 — always produces context (validates ingress when validate=True)
+            schema_ctx = self._gate1_validate(resolved, trace)
+            mtype = schema_ctx.method_def.get("type", "dict")
 
-        # Gate 1 — always produces context (validates ingress when validate=True)
-        schema_ctx = self._gate1_validate(resolved, trace)
-        mtype = schema_ctx.method_def.get("type", "dict")
+            # Pipeline dispatch
+            if resolved.direction == "egress":
+                result = self._pipeline_egress(
+                    schema_ctx, protocol, transport, trace, resolved.index_list)
+            elif mtype in ("create", "delete"):
+                if resolved.index_list and resolved.index_list[0] is not None:
+                    kwargs["index"] = resolved.index_list[0]
+                result = self._pipeline_crud(
+                    schema_ctx, protocol, transport,
+                    trace=trace, validate=resolved.validate, **kwargs)
+            else:
+                result = self._pipeline_ingress(
+                    kwargs, resolved.index_list, schema_ctx,
+                    protocol, transport, resolved.validate, trace)
 
-        # Pipeline dispatch
-        if resolved.direction == "egress":
-            result = self._pipeline_egress(
-                schema_ctx, protocol, transport, trace, resolved.index_list)
-        elif mtype in ("create", "delete"):
-            if resolved.index_list and resolved.index_list[0] is not None:
-                kwargs["index"] = resolved.index_list[0]
-            result = self._pipeline_crud(
-                schema_ctx, protocol, transport,
-                trace=trace, validate=resolved.validate, **kwargs)
-        else:
-            result = self._pipeline_ingress(
-                kwargs, resolved.index_list, schema_ctx,
-                protocol, transport, resolved.validate, trace)
+            # Gate 1 exit — validate output contract (egress only)
+            if resolved.validate and resolved.direction == "egress":
+                result = self._gate1_exit(result, schema_ctx, trace)
 
-        # Gate 1 exit — validate output contract (egress only)
-        if resolved.validate and resolved.direction == "egress":
-            result = self._gate1_exit(result, schema_ctx, trace)
-
-        self.last_trace = trace
-        return result
+            return result
+        finally:
+            self.last_trace = trace
+            self._active_trace = None
 
     def execute(self, method_name: str, protocol: str, transport: Any,
                 is_setter: bool = False, **kwargs) -> Any:
@@ -688,31 +693,7 @@ class FeatureEngine:
         if errors:
             raise ValueError("Schema validation failed:\n  " + "\n  ".join(errors))
 
-    @staticmethod
-    def _validate_wire_value(value, wire_attr: Dict, kwarg_name: str) -> Optional[str]:
-        """Gate 3: Engine→Wire — check transformed value fits wire constraints.
-
-        Checks validation: {min, max, allowed} from wire YAML.
-        Returns error string or None if valid.
-        """
-        validation = wire_attr.get("validation", {})
-        if not validation:
-            return None
-        if "min" in validation or "max" in validation:
-            try:
-                num_val = float(value) if not isinstance(value, (int, float)) else value
-                if "min" in validation and num_val < validation["min"]:
-                    return (f"'{kwarg_name}': value {value} below minimum "
-                            f"{validation['min']}")
-                if "max" in validation and num_val > validation["max"]:
-                    return (f"'{kwarg_name}': value {value} above maximum "
-                            f"{validation['max']}")
-            except (ValueError, TypeError):
-                pass  # Non-numeric value, skip range check
-        # 'allowed' not checked on ingress — generator outputs MIB enum names
-        # (up/down/testing) but ingress values are wire integers (1/2/3).
-        # value_map already constrains input. min/max catches range violations.
-        return None
+    _validate_wire_value = staticmethod(transforms.wire_constraint_error)
 
 
     # ==================================================================
@@ -1086,8 +1067,12 @@ class FeatureEngine:
         """
         from crude_engine.transport_registry import get_driver_class
         cls = get_driver_class(protocol)
-        return cls(transport, context=self.context,
-                   attr_types=attr_types or {}, attr_syntaxes=attr_syntaxes or {})
+        drv = cls(transport, context=self.context,
+                  attr_types=attr_types or {}, attr_syntaxes=attr_syntaxes or {})
+        drv._trace = getattr(self, "_active_trace", None)
+        drv._conversion_trace = getattr(self, "last_conversions", None)
+        drv._validate = getattr(self, "_caller_validate", True)
+        return drv
 
 
 
@@ -1214,10 +1199,10 @@ class FeatureEngine:
             trace.append({"gate": 1, "check": "exit", "result": "pass"})
         return result
 
-    def _gate2_resolve(self, attr_name: str, attr_ref: Dict,
+    def _gate3_resolve(self, attr_name: str, attr_ref: Dict,
                        protocol: str, validate: bool = True,
                        trace=None) -> 'WireContext':
-        """Gate 2: resolve schema attr to full wire context.
+        """Gate 3: resolve schema attr to full wire context.
 
         Loads wire YAML, resolves wire attr, checks access (if validate),
         resolves proto_source. Always produces WireContext.
@@ -1245,7 +1230,7 @@ class FeatureEngine:
                     f"has no {protocol} source")
 
         if trace is not None:
-            trace.append({"gate": 2, "check": "wire",
+            trace.append({"gate": 3, "check": "wire",
                           "attr": attr_name, "result": "pass"})
 
         return WireContext(
@@ -1261,23 +1246,7 @@ class FeatureEngine:
             validation=wire_attr.get("validation", {}),
         )
 
-    def _gate2_check_constraints(self, value, wire_ctx: 'WireContext',
-                                  kwarg_name: str, trace=None) -> None:
-        """Gate 2 constraint check: validate transformed value against wire limits.
-
-        Checks min/max from wire_ctx.validation. Raises ValueError on violation.
-        """
-        wire_error = self._validate_wire_value(value, wire_ctx.wire_attr, kwarg_name)
-        if wire_error:
-            if trace is not None:
-                trace.append({"gate": 3, "check": "wire_value",
-                              "attr": kwarg_name, "result": "fail",
-                              "error": wire_error})
-            raise ValueError(f"Wire value validation failed: {wire_error}")
-        if trace is not None:
-            trace.append({"gate": 3, "check": "wire_value",
-                          "attr": kwarg_name, "result": "pass",
-                          "value": repr(value)[:200]})
+    _gate2_resolve = _gate3_resolve  # backward-compatible alias
 
     # ------------------------------------------------------------------
     # Context map resolution (lazy, cached)
@@ -1402,7 +1371,7 @@ class FeatureEngine:
         wire_source = map_spec["wire_source"]
         wire_attr = map_spec["wire_attr"]
         attr_ref = {"source": wire_source, "wire": wire_attr}
-        wire_ctx = self._gate2_resolve(wire_attr, attr_ref,
+        wire_ctx = self._gate3_resolve(wire_attr, attr_ref,
                                        self._active_protocol, validate=False)
 
         # Wire has no source for this protocol — empty map
@@ -1523,7 +1492,7 @@ class FeatureEngine:
             wire_name = attr_ref.get("wire", "")
             if not wire_source or not wire_name:
                 continue
-            wire_ctx = self._gate2_resolve(
+            wire_ctx = self._gate3_resolve(
                 kwarg_name, attr_ref, protocol, validate, trace)
             validated_kwargs.append((kwarg_name, value, attr_ref, wire_ctx))
 
@@ -1541,9 +1510,6 @@ class FeatureEngine:
                     trace=trace, feature_id=feature_id)
                 if translated is None:
                     continue
-                if validate:
-                    self._gate2_check_constraints(
-                        translated, wire_ctx, kwarg_name, trace)
                 batch.append((wire_ctx.wire_name, translated, wire_ctx))
 
             if batch:
@@ -1616,7 +1582,7 @@ class FeatureEngine:
             wire_name = attr_ref.get("wire", "")
             if not wire_source or not wire_name:
                 continue
-            wire_ctx = self._gate2_resolve(
+            wire_ctx = self._gate3_resolve(
                 schema_name, attr_ref, protocol, validate=False)
             wire_groups.setdefault(wire_source, []).append(
                 (schema_name, wire_name, attr_ref, wire_ctx))
@@ -1668,7 +1634,7 @@ class FeatureEngine:
                 continue
             seen.add(wire_attr)
             attr_ref = {"source": map_spec["wire_source"], "wire": wire_attr}
-            wire_ctx = self._gate2_resolve(
+            wire_ctx = self._gate3_resolve(
                 wire_attr, attr_ref, protocol, validate=False)
             if not wire_ctx.proto_src:
                 self.context[f"{map_name}_map"] = {}
@@ -1684,6 +1650,8 @@ class FeatureEngine:
             try:
                 wire_results = driver.gather_and_decode(
                     all_wire_contexts, merged_value_maps, merged_extra_hints)
+            except (transforms.ConversionError, transforms.WireConstraintError):
+                raise
             except Exception as e:
                 logger.debug("Gather failed: %s", e)
                 wire_results = {}
@@ -1803,7 +1771,7 @@ class FeatureEngine:
         rs_ref = schema_attrs.get(row_status_name or "", {})
         if not rs_ref.get("source") or not rs_ref.get("wire"):
             return None
-        wire_ctx = self._gate2_resolve(
+        wire_ctx = self._gate3_resolve(
             row_status_name, rs_ref, protocol, validate=False)
         rs_attr = wire_ctx.wire_attr
         if not rs_attr.get("index_type"):
@@ -1850,7 +1818,7 @@ class FeatureEngine:
         if not row_status_name and linked:
             row_status_name = linked[0]["row_status"]
         rs_ref = schema_attrs.get(row_status_name or "", {})
-        wire_ctx = self._gate2_resolve(
+        wire_ctx = self._gate3_resolve(
             row_status_name or "", rs_ref, protocol, validate=False)
         rs_attr = wire_ctx.wire_attr
         wire_attrs = wire_ctx.wire_def.get("attributes", {})
@@ -1925,7 +1893,7 @@ class FeatureEngine:
         rs_ref = schema_attrs.get(row_status_name or "", {})
         if not isinstance(rs_ref, dict) or not rs_ref.get("wire"):
             return False
-        rs_ctx = self._gate2_resolve(row_status_name or "", rs_ref, protocol, validate=False)
+        rs_ctx = self._gate3_resolve(row_status_name or "", rs_ref, protocol, validate=False)
         wire_attrs = rs_ctx.wire_def.get("attributes", {})
         rs_names = [row_status_name] + [t.get("row_status") for t in (linked or []) if isinstance(t, dict)]
         names = set()
@@ -1953,6 +1921,7 @@ class FeatureEngine:
         fields = {}
         attr_types = {}
         attr_syntaxes = {}
+        gate3_attrs = {}
         for kwarg_name, value in merged.items():
             attr_ref = schema_attrs.get(kwarg_name)
             if not attr_ref or not isinstance(attr_ref, dict):
@@ -1963,13 +1932,11 @@ class FeatureEngine:
                 continue
             if self._is_row_index_attr(kwarg_name, attr_ref, method_def, schema_attrs, protocol):
                 continue
-            wire_ctx = self._gate2_resolve(
+            wire_ctx = self._gate3_resolve(
                 kwarg_name, attr_ref, protocol,
                 validate and protocol in ("mops", "snmp"))
             value = self._translate(kwarg_name, attr_ref, "ingress", value,
                                     self.context, trace=trace)
-            if validate:
-                self._gate2_check_constraints(value, wire_ctx, kwarg_name, trace)
             proto_src = wire_ctx.proto_src
             if isinstance(proto_src, dict) and "read" in proto_src:
                 proto_src = proto_src["read"]
@@ -1977,9 +1944,10 @@ class FeatureEngine:
             fields[field_name] = value
             attr_types[field_name] = wire_ctx.schema_type
             attr_syntaxes[field_name] = wire_ctx.syntax
+            gate3_attrs[field_name] = wire_ctx.wire_attr
 
         return {"fields": fields, "attr_types": attr_types,
-                "attr_syntaxes": attr_syntaxes}
+                "attr_syntaxes": attr_syntaxes, "gate3_attrs": gate3_attrs}
 
     def _dispatch_crud_create(self, method_def, schema_attrs, protocol, transport,
                               index, payload, trace, **kwargs):
@@ -2026,6 +1994,7 @@ class FeatureEngine:
                 attr_syntaxes[idx_proto_field] = idx_wire_attr.get("syntax", "")
 
         driver = self._get_driver(protocol, transport, attr_types, attr_syntaxes)
+        driver._gate3_attrs = payload.get("gate3_attrs", {})
 
         # Linked tables: per-table context resolution
         if linked:
@@ -2045,6 +2014,7 @@ class FeatureEngine:
                         lt_at[ipf] = iw.get("type", "")
                         lt_as[ipf] = iw.get("syntax", "")
                 lt_driver = self._get_driver(protocol, transport, lt_at, lt_as)
+                lt_driver._gate3_attrs = payload.get("gate3_attrs", {})
                 f_filter = set(table_def.get("fields", []))
                 filtered = {k: v for k, v in fields.items() if k in f_filter} if f_filter else fields
                 lt_driver.create_row(lt["rs_proto"], lt["rs_wire"], encoded_index, filtered,
@@ -2127,7 +2097,7 @@ class FeatureEngine:
         Returns dict with all values needed to call driver create_row/delete_row.
         """
         rs_ref = schema_attrs.get(row_status_name, {})
-        wire_ctx = self._gate2_resolve(
+        wire_ctx = self._gate3_resolve(
             row_status_name, rs_ref, protocol, validate=False)
         wire_attrs = wire_ctx.wire_def.get("attributes", {})
         value_maps = wire_ctx.value_maps
@@ -2198,6 +2168,8 @@ class FeatureEngine:
         # Populated by the driver at connect time.
         self.context = context or {}
         self.last_trace = None
+        self.last_conversions = []
+        self._active_trace = None
         self._protocol_config_cache = {}
         self._drivers_dir = os.path.join(pkg_root, "drivers")
         self._context_maps_config = None  # loaded lazily from context_maps.yaml

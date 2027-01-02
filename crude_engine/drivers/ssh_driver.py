@@ -662,8 +662,25 @@ class SSHGatherDriver(BaseDriver):
                 self.transport.cli(cmd, cmd_verify=verify)
         return True
 
+    def _resolve_tag(self, tag: str, source: Dict, attr_name: str = None):
+        """SSH wire is CLI text, never MIB TruthValue/hex; prefer SSH.yaml wire_type_defaults."""
+        if tag in ("value_map", "hex_value_map"):
+            return source.get("map", tag)
+        if tag:
+            return tag
+        if attr_name:
+            schema_type = self.attr_types.get(attr_name)
+            if schema_type and self.wire_type_defaults:
+                default_tag = self.wire_type_defaults.get(schema_type)
+                if default_tag:
+                    if isinstance(default_tag, dict):
+                        return (default_tag["function"], default_tag.get("args", {}))
+                    return default_tag
+        return super()._resolve_tag(tag, source, attr_name=attr_name)
+
     def dispatch_batch(self, batch: list, index=None) -> bool:
         """GATE 3 INGRESS: SSH dispatch — per-command (no batching)."""
+        prepared = []
         for wire_name, value, wire_ctx in batch:
             proto_src = wire_ctx.proto_src
             if isinstance(proto_src, dict) and "write" in proto_src:
@@ -672,8 +689,11 @@ class SSHGatherDriver(BaseDriver):
                 proto_src = proto_src["read"]
             if not isinstance(proto_src, dict):
                 continue
+            encoded = self._crude_encode(wire_name, value, wire_ctx, wire_ctx.value_maps)
+            prepared.append((wire_name, encoded, wire_ctx, proto_src))
+        for wire_name, encoded, wire_ctx, proto_src in prepared:
             source = dict(proto_src)
-            tokens = {"value": value, wire_name: value}
+            tokens = {"value": encoded, wire_name: encoded}
             if index is not None:
                 source["_row_index"] = index
             self.set_values(source, tokens, wire_ctx.value_maps)
@@ -688,6 +708,8 @@ class SSHGatherDriver(BaseDriver):
         cmd_src = rs_source.get("create", {})
         if not isinstance(cmd_src, dict) or not cmd_src.get("command"):
             return False
+        for field_name, value in fields.items():
+            self._gate3_check_write(field_name, value, self._gate3_attrs.get(field_name))
         tokens = dict(kwargs)
         tokens.update(fields)
         tokens["index"] = index

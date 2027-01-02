@@ -2,6 +2,15 @@
 
 ## Post-v2.9 Enhancements
 
+### Canonical gate layout: Gate 2 = matrix, Gate 3 = wire (#418)
+
+`USER <> Gate 1 schema <> Gate 2 matrix <> Gate 3 wire <> DEVICE`, checked in both directions.
+
+- Convert trace events carry `"gate": 2`. Wire resolution (`_gate3_resolve`, alias `_gate2_resolve`) traces `"gate": 3`.
+- Wire range check moved from before encode to Gate 3: writes check the encoded value before send; reads check the raw device value before decode. Numeric wire attrs reject non-numeric values.
+- New `WireConstraintError(ValueError)`, sibling of `ConversionError`: `gate=3`, `direction`, `field`, `wire_attr`, `value`, `constraint`. Propagated unchanged.
+- `validate=False` still skips gate rejection. Gate 1 egress stays keys-only.
+
 ### MOPS egress batching — one HTTP round trip per getter
 
 `_egress_gather` no longer groups by wire source and calls `gather_and_decode` per group. All wire contexts are flattened into a single gather call — the driver owns batching strategy. MOPS merges everything into one `get_multi()` POST. SNMP categorizes by walk method. SSH deduplicates by command. No engine branching on protocol.

@@ -38,7 +38,7 @@ execute_methods:
   - is_factory_default
 
 wire_type_defaults:
-  boolean: crude_boolean
+  boolean: {function: crude_boolean, args: {vocabulary: cli}}
   integer: crude_numeric
   float: {function: crude_numeric, args: {type: float}}
   string: {function: crude_text, args: {decode: false}}

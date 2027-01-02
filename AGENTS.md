@@ -79,12 +79,14 @@ Python in tools may **only**: order compiled steps, time the coarse rollback win
 ## 1. Engine — 3 gates (all green or no op)
 
 ```
-intent  →  Gate 1 SchemaContext  →  Gate 2 WireContext  →  Gate 3 Encode/Decode + Dispatch
+USER  <>  Gate 1 Schema  <>  Gate 2 Matrix  <>  Gate 3 Wire  <>  DEVICE
 ```
 
-- Gate 1: user intent vs schema (fields, schema `type:`, defaults). Execute methods skip schema type and come from protocol YAML.
-- Gate 2: schema vs wire (OID, syntax, type, access). Overlay/version, not sniffing.
-- Gate 3: matrix encode → transport (MOPS / SNMP / SSH / Offline) → decode → canonical.
+Every gate checks both directions, reads included. Bad values raise; nothing is guessed.
+
+- Gate 1: schema, what we promised the user (fields, schema `type:`, defaults). Egress checks keys only (value checks: follow-up). Execute methods skip schema type and come from protocol YAML.
+- Gate 2: matrix, strict bidirectional finite converters. Out-of-domain value raises `ConversionError`. Overlay/version, not sniffing.
+- Gate 3: wire, range/syntax constraints and what the device actually sent (OID, access). Writes: range checked on the encoded value before send. Reads: range checked on the raw device value before decode. Violation raises `WireConstraintError` (gate 3), passed up unchanged.
 
 No context, no operation. Getters can lie; **SNMP audit log + canonical read-back** are device truth.
 

@@ -29,6 +29,10 @@ setup(
         "requests>=2.20.0",
         "pyyaml>=5.0",
     ],
+    extras_require={
+        "test": ["pytest>=7.0", "hypothesis>=6.0"],
+        "dev": ["pytest>=7.0", "hypothesis>=6.0"],
+    },
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: Apache Software License",
