@@ -1,5 +1,6 @@
 """Unit tests for fdb_index_fields. Offline TEMP emits only."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -61,6 +62,12 @@ def emit(index=("dot1qFdbId", "dot1qTpFdbAddress"), module="Q-BRIDGE-MIB", corru
             return yaml.safe_load(f)["attributes"]
 
 
+def require_generator_success(process):
+    """Raise the diagnostic emitted by a generator process that failed."""
+    if process.returncode:
+        raise ValueError(process.stderr.strip())
+
+
 class TestFdbIndexFields(unittest.TestCase):
     def test_readable_fdb_columns_decompose_mib_index(self):
         """Readable FDB columns emit SNMP index fields derived from the MIB index and its textual conventions."""
@@ -85,11 +92,11 @@ class TestFdbIndexFields(unittest.TestCase):
     def test_ifnt_fdb_index_has_supported_syntax_signals_error(self):
         """If an FDB index has missing or unsupported MIB syntax, generation stops and names that index in an error."""
         missing = emit(corrupt="missing")
-        self.assertNotEqual(missing.returncode, 0)
-        self.assertIn("FDB index dot1qTpFdbAddress has no MIB syntax", missing.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("FDB index dot1qTpFdbAddress has no MIB syntax")):
+            require_generator_success(missing)
         unsupported = emit(corrupt="TruthValue")
-        self.assertNotEqual(unsupported.returncode, 0)
-        self.assertIn("Unsupported FDB index syntax dot1qTpFdbAddress: TruthValue", unsupported.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("Unsupported FDB index syntax dot1qTpFdbAddress: TruthValue")):
+            require_generator_success(unsupported)
 
 if __name__ == "__main__":
     unittest.main()
