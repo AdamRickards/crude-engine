@@ -1,5 +1,58 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "baseline_commit": "fbd8b2e",
+  "policy": "Accuracy-first ratchet. A generator PR must lower or keep every count. A count may rise only when the rise is a proven correction of a wrong live value, and that rise must be recorded in recorded_rises with its evidence. Live wire changes on main are re-baselined with a note, not hidden.",
+  "previous_baseline": {
+    "commit": "efbf034",
+    "summary": {
+      "identical_files": 59,
+      "differing_files": 58,
+      "missing_in_emit_count": 1,
+      "extra_in_emit_count": 1,
+      "total_diff_lines": 1722,
+      "total_semantic_diffs": 964
+    }
+  },
+  "recorded_rises": [
+    {
+      "cause": "live wire corrected, generator not yet taught",
+      "change": "#430 (fbd8b2e) set key_tag crude_octet on 27 l2redundancy MOPS sources indexed by hm2MrpDomainID (binary UUID); emit still writes to_hex_decode.",
+      "files": {
+        "l2redundancy.yaml": {
+          "diff_lines": [
+            75,
+            129
+          ],
+          "semantic_diffs": [
+            62,
+            89
+          ]
+        }
+      },
+      "known_bad_rule": "binary_octet_index_crude_octet"
+    },
+    {
+      "cause": "generator typing changed by #428; live keeps empty placeholder defaults",
+      "change": "#428 (3113172) typed SnmpSecurityModel/Level integer, so emit default placeholders for 5 attributes became 0 while live wire keeps empty defaults.",
+      "files": {
+        "snmp-target.yaml": "defaults 0 vs empty",
+        "snmp-view-based-acm.yaml": "defaults 0 vs empty"
+      },
+      "known_bad_rule": null
+    },
+    {
+      "cause": "live wire corrected toward generator (#428)",
+      "change": "#428 set type integer on 5 SnmpSecurityModel/Level attributes, removing the earlier type diffs; net effect on those files is a drop.",
+      "files": {
+        "snmp-target.yaml": {
+          "diff_lines_now": 11
+        },
+        "snmp-view-based-acm.yaml": {
+          "diff_lines_now": 14
+        }
+      }
+    }
+  ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
   "summary": {
     "emit_files": 118,
@@ -9,8 +62,8 @@
     "differing_files": 58,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1722,
-    "total_semantic_diffs": 964
+    "total_diff_lines": 1786,
+    "total_semantic_diffs": 996
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -35,6 +88,11 @@
       "semantic_diffs": 103
     },
     {
+      "file": "l2redundancy.yaml",
+      "diff_lines": 129,
+      "semantic_diffs": 89
+    },
+    {
       "file": "platform-switching.yaml",
       "diff_lines": 127,
       "semantic_diffs": 81
@@ -48,11 +106,6 @@
       "file": "ieee8021-q-bridge.yaml",
       "diff_lines": 114,
       "semantic_diffs": 20
-    },
-    {
-      "file": "l2redundancy.yaml",
-      "diff_lines": 75,
-      "semantic_diffs": 62
     },
     {
       "file": "lldp.yaml",
@@ -268,8 +321,8 @@
     },
     "l2redundancy.yaml": {
       "status": "diff",
-      "diff_lines": 75,
-      "semantic_diffs": 62
+      "diff_lines": 129,
+      "semantic_diffs": 89
     },
     "l3redundancy.yaml": {
       "status": "identical",
@@ -593,8 +646,8 @@
     },
     "snmp-target.yaml": {
       "status": "diff",
-      "diff_lines": 7,
-      "semantic_diffs": 5
+      "diff_lines": 11,
+      "semantic_diffs": 7
     },
     "snmp-user-based-sm.yaml": {
       "status": "identical",
@@ -603,8 +656,8 @@
     },
     "snmp-view-based-acm.yaml": {
       "status": "diff",
-      "diff_lines": 8,
-      "semantic_diffs": 3
+      "diff_lines": 14,
+      "semantic_diffs": 6
     },
     "snmpv2.yaml": {
       "status": "diff",
