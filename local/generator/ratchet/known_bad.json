@@ -22,9 +22,9 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 662,
+    "total_entries": 660,
     "by_class": {
-      "generator_rule": 303,
+      "generator_rule": 301,
       "wire_leftover": 359
     },
     "generator_rule_candidates": {
@@ -44,7 +44,6 @@
       "inet_address_type_value_format": 2,
       "sflow_datasource_key_tag_crude_text": 2,
       "snmp_community_no_hex_decode_key_tag": 2,
-      "sysuptime_timeticks_to_seconds_math": 2,
       "extra_mib_source_input": 1,
       "mops_table_override_declared": 1,
       "drop_dead_context_sources_emit": 1
@@ -7743,30 +7742,6 @@
           "community_access_ssh"
         ]
       }
-    },
-    {
-      "file": "snmpv2.yaml",
-      "attribute": "sysuptime",
-      "field": "sources.mops.read.math",
-      "syntax": "TimeTicks",
-      "emit_value": "__MISSING__",
-      "live_value": "val / 100",
-      "class": "generator_rule",
-      "proposed_rule": "sysuptime_timeticks_to_seconds_math",
-      "why": "sysUpTime is TimeTicks (1/100 s); CRUDE uptime contract is seconds (math: val / 100). Named attribute rule only (do not blanket all TimeTicks without proof).",
-      "evidence": "a627e68 (#320)"
-    },
-    {
-      "file": "snmpv2.yaml",
-      "attribute": "sysuptime",
-      "field": "sources.snmp.read.math",
-      "syntax": "TimeTicks",
-      "emit_value": "__MISSING__",
-      "live_value": "val / 100",
-      "class": "generator_rule",
-      "proposed_rule": "sysuptime_timeticks_to_seconds_math",
-      "why": "sysUpTime is TimeTicks (1/100 s); CRUDE uptime contract is seconds (math: val / 100). Named attribute rule only (do not blanket all TimeTicks without proof).",
-      "evidence": "a627e68 (#320)"
     },
     {
       "file": "timesync.yaml",

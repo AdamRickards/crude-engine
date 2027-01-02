@@ -79,7 +79,9 @@ TimeStamp:
 InterfaceIndex:
   integer: to_port_name
 InterfaceIndexOrZero:
-  integer: to_port_name
+  integer:
+    function: to_port_name
+    args: {allow_zero: true}
 
 # --- Text ---
 DisplayString:
@@ -89,7 +91,7 @@ SnmpAdminString:
 HmLargeDisplayString:
   string: crude_text
 "OBJECT IDENTIFIER":
-  string: crude_text
+  string: crude_oid
 SFlowReceiver:
   string: crude_text
 SnmpTagList:
@@ -103,9 +105,7 @@ MacAddress:
     function: crude_octet
     args: {expected_len: 6}
 PhysAddress:
-  string:
-    function: crude_octet
-    args: {expected_len: 6}
+  string: crude_octet
 LldpChassisId:
   string: crude_octet
 LldpPortId:
@@ -116,9 +116,7 @@ LldpLinkAggStatusMap:
 
 # --- Network Address ---
 IpAddress:
-  string:
-    function: crude_address
-    args: {encoding: dotted}
+  string: crude_address
 InetAddressIPv4:
   string: crude_address
 InetAddressIPv6:
@@ -183,6 +181,256 @@ SnmpSecurityModel:
 # --- Special cases ---
 Hm2UserAccessRoles:
   integer: crude_numeric
+
+
+# --- OID-valued standard TCs (RFC 2579 / RFC 4502) ---
+AutonomousType:
+  string: crude_oid
+DataSource:
+  string: crude_oid
+InstancePointer:
+  string: crude_oid
+RowPointer:
+  string: crude_oid
+TDomain:
+  string: crude_oid
+VariablePointer:
+  string: crude_oid
+
+# --- Integer-valued standard TCs (pure numeric) ---
+ZeroBasedCounter32:
+  integer: crude_numeric
+PositiveInteger:
+  integer: crude_numeric
+BigMetric:
+  integer: crude_numeric
+  string: crude_numeric
+DesignatedRouterPriority:
+  integer: crude_numeric
+  string: crude_numeric
+Metric:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021BridgePortNumber:
+  integer: crude_numeric
+IEEE8021BridgePortNumberOrZero:
+  integer: crude_numeric
+IEEE8021VlanIndex:
+  integer: crude_numeric
+IEEE8021VlanIndexOrWildcard:
+  integer: crude_numeric
+InetAutonomousSystemNumber:
+  integer: crude_numeric
+InetZoneIndex:
+  integer: crude_numeric
+HelloRange:
+  integer: crude_numeric
+  string: crude_numeric
+SnmpMessageProcessingModel:
+  integer: crude_numeric
+  string: crude_numeric
+TOSType:
+  integer: crude_numeric
+  string: crude_numeric
+TestAndIncr:
+  integer: crude_numeric
+  string: crude_numeric
+UpToMaxAge:
+  integer: crude_numeric
+  string: crude_numeric
+VlanIdOrAny:
+  integer: crude_numeric
+  string: crude_numeric
+VlanIdOrAnyOrNone:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021MstIdentifier:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PbbComponentIdentifier:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PbbComponentIdentifierOrZero:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PbbServiceIdentifier:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PbbServiceIdentifierOrUnassigned:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PbbTeProtectionGroupId:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PbbTeTSidId:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021PriorityValue:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021STTrafficClassValue:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021ServiceSelectorValue:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021ServiceSelectorValueOrNone:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021TeipsIpgid:
+  integer: crude_numeric
+  string: crude_numeric
+IEEE8021TeipsSegid:
+  integer: crude_numeric
+  string: crude_numeric
+
+# --- Time-valued standard TCs (integer-encoded) ---
+TimeFilter:
+  integer: crude_numeric
+TimeInterval:
+  integer: crude_numeric
+LastCreateTime:
+  integer: crude_numeric
+  string: crude_numeric
+
+# --- Enumerated integer standard TCs ---
+AddressFamilyNumbers:
+  integer: crude_numeric
+  string: crude_enum
+StorageType:
+  integer: crude_numeric
+  string: crude_enum
+EntryStatus:
+  integer: crude_numeric
+  string: crude_enum
+IANAifType:
+  integer: crude_numeric
+  string: crude_enum
+IANAipMRouteProtocol:
+  integer: crude_numeric
+  string: crude_enum
+IANAtunnelType:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021BridgePortType:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021PbbTeProtectionGroupActiveRequests:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021PbbTeProtectionGroupConfigAdmin:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021PortAcceptableFrameTypes:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021PriorityCodePoint:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021ServiceSelectorType:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021TeipsIpgConfigActiveRequests:
+  integer: crude_numeric
+  string: crude_enum
+IEEE8021TeipsIpgConfigAdmin:
+  integer: crude_numeric
+  string: crude_enum
+InetScopeType:
+  integer: crude_numeric
+  string: crude_enum
+InetVersion:
+  integer: crude_numeric
+  string: crude_enum
+IpAddressOriginTC:
+  integer: crude_numeric
+  string: crude_enum
+IpAddressPrefixOriginTC:
+  integer: crude_numeric
+  string: crude_enum
+IpAddressStatusTC:
+  integer: crude_numeric
+  string: crude_enum
+LldpChassisIdSubtype:
+  integer: crude_numeric
+  string: crude_enum
+LldpManAddrIfSubtype:
+  integer: crude_numeric
+  string: crude_enum
+LldpPortIdSubtype:
+  integer: crude_numeric
+  string: crude_enum
+OspfAuthenticationType:
+  integer: crude_numeric
+  string: crude_enum
+PaeControlledDirections:
+  integer: crude_numeric
+  string: crude_enum
+PaeControlledPortControl:
+  integer: crude_numeric
+  string: crude_enum
+PaeControlledPortStatus:
+  integer: crude_numeric
+  string: crude_enum
+PimGroupMappingOriginType:
+  integer: crude_numeric
+  string: crude_enum
+PimMode:
+  integer: crude_numeric
+  string: crude_enum
+Status:
+  integer: crude_numeric
+  string: crude_enum
+
+# --- Address-valued standard TCs (RFC 4001 / RFC 4293 / RFC 4750) ---
+AreaID:
+  string: crude_address
+RouterID:
+  string: crude_address
+InetAddressIPv4z:
+  string:
+    function: crude_address
+    args: {encoding: ipv4z}
+InetAddressIPv6z:
+  string:
+    function: crude_address
+    args: {encoding: ipv6z}
+Ipv6AddressIfIdentifierTC:
+  string: crude_octet
+InetAddressDNS:
+  string: crude_text
+
+# --- Octet / display / bits standard TCs ---
+Opaque:
+  string: crude_octet
+SnmpEngineID:
+  string: crude_octet
+RouteTag:
+  string:
+    function: crude_octet
+    args: {expected_len: 2}
+LldpManAddress:
+  string: crude_octet
+IEEE8021STPTPtimeValue:
+  string:
+    function: crude_octet
+    args: {expected_len: 10}
+IEEE8021PbbTeEsp:
+  string:
+    function: crude_octet
+    args: {expected_len: 14}
+IEEE8021TeipsSmpid:
+  string:
+    function: crude_octet
+    args: {expected_len: 14}
+OwnerString:
+  string: crude_text
+LldpPortList:
+  list:
+    function: crude_bits
+    args: {mode: portlist}
+IEEE8021PbbIngressEgress:
+  list: crude_bits
 
 # --- Polarity Vocabularies (SSH inverse value forms, #420) ---
 polarity_vocabularies:

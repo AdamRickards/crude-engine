@@ -82,7 +82,7 @@ SSH tap1-via-`trace:true` reshape to capture shape = still open (see HITL source
 - Prefer existing schema/wire tools (Architect check 3).
 - SSH: 1.17 + CLI.json guess ladder (check 9).
 - Batch-scan park piles before resolving one item (#92 / #162 pattern).
-- Engine invent / new primitive → park, soft hops keep moving (check 8).
+- Engine change that cannot be proven → park, soft hops keep moving (check 8).
 
 ## Visualization
 

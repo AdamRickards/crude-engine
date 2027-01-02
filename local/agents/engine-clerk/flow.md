@@ -19,16 +19,18 @@ flowchart TD
     S5 -->|No anchor| Exit5a[["NO_HOLE. Establish an anchor first.\nDo not guess."]]
     S5 -->|Anchor exists| Q5{Anchor says engine gap,\nnot wire?}
     Q5 -->|No — wire| Exit5b[["Wire fix. Schema/wire clerk."]]
-    Q5 -->|Yes| S7{Step 7: existing meaning?\n>= 2 features, YAML cannot declare it away}
+    Q5 -->|Yes| S7{Step 7: can YAML declare it?}
     S7 -->|Declare in YAML instead| Exit7[["Schema clerk. Not engine."]]
-    S7 -->|Would be a NEW primitive / rule| ExitL[["LOGIC. HITL.\nDo not invent meaning."]]
-    S7 -->|Bug vs existing meaning| Draft[Smallest engine diff that makes the declared behaviour true]
+    S7 -->|No anchor or no way to prove it| ExitL[["NO_HOLE. HITL."]]
+    S7 -->|Provable engine change| Draft[Smallest generic engine diff]
     Draft --> Sweep[audit_getters.py --compare vs last-known-good]
     Sweep --> Q8{Receipt?}
     Q8 -->|Regression| Draft
     Q8 -->|Sweep did not run — infra| Infra[["BLOCKED. Not pass, not fail."]]
-    Q8 -->|Green| Gate[["HITL sign-off. Always, no exception —\nsweep receipt + one-line why-existing-meaning,\nnot a case-file essay. Not a Bot's call."]]
-    Gate --> L[Implement. Done.]
+    Q8 -->|Green| Gate{CHARTER.md merge gate green and not reserved for Adam?}
+    Gate -->|No| Wait[["Do not merge. Fix, or wait for Adam if reserved."]]
+    Gate -->|Yes| L[Architect merges the PR]
+    L --> R[Architect: include in scheduled Engine review]
     L --> H1[Test bot: fixture capture/update]
     L --> H2[Docs clerk: DIAGNOSTIC_PROCESS / ARCHITECTURE now stale?]
 ```
