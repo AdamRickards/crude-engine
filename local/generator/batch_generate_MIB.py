@@ -373,6 +373,45 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
         elif tc:
             found_meta["tc"] = tc
 
+    # Named rule: fdb_index_fields
+    # Q-BRIDGE-MIB dot1qTpFdbEntry: decompose the INDEX for readable columns.
+    if (found_meta["mib"] == "Q-BRIDGE-MIB" and target_obj is not None
+            and target_obj.get("Parent") == "dot1qTpFdbEntry"
+            and (target_obj.get("access") or "").lower().replace(" ", "-")
+                in ("read-only", "read-write", "read-create")):
+        tcs = {tc.get("name"): tc.find("Syntax") for tc in root.findall(".//TextualConvention")
+               if tc.find("Syntax") is not None}
+        specs = []
+        for name in index_fields.get("dot1qTpFdbEntry", []):
+            obj = obj_by_name.get(name)
+            syn = obj.find("Syntax") if obj is not None else None
+            if syn is None:
+                raise ValueError(f"FDB index {name} has no MIB syntax")
+            original = syn.get("name")
+            seen = set()
+            size = None
+            while syn is not None:
+                rng = syn.find("Range")
+                current = syn.get("name")
+                if current in ("OCTET STRING",) and rng is not None and rng.get("value") and not rng.get("upperValue"):
+                    size = int(rng.get("value"))
+                if current in tcs and current not in seen:
+                    seen.add(current)
+                    syn = tcs[current]
+                    continue
+                break
+            base = syn.get("name") if syn is not None else original
+            if base in ("INTEGER", "Integer32", "Unsigned32", "Counter32", "Gauge32", "TimeTicks"):
+                specs.append({"name": name, "type": "integer"})
+            elif base == "OCTET STRING" and size is not None:
+                specs.append({"name": name, "type": "fixed_string", "size": size})
+            elif base in ("OCTET STRING", "OBJECT IDENTIFIER"):
+                specs.append({"name": name, "type": "octet_string"})
+            else:
+                raise ValueError(f"Unsupported FDB index syntax {name}: {original}")
+        if specs:
+            found_meta["fdb_index_fields"] = specs
+
     return found_meta
 
 def process_captured_pages():
@@ -412,6 +451,10 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
+                if meta.get("fdb_index_fields"):
+                    snmp_read["index_fields"] = meta["fdb_index_fields"]
+                    # Same selected index as the generator's MOPS index_field.
+                    snmp_read["key_field"] = meta["fdb_index_fields"][-1]["name"]
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
