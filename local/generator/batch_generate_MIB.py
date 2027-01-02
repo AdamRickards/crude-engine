@@ -247,6 +247,11 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             idx_cols = index_fields.get(parent_name, [])
             if idx_cols:
                 if parent_name in ("sFlowFsEntry", "sFlowCpEntry"):
+                    expected = parent_name[:-len("Entry")] + "DataSource"
+                    if idx_cols[0] != expected:
+                        raise ValueError(
+                            f"sflow_primary_index_datasource refused: {parent_name} INDEX starts with {idx_cols[0]!r}, expected {expected}"
+                        )
                     found_meta["index_field"] = idx_cols[0]
                 else:
                     found_meta["index_field"] = idx_cols[-1]
