@@ -232,6 +232,11 @@ def _(s):
     m(s, 'get_demo')['defaults']['state'] = 'sleeping'
 
 
+@breaks('schema_default_is_mib_label')
+def _(s):
+    m(s, 'create_demo')['defaults'] = {'state': 1}
+
+
 @breaks('two_value_kinds_map_to_bool')
 def _(s):
     m(s, 'get_demo')['defaults']['mode'] = False

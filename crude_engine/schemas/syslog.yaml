@@ -28,11 +28,11 @@ methods:
     index_key: server_index
     required: [ip]
     defaults:
-      addr_type: 1
+      addr_type: ipv4
       port: 514
       severity: informational
       transport: udp
-      log_type: 1
+      log_type: systemlog
   delete_syslog_server:
     type: delete
     row_status: server_row_status

@@ -97,6 +97,7 @@ RULES = {
     'no_consumer_value_derivation': 'SCHEMA_MODEL Rule 3: no consumer-specific value derivation (mac active/static, vlan ports U/T/F)',
     'napalm_method_with_napalm_keys': 'SCHEMA_MODEL Rule 5: NAPALM method name AND NAPALM-shaped keys = consumer contortion',
     'enum_values_are_mib_labels': 'Standing rule: schema enum values are the MIB enum labels; a taste rename needs a named rule with a written reason',
+    'schema_default_is_mib_label': 'Standing rule: a schema default for a MIB enum is the MIB label, not the numeric wire key (#474)',
     'two_value_kinds_map_to_bool': 'Standing rule: two-value kinds map to bool, with a named rule per TC for which label is True',
     'no_g1_intent_aliases': 'Standing rule (2 Jan 2027): no G1 user-intent aliases for now',
     'caller_flags_not_fields': 'Standing rule: validate= / trace= are caller-only flags',
@@ -391,6 +392,7 @@ def check_schema(fname, schema, wire, mibs):
         ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
         known = set(attrs) | set(ma)
         subs = d.get('sub_tables') if isinstance(d.get('sub_tables'), dict) else {}
+        check_numeric_enum_defaults(fname, mn, d, attrs, ma, wire, mibs, add)
 
         for k in CALLER_FLAGS & (set(d.get('fields') or []) | set(d.get('defaults') or {} if isinstance(d.get('defaults'), dict) else set())):
             add('caller_flags_not_fields', fname, mn, k, 'caller-only flag declared as a method field')
@@ -597,6 +599,74 @@ def check_enums(fname, mn, d, attrs, ma, wire, mibs, add):
                 via = '; value is a wire value_map rename'
             add('enum_values_are_mib_labels', fname, mn, path,
                 f'default {v!r} is not a {syn} label {labels} [{source}]{via}')
+
+
+_XML_ENUMS = {}
+
+def xml_enum_index():
+    """Enums from the generator's MIB XML, including TCs absent from local .mib files (e.g. InetAddressType)."""
+    candidates = [os.path.join(ROOT, 'local', 'reference', 'MOPS', 'mops_hios.xml')]
+    md = find_mib_dir()
+    if md:
+        candidates.append(os.path.join(os.path.dirname(md), 'MOPS', 'mops_hios.xml'))
+    path = next((c for c in candidates if os.path.isfile(c)), None)
+    if not path:
+        return {}, {}
+    if path not in _XML_ENUMS:
+        import xml.etree.ElementTree as ET
+        root = ET.parse(path).getroot()
+        tcs, objs = {}, {}
+
+        def enum(syn):
+            if syn is None:
+                return None
+            labs = [(e.get('name'), e.get('value')) for e in syn.findall('Enumeration')]
+            return labs or None
+
+        for tc in root.iter('TextualConvention'):
+            labs = enum(tc.find('Syntax'))
+            if labs:
+                tcs[tc.get('name')] = labs
+        for o in root.iter('ObjectType'):
+            syn = o.find('Syntax')
+            if syn is not None:
+                name = syn.get('name')
+                objs.setdefault(o.get('name', '').lower(), (name, enum(syn) or tcs.get(name)))
+        _XML_ENUMS[path] = (objs, tcs)
+    return _XML_ENUMS[path]
+
+
+def check_numeric_enum_defaults(fname, mn, d, attrs, ma, wire, mibs, add):
+    """Flag defaults that give the numeric wire key for a MIB enum whose schema value is a MIB label."""
+    objs, tcs = mibs
+    for path, an, v in output_fields(d):
+        numeric = (isinstance(v, (int, float)) and not isinstance(v, bool)) or (
+            isinstance(v, str) and re.fullmatch(r'-?\d+', v.strip()) is not None)
+        if not numeric or not isinstance(an, str):
+            continue
+        ad = merged(an, attrs, ma)
+        if not isinstance(ad, dict) or not ad.get('wire'):
+            continue
+        wa = wire_attr(wire, ad.get('source'), ad['wire'])
+        if not isinstance(wa, dict):
+            continue
+        field = mib_field(wa) or str(ad['wire'])
+        xo, xt = xml_enum_index()
+        hit = xo.get(field.lower()) or xo.get(str(ad['wire']).lower())
+        if hit and hit[1]:
+            syn, labs = hit
+        else:
+            syn, labs = mib_enum(objs, tcs, field, wa.get('syntax'))
+            if not labs and wa.get('syntax') in xt:
+                syn, labs = wa.get('syntax'), xt[wa.get('syntax')]
+        if not labs:
+            continue
+        syntax = str(wa.get('syntax') or syn or '')
+        if (syn in BOOL_TCS or wa.get('type') == 'boolean' or syntax in ('RowStatus', 'BITS')
+                or any(x in syntax for x in ('TruthValue', 'HmEnabledStatus', 'EnabledStatus'))):
+            continue
+        add('schema_default_is_mib_label', fname, mn, path,
+            f"default {v!r} is a numeric wire key; use a MIB {syn} label {[n for n, _ in labs]}")
 
 
 def run(schemas_dir=SCHEMAS_DIR, wire_dir=WIRE_DIR, mib_dir=None):
