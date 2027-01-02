@@ -30,10 +30,12 @@ class TestMibRatchet(unittest.TestCase):
             cls.current = check_ratchet.compute_diff_table(tmpdir)
 
     def test_live_emit_passes_ratchet(self):
+        """Claim: a fresh isolated emit of the current generator passes the ratchet against baseline.json with no violations."""
         violations = check_ratchet.check_against_baseline(self.current, self.baseline)
         self.assertEqual(violations, [], f"Ratchet violations: {violations}")
 
     def test_ratchet_fails_when_diff_lines_rise(self):
+        """Ifn't: a baseline whose diff_lines are lower than the emit is flagged with the signalled violations 'total_diff_lines rose' and '<file>: diff_lines rose'."""
         worse = copy.deepcopy(self.baseline)
         first_diff = next(
             fname for fname, info in worse["files"].items() if info["status"] == "diff"
@@ -45,6 +47,7 @@ class TestMibRatchet(unittest.TestCase):
         self.assertTrue(any(f"{first_diff}: diff_lines rose" in v for v in violations))
 
     def test_ratchet_fails_when_identical_drops_or_extra_rises(self):
+        """Ifn't: a baseline with more identical files or fewer extra files than the emit is flagged with the signalled violations 'identical_files dropped' and 'extra_in_emit_count rose'."""
         worse = copy.deepcopy(self.baseline)
         worse["summary"]["identical_files"] -= 1
         worse["summary"]["extra_in_emit_count"] += 1
@@ -53,6 +56,7 @@ class TestMibRatchet(unittest.TestCase):
         self.assertTrue(any("extra_in_emit_count rose" in v for v in violations))
 
     def test_known_bad_inventory_integrity(self):
+        """Claim: every known_bad entry has a valid class, file, attribute, why and evidence, and the summary counts match the entries."""
         kb_path = os.path.join(RATCHET_DIR, "known_bad.json")
         with open(kb_path, "r", encoding="utf-8") as fh:
             kb = json.load(fh)
@@ -75,6 +79,7 @@ class TestMibRatchet(unittest.TestCase):
 
 
     def test_mib_names_are_authoritative(self):
+        """Claim: the known_bad inventory classifies MIB enum labels as authoritative, with differing live values as wire_leftover and no pending decisions."""
         kb_path = os.path.join(RATCHET_DIR, "known_bad.json")
         with open(kb_path, "r", encoding="utf-8") as fh:
             kb = json.load(fh)
@@ -134,6 +139,13 @@ class TestMibRatchet(unittest.TestCase):
                 "A taste rename is allowed only as a named rule that Adam names explicitly; none exist today.",
                 fh.read().splitlines(),
             )
+
+    def test_ifnt_emit_into_live_wire_is_refused(self):
+        """Ifn't: the ratchet refuses to emit into crude_engine/wire with a signalled ValueError."""
+        live = os.path.join(BASE_DIR, "..", "..", "crude_engine", "wire")
+        with self.assertRaises(ValueError) as ctx:
+            check_ratchet.run_isolated_emit(live)
+        self.assertIn("Refusing to emit into crude_engine/wire", str(ctx.exception))
 
 
 if __name__ == "__main__":
