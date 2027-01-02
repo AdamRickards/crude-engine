@@ -162,7 +162,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpConfigOperState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - noError
@@ -184,7 +184,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpDomainID
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpdomainname:
     syntax: SnmpAdminString
     type: string
@@ -200,7 +200,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpDomainName
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpentry:
     syntax: Hm2MrpEntry
     type: string
@@ -248,7 +248,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRCBlockedSupported
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - enabled
@@ -268,7 +268,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMLastRingOpenChange
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpmrmnonblockingmrcsupported:
     syntax: INTEGER
     type: boolean
@@ -284,7 +284,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMNonBlockingMRCSupported
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpmrmpriority:
     syntax: Integer32 (0..65535)
     type: integer
@@ -300,7 +300,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMPriority
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       min: 0
       max: 65535
@@ -319,7 +319,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMReactOnLinkChange
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - enabled
@@ -339,7 +339,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMRingOpenCount
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpmrmroundtripdelaymax:
     syntax: Unsigned32
     type: integer
@@ -355,7 +355,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMRoundTripDelayMax
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpmrmroundtripdelaymin:
     syntax: Unsigned32
     type: integer
@@ -371,7 +371,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMRoundTripDelayMin
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpmrmroundtripdelayreset:
     syntax: INTEGER
     type: integer
@@ -387,7 +387,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpMRMRoundTripDelayReset
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrprecoverydelay:
     syntax: INTEGER
     type: integer
@@ -405,7 +405,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRecoveryDelay
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - delay500
@@ -427,7 +427,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRecoveryDelaySupported
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - supportedAll
@@ -447,7 +447,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRedundancyOperState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - available
@@ -469,7 +469,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingOperState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - open
@@ -490,7 +490,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport1GroupID
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpringport1ifindex:
     syntax: Integer32
     type: integer
@@ -506,7 +506,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport1IfIndex
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpringport1operstate:
     syntax: INTEGER
     type: integer
@@ -524,7 +524,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport1OperState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - disabled
@@ -546,7 +546,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport2FixedBackup
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - true
@@ -566,7 +566,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport2GroupID
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpringport2ifindex:
     syntax: Integer32
     type: integer
@@ -582,7 +582,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport2IfIndex
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2mrpringport2operstate:
     syntax: INTEGER
     type: integer
@@ -600,7 +600,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRingport2OperState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - disabled
@@ -624,7 +624,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRoleAdminState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - client
@@ -644,7 +644,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRoleOperState
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     validation:
       allowed:
       - client
@@ -667,7 +667,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpRowStatus
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
     create_method: createAndWait
     index_type: implied_string
   hm2mrptable:
@@ -699,7 +699,7 @@ attributes:
           table: hm2MrpEntry
           field: hm2MrpVlanID
           index_field: hm2MrpDomainID
-          key_tag: to_hex_decode
+          key_tag: crude_octet
   hm2redundantcplactiveprotprimaryring:
     syntax: Hm2CplRingActiveProt
     type: string
