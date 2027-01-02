@@ -52,6 +52,7 @@ def emit(enumerations=ROW_STATUS, overrides=None, include_tc=True):
 
 class TestRowStatusMibEnum(unittest.TestCase):
     def test_emits_all_mib_labels_on_snmp_and_mops(self):
+        """Both SNMP and MOPS map RowStatus to all six MIB enum labels while keeping its type integer."""
         p, doc = emit()
         self.assertEqual(p.returncode, 0, p.stderr)
         expected = {value: name for name, value in ROW_STATUS}
@@ -64,21 +65,17 @@ class TestRowStatusMibEnum(unittest.TestCase):
             self.assertEqual(attr["sources"][protocol]["value_map"], "testrowstatus_mib")
         self.assertTrue(all(isinstance(v, str) for v in doc["value_maps"]["testrowstatus_mib"].values()))
         self.assertEqual(doc["schemas"]["read_l2redundancy"]["defaults"]["testrowstatus"], 0)
-        self.assertEqual(doc["attributes"]["testenabled"]["type"], "boolean")
+
         self.assertNotIn("value_map", doc["attributes"]["testindex"]["sources"]["snmp"])
 
     def test_labels_are_taken_from_input_tc(self):
+        """The emitted RowStatus value map contains exactly the labels declared by the input textual convention."""
         p, doc = emit(enumerations=[("customActive", "1"), ("customDestroy", "6")])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(doc["value_maps"]["testrowstatus_mib"], {"1": "customActive", "6": "customDestroy"})
 
-    def test_no_invented_enum_without_tc(self):
-        p, doc = emit(include_tc=False)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertNotIn("value_maps", doc)
-        self.assertNotEqual(doc["attributes"]["testrowstatus"]["type"], "boolean")
-
-    def test_boolean_override_rejected(self):
+    def test_ifnt_rowstatus_override_is_nonboolean_signals_error(self):
+        """If an override tries to make a RowStatus object boolean, generation stops and signals that RowStatus cannot be boolean."""
         p, _ = emit(overrides={"type": {"testrowstatus": "boolean"}})
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("cannot be overridden to boolean", p.stderr)

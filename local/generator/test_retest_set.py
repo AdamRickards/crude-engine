@@ -45,6 +45,7 @@ class TestRetestSet(unittest.TestCase):
             yaml.safe_dump(data, fh, sort_keys=False)
 
     def test_maps_consumers_and_classifies_protocol_changes(self):
+        """Retest derivation maps changed wire attributes to consuming schema methods and classifies each protocol change."""
         b = attr()
         a = attr(oid="1.2.4")
         a["sources"]["snmp"]["read"]["value_format"] = "mac"
@@ -69,6 +70,7 @@ class TestRetestSet(unittest.TestCase):
         self.assertEqual(retest_set.attribute_count(rows), 1)
 
     def test_unbound_added_removed_and_shared_changes(self):
+        """Retest derivation records added, removed and changed attributes, using the generated read method when no schema consumes them."""
         self.write(self.before, "bridge.yaml", {"attributes": {
             "removed": attr(), "changed": attr(type="string"),
         }})
@@ -83,6 +85,7 @@ class TestRetestSet(unittest.TestCase):
         self.assertTrue(all(r["feature"] == "bridge" and r["method"] == "read_bridge" for r in rows))
 
     def test_changed_value_map_definition_affects_referencing_attributes(self):
+        """Changing a value-map definition adds each attribute referencing that map to the retest set."""
         a = attr()
         a["sources"]["snmp"]["value_map"] = "m"
         self.write(self.before, "bridge.yaml", {"value_maps": {"m": {"1": 1}}, "attributes": {"address": a}})
@@ -91,6 +94,7 @@ class TestRetestSet(unittest.TestCase):
         self.assertEqual([(r["wire"], r["protocol"], r["change"]) for r in rows], [("address", "snmp", "format")])
 
     def test_identical_emits_and_missing_directory(self):
+        """Identical emits produce an empty retest set, while a missing emit directory signals ValueError."""
         for d in (self.before, self.after):
             self.write(d, "bridge.yaml", {"attributes": {"address": attr()}})
         self.assertEqual(retest_set.compute(self.before, self.after, self.schemas), [])
