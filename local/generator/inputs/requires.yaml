@@ -5,6 +5,9 @@
 # local/generator/wire_requires.py. sw_version min/max/absent come from the MIB
 # release catalog (local/generator/catalog/hirschmann_hios.json), never from here.
 #
+# An unmet requirement makes the engine return `not_supported` pre-flight (never
+# sent to the device; distinct from a device refusal = fail). See docs/WIRE_SPEC.md.
+#
 # Keys: <feature>.<attr> or <feature>.<method>.<attr>
 # sw_level: minimum software level, one of L2S < L2E < L2A < L3S < L3A
 #           (order as tests/test_setter_pairs.py SW_LEVELS)

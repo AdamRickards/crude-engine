@@ -171,7 +171,7 @@ where each entry carries `reason:` and `evidence:`. The shipped file is empty ap
 
 Every `sw_level` / `hw_type` entry must cite vendor documentation or a MIB as its `evidence`. Values are never taken from lab devices: the repository is public and lab-derived restrictions would disclose inventory.
 
-Out-of-scope behaviour (engine, G2): a read of an attribute whose `requires:` the device does not meet returns an explicit unsupported marker with the unmet requirement as the reason (never dropped silently, never guessed); a write raises a signalled error naming the requirement and the device value; `sw_version.absent` is a membership check.
+Out-of-scope behaviour (engine, G2): `not_supported` is a pre-flight verdict. When the catalog/`requires:` says an attribute cannot work on the connected device (sw_version, sw_level or hw_type unmet, or the version is in `absent`), the engine never sends the request to the device. A read returns the attribute as an explicit `not_supported` marker carrying the unmet requirement as its reason (never dropped silently, never guessed). A write raises a signalled error naming the requirement and the device value. `not_supported` is distinct from a device refusal, which stays `fail`. `sw_version.absent` is a membership check.
 
 ### 7.3 Catalog
 
