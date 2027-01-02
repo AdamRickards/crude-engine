@@ -4,7 +4,8 @@
 # Live generators: generate_docs.py, generate_method_ref.py, generate_protocols.py.
 # Live schema check: validate_schemas.py. See local/generator/README.md.
 #
-# Version: 2.6.8 - named-TC teach (#162): Timeout→string (defaults via get_default_for_type).
+# Version: 2.6.8b - named-TC rule: LldpSystemCapabilitiesMap→list of MIB BITS labels (#431 floor, #162, #205).
+#   Prior 2.6.8: named-TC teach (#162): Timeout→string (defaults via get_default_for_type).
 #   Prior 2.6.7: LacpKey→string. Prior 2.6.6: VlanId→string. Prior 2.6.5: AreaID→string.
 #   Prior 2.6.4: RouterID→string. Prior 2.6.3: InetAddressType/Version/PrefixLength→string;
 #   TC-BITS→string drop bit_map; INTEGER{enabled,disabled}→boolean.
@@ -119,6 +120,25 @@ def syntax_to_type(syntax, enumerations=None, tc_info=None):
     if any(x in s for x in ("BITS", "PortList")): return "list"
     # TC-BITS (textual-convention whose base syntax is BITS) → string; caller drops
     # inline bit_map for these. Leave literal BITS path above as list.
+    # Named LldpSystemCapabilitiesMap TC -> list of BITS labels. LLDP-MIB defines it as
+    # BITS {other(0), repeater(1), bridge(2), wlanAccessPoint(3), router(4), telephone(5),
+    # docsisCableDevice(6), stationOnly(7)}; a BITS value is a set of named bits.
+    # Exact match only; other TC-BITS stay string. The caller keeps tc bit_map for list.
+    if s == "LldpSystemCapabilitiesMap":
+        # Signalled error: LLDP-MIB defines LldpSystemCapabilitiesMap as BITS with named bits.
+        # A definition with another base syntax, or BITS with no named bits, is refused
+        # instead of typed list.
+        if tc_info:
+            base = tc_info.get("syntax")
+            if base and base != "BITS":
+                raise ValueError(
+                    f"LldpSystemCapabilitiesMap rule refused: TC base syntax is {base!r}, LLDP-MIB defines BITS"
+                )
+            if base == "BITS" and not tc_info.get("bit_map"):
+                raise ValueError(
+                    "LldpSystemCapabilitiesMap rule refused: BITS definition has no named bits"
+                )
+        return "list"
     if tc_info and tc_info.get("syntax") == "BITS":
         return "string"
     # Hm2* BITS types have bit_map in their MIB definition — handled by bit_map detection

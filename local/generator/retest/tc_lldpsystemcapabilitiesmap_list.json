@@ -1,0 +1,290 @@
+[
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_capabilities",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_capabilities",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_capabilities",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_capabilities",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_capabilities",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_capabilities",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_capabilities",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_capabilities",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapenabled",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldplocsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapenabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldplocsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapenabled",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldplocsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapenabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldplocsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapsupported",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldplocsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapsupported",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldplocsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapsupported",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldplocsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldplocsyscapsupported",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldplocsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_capabilities",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_capabilities",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_capabilities",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_capabilities",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapsupported"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "sys_enabled_capabilities",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremsyscapenabled"
+  }
+]
