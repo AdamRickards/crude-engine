@@ -58,12 +58,12 @@
     "emit_files": 118,
     "live_files": 118,
     "common_files": 117,
-    "identical_files": 59,
-    "differing_files": 58,
+    "identical_files": 60,
+    "differing_files": 57,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1786,
-    "total_semantic_diffs": 996
+    "total_diff_lines": 1781,
+    "total_semantic_diffs": 994
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -660,9 +660,9 @@
       "semantic_diffs": 6
     },
     "snmpv2.yaml": {
-      "status": "diff",
-      "diff_lines": 5,
-      "semantic_diffs": 2
+      "status": "identical",
+      "diff_lines": 0,
+      "semantic_diffs": 0
     },
     "timesync.yaml": {
       "status": "diff",
