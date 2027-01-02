@@ -8741,6 +8741,15 @@
   {
     "feature": "lldp",
     "method": "get_lldp_neighbors",
+    "attr": "local_port",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp",
+    "wire": "lldpremlocalportnum"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors",
     "attr": "port_id",
     "protocol": "snmp",
     "change": "correction",
@@ -8807,6 +8816,15 @@
     "attr": "local_port",
     "protocol": "snmp",
     "change": "correction",
+    "source": "lldp",
+    "wire": "lldpremlocalportnum"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "local_port",
+    "protocol": "snmp",
+    "change": "shape",
     "source": "lldp",
     "wire": "lldpremlocalportnum"
   },
@@ -8933,6 +8951,15 @@
     "attr": "local_port",
     "protocol": "snmp",
     "change": "correction",
+    "source": "lldp",
+    "wire": "lldpremlocalportnum"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "local_port",
+    "protocol": "snmp",
+    "change": "shape",
     "source": "lldp",
     "wire": "lldpremlocalportnum"
   },
@@ -9734,6 +9761,15 @@
     "attr": "local_port",
     "protocol": "snmp",
     "change": "correction",
+    "source": "lldp",
+    "wire": "lldpremlocalportnum"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "local_port",
+    "protocol": "snmp",
+    "change": "shape",
     "source": "lldp",
     "wire": "lldpremlocalportnum"
   },

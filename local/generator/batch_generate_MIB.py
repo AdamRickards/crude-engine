@@ -412,6 +412,32 @@ def process_captured_pages():
                 clean_name = attr_name.lower()
                 feature_data["schemas"][f"read_{mib_id}"]["defaults"][clean_name] = get_default_for_type(stype)
                 snmp_read = {"oid": meta['oid'], "method": "walk" if meta["is_table"] else "get"}
+                # ieee_8802_oid_prefix_1_0_8802 keeps the proven accessible sibling OID (#85):
+                # a not-accessible INDEX column declared with sources.<attr>.snmp_sibling is read
+                # by walking that accessible sibling and taking the value from the INDEX suffix.
+                sib_decl = ((overrides.get("sources") or {}).get(clean_name) or {}).get("snmp_sibling")
+                if sib_decl:
+                    tgt = obj_by_name.get(attr_name)
+                    tgt_acc = (tgt.get('access') or '').lower().replace(' ', '-') if tgt is not None else ''
+                    parent = tgt.get('Parent', '') if tgt is not None else ''
+                    if tgt_acc != 'not-accessible' or attr_name not in index_fields.get(parent, []):
+                        raise ValueError(
+                            f"ieee_8802_oid_prefix_1_0_8802 refused: snmp_sibling declared for {attr_name}, "
+                            "which is not a not-accessible INDEX column"
+                        )
+                    sib = obj_by_name.get(sib_decl)
+                    sib_acc = (sib.get('access') or '').lower().replace(' ', '-') if sib is not None else ''
+                    if sib is None or sib.get('Parent', '') != parent or sib_acc not in ('read-only', 'read-write', 'read-create'):
+                        raise ValueError(
+                            f"ieee_8802_oid_prefix_1_0_8802 refused: snmp_sibling {sib_decl} of {attr_name} "
+                            "is not an accessible column of the same entry"
+                        )
+                    sib_meta = resolve_meta(sib_decl, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
+                    snmp_read["oid"] = sib_meta["oid"]
+                    snmp_read["index_fields"] = [
+                        {"name": d["name"], "type": "integer"} for d in index_meta.get(parent, [])
+                    ]
+                    snmp_read["value_from_index"] = attr_name
                 mops_read = {"mib": meta['mib'], "table": meta['table'], "field": attr_name}
                 if meta["is_table"] and meta["index_field"]:
                     mops_read["index_field"] = meta["index_field"]

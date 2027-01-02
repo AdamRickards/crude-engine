@@ -213,6 +213,24 @@
         }
       },
       "evidence": "ISO/IEC 8802 OID arc iso(1).std(0).iso8802(8802) = 1.0.8802; 94cd8cf (#85); #162."
+    },
+    {
+      "cause": "MIB/1.17 correction (accessible sibling OID for not-accessible INDEX lldpRemLocalPortNum)",
+      "rule": "ieee_8802_oid_prefix_1_0_8802",
+      "change": "Declared sources.lldpremlocalportnum.snmp_sibling lldpRemSysName: emit now walks accessible lldpRemSysName at 1.0.8802.1.1.2.1.4.1.1.9 with value_from_index, as live wire does (#85, 94cd8cf). Remaining diff is live alias names (time_mark/local_port/rem_index) vs MIB INDEX names and live comments; semantic diffs drop 2274 -> 2273 while text diff lines rise 4324 -> 4326.",
+      "files": {
+        "lldp.yaml": {
+          "diff_lines": [
+            194,
+            196
+          ],
+          "semantic_diffs": [
+            93,
+            92
+          ]
+        }
+      },
+      "evidence": "#85; #473 (full #448 delta moved lldpRemLocalPortNum off the accessible sibling OID)"
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -224,8 +242,8 @@
     "differing_files": 62,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 4324,
-    "total_semantic_diffs": 2274
+    "total_diff_lines": 4326,
+    "total_semantic_diffs": 2273
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -533,8 +551,8 @@
     },
     "lldp.yaml": {
       "status": "diff",
-      "diff_lines": 194,
-      "semantic_diffs": 93
+      "diff_lines": 196,
+      "semantic_diffs": 92
     },
     "logging.yaml": {
       "status": "diff",
