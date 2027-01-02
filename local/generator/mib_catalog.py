@@ -42,6 +42,8 @@ def release_version(dirname):
 
 
 def version_key(ver):
+    if not isinstance(ver, str) or not re.fullmatch(r"\d{2}\.\d\.\d{2}", ver):
+        raise ValueError(f"malformed release version: {ver!r} (expected MM.m.PP)")
     return tuple(int(p) for p in ver.split("."))
 
 
@@ -448,8 +450,18 @@ def _sig(rec):
     return {k: rec.get(k) for k in ("syntax", "access", "enums", "status", "oid")}
 
 
+def check_release_order(versions):
+    """Reject an empty, malformed, duplicated or out-of-order release sequence."""
+    if not versions:
+        raise ValueError("no MIB releases")
+    keys = [version_key(v) for v in versions]
+    if any(a >= b for a, b in zip(keys, keys[1:])):
+        raise ValueError(f"releases are not in strictly increasing order: {versions}")
+
+
 def build_catalog(releases, info):
     versions = [r["version"] for r in releases]
+    check_release_order(versions)
     newest = versions[-1]
     per_rel = {r["version"]: parse_release(r) for r in releases}
     names = sorted({n for objs in per_rel.values() for n in objs})

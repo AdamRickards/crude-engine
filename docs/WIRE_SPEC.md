@@ -188,6 +188,15 @@ Raw release MIBs are not committed (18 releases, about 39 MB extracted). The
 catalog plus the rebuild script are committed; `--layout-dir <dir>` writes the
 `hirschmann_hios/<version>/` input layout on demand, kept apart from `ietf/`.
 
+Standard-MIB objects (IETF and IEEE) are outside the vendor bundle from which this catalog
+is built. Their absence from the catalog is not a finding. They inherit the pack default
+scope unless the ietf/ inputs (added in #465) are catalogued later. A Hirschmann object
+absent from the catalog is reported separately as a missing-MIB finding.
+
+validate_schemas.py reports malformed requires: blocks and a malformed _scope.yaml as
+structural errors: unknown keys, malformed or reversed sw_version values, unknown sw_level
+values, and invalid hw_type exclusions.
+
 ### 7.4 Engine (G2)
 
 Reading `_scope.yaml` and `requires:` against the device's `swversion`, `swlevel` and

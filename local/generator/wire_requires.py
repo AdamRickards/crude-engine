@@ -25,6 +25,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 import yaml
@@ -80,8 +81,129 @@ def load_declared(path=DEFAULT_REQUIRES):
     return entries
 
 
+VERSION_RE = re.compile(r"\d{2}\.\d\.\d{2}")
+
+
+def _versions(values):
+    return all(isinstance(v, str) and VERSION_RE.fullmatch(v) for v in values)
+
+
+def check_requires(req):
+    """Structural errors in a wire requires: block (list of messages)."""
+    if not isinstance(req, dict):
+        return ["requires must be a mapping"]
+    errors = []
+    unknown = set(map(str, req)) - {"sw_version", "sw_level", "hw_type"}
+    if unknown:
+        errors.append(f"unknown requires keys {sorted(unknown)}")
+    if "sw_version" in req:
+        sw = req["sw_version"]
+        if not isinstance(sw, dict):
+            errors.append("requires.sw_version must be a mapping")
+        else:
+            unknown = set(map(str, sw)) - {"min", "max", "absent"}
+            if unknown:
+                errors.append(f"unknown requires.sw_version keys {sorted(unknown)}")
+            for k in ("min", "max"):
+                if k in sw and not _versions([sw[k]]):
+                    errors.append(f"requires.sw_version.{k} is not a release version: {sw[k]!r}")
+            absent = sw.get("absent", [])
+            if not isinstance(absent, list) or not _versions(absent):
+                errors.append("requires.sw_version.absent must be a list of release versions")
+                absent = []
+            valid = {k: tuple(int(x) for x in sw[k].split(".")) for k in ("min", "max")
+                     if k in sw and _versions([sw[k]])}
+            if "min" in valid and "max" in valid and valid["min"] > valid["max"]:
+                errors.append("requires.sw_version.min is later than max")
+            for v in absent:
+                key = tuple(int(x) for x in v.split("."))
+                if ("min" in valid and key < valid["min"]) or ("max" in valid and key > valid["max"]):
+                    errors.append(f"requires.sw_version.absent {v} is outside the version range")
+    if "sw_level" in req and req["sw_level"] not in SW_LEVELS:
+        errors.append(f"requires.sw_level must be one of {SW_LEVELS}: {req['sw_level']!r}")
+    if "hw_type" in req:
+        hw = req["hw_type"]
+        if (not isinstance(hw, dict) or set(hw) != {"exclude"} or not isinstance(hw["exclude"], list)
+                or not all(isinstance(x, str) for x in hw["exclude"])):
+            errors.append("requires.hw_type must be {exclude: [regex, ...]}")
+        else:
+            for pattern in hw["exclude"]:
+                try:
+                    re.compile(pattern)
+                except re.error as e:
+                    errors.append(f"requires.hw_type.exclude has invalid regex {pattern!r}: {e}")
+    return errors
+
+
+def check_scope(scope):
+    if not isinstance(scope, dict):
+        return ["_scope.yaml must be a mapping"]
+    errors = []
+    unknown = set(map(str, scope)) - {"vendor", "platform", "sw_version", "catalog"}
+    if unknown:
+        errors.append(f"unknown _scope.yaml keys {sorted(unknown)}")
+    for k in ("vendor", "platform"):
+        if not isinstance(scope.get(k), str) or not scope.get(k):
+            errors.append(f"_scope.yaml needs {k}")
+    sw = scope.get("sw_version")
+    if not isinstance(sw, dict) or set(sw) != {"min", "max"}:
+        errors.append("_scope.yaml sw_version must be {min, max}")
+    else:
+        errors.extend(check_requires({"sw_version": sw}))
+    return errors
+
+
+def check_wire_tree(wire_dir):
+    """Return structural errors keyed by wire file, for requires: and _scope.yaml."""
+    results = {}
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    for path in sorted(glob.glob(os.path.join(wire_dir, "**", "*.yaml"), recursive=True)):
+        rel = os.path.relpath(path, wire_dir)
+        with open(path) as f:
+            text = f.read()
+        is_scope = os.path.basename(path) == "_scope.yaml"
+        if not is_scope and "requires" not in text:
+            continue
+        try:
+            doc = yaml.load(text, Loader=loader)
+        except yaml.YAMLError as e:
+            results["wire/" + rel] = {"errors": [f"Failed to load wire/{rel}: {e}"], "warnings": []}
+            continue
+        errors = []
+        if is_scope:
+            errors.extend(check_scope(doc))
+        elif isinstance(doc, dict):
+            errors.extend(_walk_requires(doc))
+        if errors:
+            results["wire/" + rel] = {"errors": errors, "warnings": []}
+    return results
+
+
+def _walk_requires(doc):
+    errors = []
+
+    def walk(node, prefix):
+        if not isinstance(node, dict):
+            return
+        for section in ("attributes", "methods"):
+            items = node.get(section)
+            if not isinstance(items, dict):
+                continue
+            for name, item in items.items():
+                if isinstance(item, dict):
+                    label = f"{prefix}{section}.{name}"
+                    if "requires" in item:
+                        errors.extend(f"{label}: {e}" for e in check_requires(item["requires"]))
+                    walk(item, label + ".")
+
+    walk(doc, "")
+    return errors
+
+
 class Index:
     def __init__(self, cat):
+        from mib_catalog import check_release_order
+        check_release_order(cat["release_order"])
         self.cat = cat
         self.order = cat["release_order"]
         self.min = self.order[0]
@@ -189,6 +311,8 @@ def annotate_dir(emit_dir, catalog_path=DEFAULT_CATALOG, requires_path=DEFAULT_R
         "not_in_catalog_hirschmann_by_file": {},
         "not_in_catalog_list": [],
         "declared_unused": [],
+        "outside_catalog_source": 0,
+        "missing_hirschmann_mib_findings": [],
     }
     used_declared = set()
     scope = {
@@ -235,6 +359,12 @@ def annotate_dir(emit_dir, catalog_path=DEFAULT_CATALOG, requires_path=DEFAULT_R
             else:
                 rep["not_in_catalog"] += 1
                 cls = classify_oid(oid)
+                if cls == "hirschmann":
+                    rep["missing_hirschmann_mib_findings"].append(
+                        {"file": os.path.basename(path), "attr": attr, "oid": oid})
+                elif cls in ("ietf_standard", "ieee802", "other_enterprise"):
+                    # Outside the vendor bundle: inherits the pack default scope.
+                    rep["outside_catalog_source"] += 1
                 rep["not_in_catalog_by_class"][cls] = rep["not_in_catalog_by_class"].get(cls, 0) + 1
                 if cls == "hirschmann":
                     fn = os.path.basename(path)
@@ -249,6 +379,9 @@ def annotate_dir(emit_dir, catalog_path=DEFAULT_CATALOG, requires_path=DEFAULT_R
                     if len(parts) >= 2 and parts[0] == feature and parts[-1].lower() == attr.lower():
                         used_declared.add(key)
             if req:
+                errors = check_requires(req)
+                if errors:
+                    raise ValueError(f"{feature}.{attr}: {'; '.join(errors)}")
                 ad["requires"] = req
                 changed = True
             elif "requires" in ad:
@@ -262,6 +395,8 @@ def annotate_dir(emit_dir, catalog_path=DEFAULT_CATALOG, requires_path=DEFAULT_R
                 "# without requires: applies to everything this pack was loaded for.\n")
         yaml.dump(scope, f, sort_keys=False, default_flow_style=False)
     rep["declared_unused"] = sorted(set(declared) - used_declared)
+    if rep["declared_unused"]:
+        raise SystemExit(f"inputs/requires.yaml: declared entries match no attribute: {rep['declared_unused']}")
     rep["since_hist"] = dict(sorted(rep["since_hist"].items(), key=lambda kv: vkey(kv[0])))
     if report_path:
         with open(report_path, "w") as f:
