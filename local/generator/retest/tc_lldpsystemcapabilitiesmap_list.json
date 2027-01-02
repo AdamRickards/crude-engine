@@ -2,6 +2,42 @@
   {
     "feature": "lldp",
     "method": "get_lldp_neighbors_detail",
+    "attr": "aggregation_enabled",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "aggregation_enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "aggregation_enabled",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
+    "attr": "aggregation_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail",
     "attr": "sys_capabilities",
     "protocol": "mops",
     "change": "format",
@@ -70,6 +106,42 @@
     "change": "shape",
     "source": "lldp",
     "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "aggregation_enabled",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "aggregation_enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "aggregation_enabled",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "get_lldp_neighbors_detail_extended",
+    "attr": "aggregation_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
   },
   {
     "feature": "lldp",
@@ -218,6 +290,42 @@
   {
     "feature": "lldp",
     "method": "set_lldp",
+    "attr": "aggregation_enabled",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "aggregation_enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "aggregation_enabled",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
+    "attr": "aggregation_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3remlinkaggstatus"
+  },
+  {
+    "feature": "lldp",
+    "method": "set_lldp",
     "attr": "sys_capabilities",
     "protocol": "mops",
     "change": "format",
@@ -286,5 +394,41 @@
     "change": "shape",
     "source": "lldp",
     "wire": "lldpremsyscapenabled"
+  },
+  {
+    "feature": "lldp-ext-dot3",
+    "method": "read_lldp-ext-dot3",
+    "attr": "lldpxdot3loclinkaggstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3loclinkaggstatus"
+  },
+  {
+    "feature": "lldp-ext-dot3",
+    "method": "read_lldp-ext-dot3",
+    "attr": "lldpxdot3loclinkaggstatus",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3loclinkaggstatus"
+  },
+  {
+    "feature": "lldp-ext-dot3",
+    "method": "read_lldp-ext-dot3",
+    "attr": "lldpxdot3loclinkaggstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3loclinkaggstatus"
+  },
+  {
+    "feature": "lldp-ext-dot3",
+    "method": "read_lldp-ext-dot3",
+    "attr": "lldpxdot3loclinkaggstatus",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "lldp-ext-dot3",
+    "wire": "lldpxdot3loclinkaggstatus"
   }
 ]

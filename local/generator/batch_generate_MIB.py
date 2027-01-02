@@ -124,19 +124,25 @@ def syntax_to_type(syntax, enumerations=None, tc_info=None):
     # BITS {other(0), repeater(1), bridge(2), wlanAccessPoint(3), router(4), telephone(5),
     # docsisCableDevice(6), stationOnly(7)}; a BITS value is a set of named bits.
     # Exact match only; other TC-BITS stay string. The caller keeps tc bit_map for list.
-    if s == "LldpSystemCapabilitiesMap":
-        # Signalled error: LLDP-MIB defines LldpSystemCapabilitiesMap as BITS with named bits.
-        # A definition with another base syntax, or BITS with no named bits, is refused
-        # instead of typed list.
-        if tc_info:
+    # Named LLDP BITS TCs -> list of MIB BITS labels. Exact names only; other
+    # TC-BITS stay string. The caller keeps the tc bit_map for list.
+    #   LldpSystemCapabilitiesMap: other(0) .. stationOnly(7)
+    #   LldpLinkAggStatusMap: aggCapable(0), aggEnabled(1)
+    if s in ("LldpSystemCapabilitiesMap", "LldpLinkAggStatusMap"):
+        # Signalled error: the LLDP MIBs define each of these TCs as BITS with named
+        # bits. A definition with another base syntax, or BITS with no named bits,
+        # is refused instead of typed list. tc_info is None only when the caller
+        # supplies no TC definition (the standards floor asks for the type by name);
+        # the generator always passes the MIB's TC definition.
+        if tc_info is not None:
             base = tc_info.get("syntax")
-            if base and base != "BITS":
+            if base != "BITS":
                 raise ValueError(
-                    f"LldpSystemCapabilitiesMap rule refused: TC base syntax is {base!r}, LLDP-MIB defines BITS"
+                    f"{s} rule refused: TC base syntax is {base!r}, the LLDP MIB defines BITS"
                 )
-            if base == "BITS" and not tc_info.get("bit_map"):
+            if not tc_info.get("bit_map"):
                 raise ValueError(
-                    "LldpSystemCapabilitiesMap rule refused: BITS definition has no named bits"
+                    f"{s} rule refused: BITS definition has no named bits"
                 )
         return "list"
     if tc_info and tc_info.get("syntax") == "BITS":

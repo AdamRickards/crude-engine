@@ -3,14 +3,17 @@
   "baseline_commit": "fbd8b2e",
   "policy": "Accuracy-first ratchet. A generator PR must lower or keep every count. A count may rise only when the rise is a proven correction of a wrong live value, and that rise must be recorded in recorded_rises with its evidence. Live wire changes on main are re-baselined with a note, not hidden.",
   "previous_baseline": {
-    "commit": "efbf034",
+    "commit": "51a92b9 (#448) stacked",
     "summary": {
-      "identical_files": 59,
-      "differing_files": 58,
+      "emit_files": 118,
+      "live_files": 118,
+      "common_files": 117,
+      "identical_files": 55,
+      "differing_files": 62,
       "missing_in_emit_count": 1,
       "extra_in_emit_count": 1,
-      "total_diff_lines": 1722,
-      "total_semantic_diffs": 964
+      "total_diff_lines": 4326,
+      "total_semantic_diffs": 2273
     }
   },
   "recorded_rises": [
@@ -231,6 +234,119 @@
         }
       },
       "evidence": "#85; #473 (full #448 delta moved lldpRemLocalPortNum off the accessible sibling OID)"
+    },
+    {
+      "cause": "MIB correction",
+      "rule": "lldp_system_capabilities_map_bits_list",
+      "change": "Generator types LldpSystemCapabilitiesMap as list and emits the MIB named bits in bit_map. Live lldplocsyscapenabled and lldplocsyscapsupported are string and wrong (wire_leftover). For all four attributes the emitted default becomes []. Emitted bit maps use the MIB labels wlanAccessPoint and stationOnly; live remote attributes reference lldp_capabilities with wlan-access-point and station. Some line-diff increase is renumbering of YAML anchors.",
+      "summary": {
+        "identical_files": [
+          59,
+          59
+        ],
+        "total_diff_lines": [
+          1786,
+          1848
+        ],
+        "total_semantic_diffs": [
+          996,
+          1032
+        ],
+        "missing_in_emit_count": [
+          1,
+          1
+        ],
+        "extra_in_emit_count": [
+          1,
+          1
+        ]
+      },
+      "files": {
+        "lldp.yaml": {
+          "diff_lines": [
+            70,
+            132
+          ],
+          "semantic_diffs": [
+            25,
+            61
+          ]
+        }
+      },
+      "evidence": [
+        "LLDP-MIB LldpSystemCapabilitiesMap is a textual convention with SYNTAX BITS: other(0), repeater(1), bridge(2), wlanAccessPoint(3), router(4), telephone(5), docsisCableDevice(6), stationOnly(7).",
+        "local/reference/MOPS/mops_hios.xml TextualConvention name=LldpSystemCapabilitiesMap (lines 43382-43393), sha256 4e18b82611554d35912c2eff6594be8569bfffc82944a531e30310541cbaffd8",
+        "RFC 2578 section 7.1.4: BITS values are defined as a list of named bits; a bit is set when the corresponding condition is present.",
+        "tests/snmp_standards_catalog.json: LldpSystemCapabilitiesMap module LLDP-MIB, kind bits, bits 0-7.",
+        "crude_engine/engine/crude_matrix.yaml: LldpSystemCapabilitiesMap has only (list -> crude_bits).",
+        "Sibling live attributes lldpremsyscapenabled and lldpremsyscapsupported use the same syntax and are already list; crude_engine/schemas/lldp.yaml defaults sys_capabilities and sys_enabled_capabilities to []."
+      ],
+      "known_bad_rule": "lldp_system_capabilities_map_bits_list",
+      "stacked_note": "Recorded on #438 alone against #433. On the stack with #448 the same rule changes lldp.yaml; the stacked counts before this rule are the #448 baseline, and after it the pre-LldpLinkAggStatusMap stacked emit.",
+      "stacked_summary": {
+        "before": {
+          "emit_files": 118,
+          "live_files": 118,
+          "common_files": 117,
+          "identical_files": 55,
+          "differing_files": 62,
+          "missing_in_emit_count": 1,
+          "extra_in_emit_count": 1,
+          "total_diff_lines": 4326,
+          "total_semantic_diffs": 2273
+        },
+        "after": {
+          "emit_files": 118,
+          "live_files": 118,
+          "common_files": 117,
+          "identical_files": 55,
+          "differing_files": 62,
+          "missing_in_emit_count": 1,
+          "extra_in_emit_count": 1,
+          "total_diff_lines": 4404,
+          "total_semantic_diffs": 2309
+        }
+      }
+    },
+    {
+      "cause": "MIB correction",
+      "rule": "lldp_link_agg_status_map_bits_list",
+      "change": "Named rule extended to LldpLinkAggStatusMap: lldpxdot3remlinkaggstatus and lldpxdot3loclinkaggstatus become list with the MIB named bits aggCapable(0), aggEnabled(1) inline, and default []. Live lldpxdot3loclinkaggstatus is string with no bit_map; live defaults are empty strings; live lldpxdot3remlinkaggstatus references the named map lldp_agg_status.",
+      "before": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 55,
+        "differing_files": 62,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 4404,
+        "total_semantic_diffs": 2309
+      },
+      "after": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 55,
+        "differing_files": 62,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 4438,
+        "total_semantic_diffs": 2315
+      },
+      "files": {
+        "lldp-ext-dot3.yaml": {
+          "diff_lines": [
+            100,
+            134
+          ],
+          "semantic_diffs": [
+            48,
+            54
+          ]
+        }
+      },
+      "evidence": "LLDP-EXT-DOT3-MIB (in local/reference/MOPS/mops_hios.xml) TextualConvention LldpLinkAggStatusMap SYNTAX BITS { aggCapable(0), aggEnabled(1) }; RFC 2578 section 7.1.4: a BITS value is a set of named bits. Live lldpxdot3remlinkaggstatus is type list with bit_map lldp_agg_status {0: aggCapable, 1: aggEnabled}."
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -242,8 +358,8 @@
     "differing_files": 62,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 4326,
-    "total_semantic_diffs": 2273
+    "total_diff_lines": 4438,
+    "total_semantic_diffs": 2315
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -273,6 +389,11 @@
       "semantic_diffs": 158
     },
     {
+      "file": "lldp.yaml",
+      "diff_lines": 274,
+      "semantic_diffs": 128
+    },
+    {
       "file": "ieee8021-as.yaml",
       "diff_lines": 220,
       "semantic_diffs": 110
@@ -281,11 +402,6 @@
       "file": "ieee8021-bridge.yaml",
       "diff_lines": 219,
       "semantic_diffs": 106
-    },
-    {
-      "file": "lldp.yaml",
-      "diff_lines": 194,
-      "semantic_diffs": 93
     },
     {
       "file": "diagnostic.yaml",
@@ -531,8 +647,8 @@
     },
     "lldp-ext-dot3.yaml": {
       "status": "diff",
-      "diff_lines": 100,
-      "semantic_diffs": 48
+      "diff_lines": 134,
+      "semantic_diffs": 54
     },
     "lldp-ext-hm.yaml": {
       "status": "diff",
@@ -551,8 +667,8 @@
     },
     "lldp.yaml": {
       "status": "diff",
-      "diff_lines": 196,
-      "semantic_diffs": 92
+      "diff_lines": 274,
+      "semantic_diffs": 128
     },
     "logging.yaml": {
       "status": "diff",

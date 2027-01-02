@@ -22,10 +22,10 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 1940,
+    "total_entries": 1949,
     "by_class": {
       "generator_rule": 290,
-      "wire_leftover": 1650
+      "wire_leftover": 1659
     },
     "generator_rule_candidates": {
       "mib_enum_label_value_map": 110,
@@ -4242,24 +4242,16 @@
       "attribute": "lldpxdot3remlinkaggstatus",
       "field": "bit_map",
       "syntax": "LldpLinkAggStatusMap",
-      "emit_value": "__MISSING__",
+      "emit_value": {
+        "0": "aggCapable",
+        "1": "aggEnabled"
+      },
       "live_value": "lldp_agg_status",
       "class": "wire_leftover",
       "proposed_rule": null,
-      "why": "Parked #205 TC-BITS residual (live carries named bit_map lldp_capabilities/lldp_agg_status while emit drops inline bit_map per #162).",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md"
-    },
-    {
-      "file": "lldp-ext-dot3.yaml",
-      "attribute": "lldpxdot3remlinkaggstatus",
-      "field": "type",
-      "syntax": "LldpLinkAggStatusMap",
-      "emit_value": "string",
-      "live_value": "list",
-      "class": "wire_leftover",
-      "proposed_rule": null,
-      "why": "Parked #205 TC-BITS residual (emit=string per #162, live=list + bit_map). Parked on hitl-engine-park.md pending live prove.",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md"
+      "why": "Emit carries the MIB named bits of LldpLinkAggStatusMap inline ({0: aggCapable, 1: aggEnabled}); live references the named map lldp_agg_status with the same labels. Shape difference only.",
+      "evidence": "LLDP-EXT-DOT3-MIB (in local/reference/MOPS/mops_hios.xml) TextualConvention LldpLinkAggStatusMap SYNTAX BITS { aggCapable(0), aggEnabled(1) }; RFC 2578 section 7.1.4: a BITS value is a set of named bits. Live lldpxdot3remlinkaggstatus is type list with bit_map lldp_agg_status {0: aggCapable, 1: aggEnabled}.",
+      "applied_rule": "lldp_link_agg_status_map_bits_list"
     },
     {
       "file": "lldp-ext-hm.yaml",
@@ -4514,50 +4506,46 @@
       "attribute": "lldpremsyscapenabled",
       "field": "bit_map",
       "syntax": "LldpSystemCapabilitiesMap",
-      "emit_value": "__MISSING__",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
       "live_value": "lldp_capabilities",
       "class": "wire_leftover",
       "proposed_rule": null,
-      "why": "Parked #205 TC-BITS residual (live carries named bit_map lldp_capabilities/lldp_agg_status while emit drops inline bit_map per #162).",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md",
-      "label_note": "The live named map lldp_capabilities also has wrong labels: bit 3 wlan-access-point and bit 7 station are wire_leftover; the MIB labels wlanAccessPoint and stationOnly are correct."
-    },
-    {
-      "file": "lldp.yaml",
-      "attribute": "lldpremsyscapenabled",
-      "field": "type",
-      "syntax": "LldpSystemCapabilitiesMap",
-      "emit_value": "string",
-      "live_value": "list",
-      "class": "wire_leftover",
-      "proposed_rule": null,
-      "why": "Parked #205 TC-BITS residual (emit=string per #162, live=list + bit_map). Parked on hitl-engine-park.md pending live prove.",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md"
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Both are list. Emit uses inline MIB labels; live references value_maps.lldp_capabilities, where bit 3 is wlan-access-point (MIB wlanAccessPoint) and bit 7 is station (MIB stationOnly). The generator honours the MIB labels.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
     },
     {
       "file": "lldp.yaml",
       "attribute": "lldpremsyscapsupported",
       "field": "bit_map",
       "syntax": "LldpSystemCapabilitiesMap",
-      "emit_value": "__MISSING__",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
       "live_value": "lldp_capabilities",
       "class": "wire_leftover",
       "proposed_rule": null,
-      "why": "Parked #205 TC-BITS residual (live carries named bit_map lldp_capabilities/lldp_agg_status while emit drops inline bit_map per #162).",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md",
-      "label_note": "The live named map lldp_capabilities also has wrong labels: bit 3 wlan-access-point and bit 7 station are wire_leftover; the MIB labels wlanAccessPoint and stationOnly are correct."
-    },
-    {
-      "file": "lldp.yaml",
-      "attribute": "lldpremsyscapsupported",
-      "field": "type",
-      "syntax": "LldpSystemCapabilitiesMap",
-      "emit_value": "string",
-      "live_value": "list",
-      "class": "wire_leftover",
-      "proposed_rule": null,
-      "why": "Parked #205 TC-BITS residual (emit=string per #162, live=list + bit_map). Parked on hitl-engine-park.md pending live prove.",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md"
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Both are list. Emit uses inline MIB labels; live references value_maps.lldp_capabilities, where bit 3 is wlan-access-point (MIB wlanAccessPoint) and bit 7 is station (MIB stationOnly). The generator honours the MIB labels.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
     },
     {
       "file": "logging.yaml",
@@ -24673,6 +24661,191 @@
       "proposed_rule": null,
       "why": "ISO/IEC 8802 MIBs live under iso(1).std(0).iso8802(8802) = 1.0.8802, not mib-2 1.3.6.1.2.1.0.8802. Untouched live row carries the old generator bug; proven MIB correction.",
       "evidence": "ISO/IEC 8802 OID arc 1.0.8802; 94cd8cf (#85); #162"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapenabled",
+      "field": "bit_map",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live has no bit_map; emit carries the eight named bits from LLDP-MIB.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapenabled",
+      "field": "type",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": "list",
+      "live_value": "string",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live is wrong: a BITS TC is a set of named bits. Emit list; live string does not decode the capabilities.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapsupported",
+      "field": "bit_map",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live has no bit_map; emit carries the eight named bits from LLDP-MIB.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapsupported",
+      "field": "type",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": "list",
+      "live_value": "string",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live is wrong: a BITS TC is a set of named bits. Emit list; live string does not decode the capabilities.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapenabled",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapsupported",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldpremsyscapenabled",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldpremsyscapsupported",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp-ext-dot3.yaml",
+      "attribute": "lldpxdot3remlinkaggstatus",
+      "field": "defaults",
+      "syntax": "LldpLinkAggStatusMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_link_agg_status_map_bits_list",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-EXT-DOT3-MIB (in local/reference/MOPS/mops_hios.xml) TextualConvention LldpLinkAggStatusMap SYNTAX BITS { aggCapable(0), aggEnabled(1) }; RFC 2578 section 7.1.4: a BITS value is a set of named bits. Live lldpxdot3remlinkaggstatus is type list with bit_map lldp_agg_status {0: aggCapable, 1: aggEnabled}."
+    },
+    {
+      "file": "lldp-ext-dot3.yaml",
+      "attribute": "lldpxdot3loclinkaggstatus",
+      "field": "type",
+      "syntax": "LldpLinkAggStatusMap",
+      "emit_value": "list",
+      "live_value": "string",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_link_agg_status_map_bits_list",
+      "why": "Live is wrong: LldpLinkAggStatusMap is a BITS TC, a set of named bits, so the emit type is list; live string does not decode the aggregation status.",
+      "evidence": "LLDP-EXT-DOT3-MIB (in local/reference/MOPS/mops_hios.xml) TextualConvention LldpLinkAggStatusMap SYNTAX BITS { aggCapable(0), aggEnabled(1) }; RFC 2578 section 7.1.4: a BITS value is a set of named bits. Live lldpxdot3remlinkaggstatus is type list with bit_map lldp_agg_status {0: aggCapable, 1: aggEnabled}."
+    },
+    {
+      "file": "lldp-ext-dot3.yaml",
+      "attribute": "lldpxdot3loclinkaggstatus",
+      "field": "bit_map",
+      "syntax": "LldpLinkAggStatusMap",
+      "emit_value": {
+        "0": "aggCapable",
+        "1": "aggEnabled"
+      },
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_link_agg_status_map_bits_list",
+      "why": "Emit carries the MIB named bits of LldpLinkAggStatusMap inline; live has no bit_map on this attribute.",
+      "evidence": "LLDP-EXT-DOT3-MIB (in local/reference/MOPS/mops_hios.xml) TextualConvention LldpLinkAggStatusMap SYNTAX BITS { aggCapable(0), aggEnabled(1) }; RFC 2578 section 7.1.4: a BITS value is a set of named bits. Live lldpxdot3remlinkaggstatus is type list with bit_map lldp_agg_status {0: aggCapable, 1: aggEnabled}."
+    },
+    {
+      "file": "lldp-ext-dot3.yaml",
+      "attribute": "lldpxdot3loclinkaggstatus",
+      "field": "defaults",
+      "syntax": "LldpLinkAggStatusMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_link_agg_status_map_bits_list",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-EXT-DOT3-MIB (in local/reference/MOPS/mops_hios.xml) TextualConvention LldpLinkAggStatusMap SYNTAX BITS { aggCapable(0), aggEnabled(1) }; RFC 2578 section 7.1.4: a BITS value is a set of named bits. Live lldpxdot3remlinkaggstatus is type list with bit_map lldp_agg_status {0: aggCapable, 1: aggEnabled}."
     }
   ],
   "schema_vs_mib_label_report": {

@@ -235,5 +235,13 @@ def generator_schema_type(gen, name):
     else:
         kind = TCS[name]["kind"]
         base = TCS[name]["base"]
-    tc_info = {"syntax": "BITS"} if kind == "bits" and name != "BITS" else {"syntax": base}
+    if kind == "bits" and name != "BITS":
+        # The generator builds bit_map from the TC's named bits and drops it when
+        # there are none, so the fixture carries the catalog's named bit positions.
+        tc_info = {"syntax": "BITS"}
+        bits = TCS[name].get("bits") or []
+        if bits:
+            tc_info["bit_map"] = {int(b): f"bit{b}" for b in bits}
+    else:
+        tc_info = {"syntax": base}
     return gen.syntax_to_type(name, tc_info=tc_info)
