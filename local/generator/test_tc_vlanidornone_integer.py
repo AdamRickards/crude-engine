@@ -19,24 +19,20 @@ spec.loader.exec_module(gen)
 
 
 class TestVlanIdOrNoneInteger(unittest.TestCase):
-    def test_vlanidornone_is_integer(self):
-        """Claim: syntax_to_type("VlanIdOrNone") returns "integer" (with or without tc_info)."""
-        self.assertEqual(gen.syntax_to_type("VlanIdOrNone", tc_info={"syntax": "Integer32"}), "integer")
-
-    def test_vlanid_family_keeps_string(self):
-        """Guard: the VlanIdOrNone rule does not fire on VlanId, VlanIdOrAny or VlanIdOrAnyOrNone; each stays "string"."""
+    def assert_neighbours_unchanged(self):
+        """Guard assertions: names next to VlanIdOrNone keep their existing types."""
         for syn in ("VlanId", "VlanIdOrAny", "VlanIdOrAnyOrNone"):
             self.assertEqual(gen.syntax_to_type(syn, tc_info={"syntax": "Integer32"}), "string", syn)
-
-    def test_other_named_string_tcs_unchanged(self):
-        """Guard: the VlanIdOrNone rule does not change other named string TCs (RouterID, AreaID, LacpKey, Timeout)."""
         for syn in ("RouterID", "AreaID", "LacpKey", "Timeout"):
             self.assertEqual(gen.syntax_to_type(syn), "string", syn)
-
-    def test_integer_base_types_unchanged(self):
-        """Guard: integer base types and TCs (Integer32, VlanIndex, SnmpSecurityModel) stay "integer"."""
         for syn in ("Integer32", "VlanIndex", "SnmpSecurityModel"):
             self.assertEqual(gen.syntax_to_type(syn), "integer", syn)
+
+    def test_vlanidornone_is_integer(self):
+        """Claim: syntax_to_type("VlanIdOrNone") returns "integer" (with or without tc_info), while VlanId, VlanIdOrAny, VlanIdOrAnyOrNone, other named string TCs and integer base types keep their types."""
+        self.assertEqual(gen.syntax_to_type("VlanIdOrNone", tc_info={"syntax": "Integer32"}), "integer")
+        self.assertEqual(gen.syntax_to_type("VlanIdOrNone"), "integer")
+        self.assert_neighbours_unchanged()
 
     def test_ifnt_vlanidornone_with_non_integer_base_is_flagged(self):
         """Ifn't: VlanIdOrNone declared with a base syntax other than Integer32 is refused with a signalled ValueError."""
@@ -46,8 +42,9 @@ class TestVlanIdOrNoneInteger(unittest.TestCase):
             self.assertIn("VlanIdOrNone rule refused", str(ctx.exception))
 
     def test_vlanidornone_integer32_base_is_accepted(self):
-        """Claim: VlanIdOrNone declared with its MIB base syntax Integer32 is typed integer, not refused."""
+        """Claim: VlanIdOrNone declared with its MIB base syntax Integer32 is typed integer, not refused, and neighbouring names keep their types."""
         self.assertEqual(gen.syntax_to_type("VlanIdOrNone", tc_info={"syntax": "Integer32"}), "integer")
+        self.assert_neighbours_unchanged()
 
 
 if __name__ == "__main__":

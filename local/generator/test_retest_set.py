@@ -101,6 +101,27 @@ class TestRetestSet(unittest.TestCase):
         with self.assertRaises(ValueError):
             retest_set.compute(self.before, os.path.join(self.tmp.name, "absent"), self.schemas)
 
+    def test_ifnt_malformed_emit_file_is_signalled(self):
+        """Ifn't: an emit directory whose YAML file is not a mapping is refused with a signalled ValueError."""
+        self.write(self.before, "bridge.yaml", {"attributes": {"address": attr()}})
+        with open(os.path.join(self.after, "bridge.yaml"), "w", encoding="utf-8") as fh:
+            fh.write("- not\n- a mapping\n")
+        with self.assertRaisesRegex(ValueError, "Expected a mapping in"):
+            retest_set.compute(self.before, self.after, self.schemas)
+
+    def test_ifnt_empty_emit_directory_is_signalled(self):
+        """Ifn't: an emit directory containing no YAML files is refused with a signalled ValueError."""
+        self.write(self.before, "bridge.yaml", {"attributes": {"address": attr()}})
+        with self.assertRaisesRegex(ValueError, "No emitted YAML files in"):
+            retest_set.compute(self.before, self.after, self.schemas)
+
+    def test_ifnt_missing_schema_directory_is_signalled(self):
+        """Ifn't: a missing schema directory is refused with a signalled ValueError."""
+        for d in (self.before, self.after):
+            self.write(d, "bridge.yaml", {"attributes": {"address": attr()}})
+        with self.assertRaisesRegex(ValueError, "Schema directory does not exist"):
+            retest_set.compute(self.before, self.after, os.path.join(self.tmp.name, "no-schemas"))
+
 
 if __name__ == "__main__":
     unittest.main()
