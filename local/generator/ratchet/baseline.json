@@ -51,6 +51,35 @@
           "diff_lines_now": 14
         }
       }
+    },
+    {
+      "cause": "YAML serialization only (fdb_index_fields)",
+      "rule": "fdb_index_fields",
+      "change": "All four targeted semantic fields now equal live wire. Raw text diff lines rose because the generator emits block-style lists, whereas live wire uses flow-style lists and a shared YAML anchor. MIB-derived index fields are unchanged in meaning.",
+      "files": {
+        "q-bridge.yaml": {
+          "diff_lines": [
+            59,
+            69
+          ],
+          "semantic_diffs": [
+            32,
+            28
+          ]
+        }
+      },
+      "before": {
+        "identical_files": 59,
+        "total_diff_lines": 1786,
+        "total_semantic_diffs": 996
+      },
+      "after": {
+        "identical_files": 59,
+        "total_diff_lines": 1796,
+        "total_semantic_diffs": 992
+      },
+      "evidence": "b2613ae (#236); Q-BRIDGE-MIB dot1qTpFdbEntry INDEX {dot1qFdbId, dot1qTpFdbAddress}; crude_engine/wire/q-bridge.yaml dot1qtpfdbport/status.",
+      "corrections": 0
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -62,8 +91,8 @@
     "differing_files": 58,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1786,
-    "total_semantic_diffs": 996
+    "total_diff_lines": 1796,
+    "total_semantic_diffs": 992
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -113,14 +142,14 @@
       "semantic_diffs": 25
     },
     {
+      "file": "q-bridge.yaml",
+      "diff_lines": 69,
+      "semantic_diffs": 28
+    },
+    {
       "file": "ieee8021-bridge.yaml",
       "diff_lines": 61,
       "semantic_diffs": 27
-    },
-    {
-      "file": "ip-forward.yaml",
-      "diff_lines": 60,
-      "semantic_diffs": 20
     }
   ],
   "files": {
@@ -576,8 +605,8 @@
     },
     "q-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 59,
-      "semantic_diffs": 32
+      "diff_lines": 69,
+      "semantic_diffs": 28
     },
     "radius-acc-client.yaml": {
       "status": "identical",

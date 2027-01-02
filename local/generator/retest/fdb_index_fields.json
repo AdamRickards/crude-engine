@@ -1,0 +1,20 @@
+[
+  {
+    "feature": "mac",
+    "method": "get_mac_address_table",
+    "attr": "interface",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "q-bridge",
+    "wire": "dot1qtpfdbport"
+  },
+  {
+    "feature": "mac",
+    "method": "get_mac_address_table",
+    "attr": "status",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "q-bridge",
+    "wire": "dot1qtpfdbstatus"
+  }
+]
