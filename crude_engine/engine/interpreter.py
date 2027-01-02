@@ -119,6 +119,10 @@ class FeatureEngine:
         direction = "ingress" if is_setter else "egress"
 
         method_def, schema_attrs, methods = self._load_method(method_name, schema_def)
+        # Execute is an action (a write), so callers that leave direction to
+        # the method type get the ingress path.
+        if not is_setter and method_def.get("type") == "execute":
+            direction = "ingress"
         kwargs, index_list = self._resolve_intent(
             kwargs, schema_attrs, method_def, methods)
 
@@ -159,13 +163,17 @@ class FeatureEngine:
             if resolved.direction == "egress":
                 result = self._pipeline_egress(
                     schema_ctx, protocol, transport, trace, resolved.index_list)
-            elif mtype in ("create", "delete"):
+            elif mtype in ("create", "delete") and self._crud_uses_row_status(
+                    schema_ctx.method_def):
                 if resolved.index_list and resolved.index_list[0] is not None:
                     kwargs["index"] = resolved.index_list[0]
                 result = self._pipeline_crud(
                     schema_ctx, protocol, transport,
                     trace=trace, validate=resolved.validate, **kwargs)
             else:
+                if mtype == "execute":
+                    kwargs = self._supply_execute_trigger(
+                        kwargs, schema_ctx, resolved.method_name)
                 result = self._pipeline_ingress(
                     kwargs, resolved.index_list, schema_ctx,
                     protocol, transport, resolved.validate, trace)
@@ -1730,6 +1738,36 @@ class FeatureEngine:
                         expanded = True
         return scope
 
+    @staticmethod
+    def _crud_uses_row_status(method_def: Dict) -> bool:
+        """True when a create/delete declares a RowStatus lifecycle.
+
+        A create/delete with neither row_status nor linked_tables writes the
+        objects named in its fields directly (ingress), as an upsert does.
+        """
+        return bool(method_def.get("row_status") or method_def.get("linked_tables"))
+
+    def _supply_execute_trigger(self, kwargs: dict, schema_ctx: 'SchemaContext',
+                                method_name: str) -> dict:
+        """Selector-only execute: the trigger value must come from a declaration.
+
+        When the caller passes none of the trigger fields named in the
+        method's fields, the engine would have to supply the trigger itself.
+        No existing schema or wire key declares that value, and no default is
+        invented, so the value cannot be resolved and the call raises. A
+        caller-supplied trigger is left untouched and goes through the normal
+        strict conversion.
+        """
+        fields = schema_ctx.method_def.get("fields") or []
+        if not isinstance(fields, list) or not fields:
+            raise ValueError(
+                f"execute '{method_name}': no trigger declared in fields")
+        if any(kwargs.get(f) is not None for f in fields):
+            return kwargs
+        raise ValueError(
+            f"execute '{method_name}': no trigger value declared for "
+            f"{', '.join(map(str, fields))} in schema or wire; pass it explicitly")
+
     def _pipeline_crud(self, schema_ctx: 'SchemaContext', protocol: str,
                        transport: Any, trace=None, validate: bool = True,
                        **kwargs):
@@ -2285,6 +2323,8 @@ class FeatureEngine:
                 crude["delete"].append(method_name)
             elif mtype == "upsert":
                 crude["upsert"].append(method_name)
+            elif mtype == "execute":
+                crude["execute"].append(method_name)
             else:
                 crude["read"].append(method_name)
 
@@ -2304,11 +2344,11 @@ class FeatureEngine:
                     except FileNotFoundError:
                         pass
             features[method_name] = {
-                "type": mtype if mtype in ("create", "delete", "upsert") else "read",
+                "type": mtype if mtype in ("create", "delete", "upsert", "execute") else "read",
                 "protocols": sorted(protocols),
             }
 
-        execute = []
+        execute = list(crude["execute"])
         for proto in self._get_protocol_names():
             for name in self.get_execute_methods(proto):
                 if name not in execute:
