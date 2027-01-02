@@ -292,7 +292,13 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             full_oid = ".".join(part for part in oid_parts if part)
             if full_oid.startswith("1.3.6.1"): pass
             elif full_oid.startswith("3.6.1"): full_oid = "1." + full_oid
-            elif full_oid.startswith("0.8802.") or full_oid == "0.8802": full_oid = "1." + full_oid
+            elif full_oid.startswith("0.8802.") or full_oid == "0.8802":
+                # Signalled error: every arc of an iso.std.8802 OID must be numeric.
+                if not all(part.isdigit() for part in full_oid.split(".")):
+                    raise ValueError(
+                        f"ieee_8802_oid_prefix_1_0_8802 refused: non-numeric arc in OID {full_oid!r} of {target_name}"
+                    )
+                full_oid = "1." + full_oid
             else:
                 if found_meta["mib"].startswith("HM2"): full_oid = "1.3.6.1.4.1.248.11." + full_oid
                 else: full_oid = "1.3.6.1.2.1." + full_oid
