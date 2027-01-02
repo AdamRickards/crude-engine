@@ -1,4 +1,4 @@
-# crude_matrix.yaml — (syntax, type) → function + optional args
+# crude_matrix.yaml — (syntax, type) -> function + optional args
 #
 # This is the lookup table. Functions are the verbs (fixed set in crude.py).
 # This file grows when new syntaxes appear in wire YAMLs. No Python changes needed.
@@ -19,56 +19,56 @@ EnabledStatus:
 # --- Numeric ---
 Counter32:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 Counter64:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 Gauge32:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 Integer32:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 Unsigned32:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 RowStatus:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 INTEGER:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 InetAddressPrefixLength:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
   string: crude_numeric  # generator gap: sometimes typed as string
 InetAddressType:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
   string: crude_numeric  # generator gap
 InetPortNumber:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 VlanIndex:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 VlanId:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
   string: crude_numeric
 VrId:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
   string: crude_numeric
 VlanIdOrNone:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 Percent:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 TimeTicks:
   integer: crude_numeric
-  float: crude_numeric
+  float: {function: crude_numeric, args: {type: float}}
 LldpPortNumber:
   integer: crude_numeric
 TimeStamp:
@@ -111,6 +111,7 @@ LldpPortId:
   string: crude_octet
 LldpLinkAggStatusMap:
   string: crude_octet
+  list: crude_bits
 
 # --- Network Address ---
 IpAddress:
@@ -130,7 +131,9 @@ TAddress:
 
 # --- Temporal ---
 DateAndTime:
-  string: crude_timestamp
+  string:
+    function: crude_timestamp
+    args: {format: dateandtime}
 HmTimeSeconds1970:
   string: crude_timestamp
 
@@ -153,10 +156,8 @@ Hm2TlsCipherSuites:
 # --- LLDP (named bit positions, same as BITS) ---
 LldpSystemCapabilitiesMap:
   list: crude_bits
-LldpLinkAggStatusMap:
-  list: crude_bits
 
-# --- PortList (positional bitmask → port numbers, pipeline resolves names) ---
+# --- PortList (positional bitmask -> port numbers, pipeline resolves names) ---
 PortList:
   list:
     function: crude_bits

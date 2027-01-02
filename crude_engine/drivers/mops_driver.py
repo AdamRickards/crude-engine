@@ -439,6 +439,7 @@ class MOPSDriver(BaseDriver):
                 if resolved_tag:
                     ctx = dict(self.context) if self.context else {}
                     ctx["_direction"] = "ingress"
+                    self._attach_trace(ctx, field=field)
                     val = transforms.resolve(resolved_tag, val, ctx=ctx)
                 encoded[field] = str(val)
             return encoded
@@ -448,6 +449,7 @@ class MOPSDriver(BaseDriver):
             if resolved_tag:
                 ctx = dict(self.context) if self.context else {}
                 ctx["_direction"] = "ingress"
+                self._attach_trace(ctx, field=index_field)
                 idx_val = transforms.resolve(resolved_tag, idx_val, ctx=ctx)
             return {index_field: str(idx_val)}
         return {}
@@ -460,6 +462,7 @@ class MOPSDriver(BaseDriver):
             if resolved_tag:
                 ctx = dict(self.context) if self.context else {}
                 ctx["_direction"] = "ingress"
+                self._attach_trace(ctx, field=field_name)
                 value = transforms.resolve(resolved_tag, value, ctx=ctx)
             payload[field_name] = str(value)
         return payload

@@ -51,6 +51,8 @@ class BaseDriver(ABC):
         self.context = context or {}
         self.attr_types = attr_types or {}
         self.attr_syntaxes = attr_syntaxes or {}
+        self._trace = None
+        self._conversion_trace = None
         self._driver_config = self._load_driver_yaml()
 
     def _load_driver_yaml(self) -> Dict:
@@ -162,6 +164,15 @@ class BaseDriver(ABC):
             return {}
         return self.gather(sources, value_maps)
 
+    def _attach_trace(self, ctx: Dict, field: str = None) -> Dict:
+        if field and "_field" not in ctx:
+            ctx["_field"] = field
+        if self._trace is not None:
+            ctx["_trace"] = self._trace
+        if self._conversion_trace is not None:
+            ctx["_conversion_trace"] = self._conversion_trace
+        return ctx
+
     def _crude_encode(self, wire_name, value, wire_ctx, value_maps=None):
         """CRUDE encode a single value for ingress dispatch."""
         self.attr_types[wire_name] = wire_ctx.schema_type
@@ -172,6 +183,7 @@ class BaseDriver(ABC):
             ctx["_direction"] = "ingress"
             if value_maps:
                 ctx["_value_maps"] = value_maps
+            self._attach_trace(ctx, field=wire_name)
             value = transforms.resolve(resolved_tag, value, ctx=ctx,
                                        value_maps=value_maps)
         return value
@@ -195,6 +207,10 @@ class BaseDriver(ABC):
             ctx.update(source)
         if value_maps:
             ctx["_value_maps"] = value_maps
+        field = None
+        if isinstance(source, dict):
+            field = source.get("field") or source.get("oid") or source.get("key") or source.get("column")
+        self._attach_trace(ctx, field=field)
         return transforms.resolve(tag, val, ctx=ctx, value_maps=value_maps)
 
     def _apply_regex(self, val: Any, source: Dict) -> Any:

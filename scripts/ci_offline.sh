@@ -45,6 +45,7 @@ run "floors-board" "$PY" scripts/generate_floors_board.py --check
 run "inspect-result" "$PY" tests/test_inspect_result.py
 run "inspect-reaches-driver" "$PY" tests/test_inspect_reaches_driver.py
 run "ssh-dns-key-column" "$PY" tests/test_ssh_dns_key_column.py
+run "converter-conformance" "$PY" -m pytest -q tests/test_converter_conformance.py
 run "principles" "$PY" scripts/check_principles.py
 
 # Catalogue proofs are the 2.10 exit. They are expected red in cycle 0
@@ -85,4 +86,5 @@ soft=0
 "$PY" tests/test_inspect_result.py || soft=1
 "$PY" tests/test_inspect_reaches_driver.py || soft=1
 "$PY" tests/test_ssh_dns_key_column.py || soft=1
+"$PY" -m pytest -q tests/test_converter_conformance.py || soft=1
 exit $soft

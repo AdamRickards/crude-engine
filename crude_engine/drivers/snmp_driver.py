@@ -774,6 +774,7 @@ class SNMPDriver(BaseDriver):
             if resolved_tag:
                 ctx = dict(self.context) if self.context else {}
                 ctx["_direction"] = "ingress"
+                self._attach_trace(ctx, field=index_field)
                 index = transforms.resolve(resolved_tag, index, ctx=ctx)
         idx_str = str(index)
         if " " in idx_str:
@@ -808,6 +809,7 @@ class SNMPDriver(BaseDriver):
                 ctx = dict(self.context) if self.context else {}
                 ctx["_direction"] = "ingress"
                 ctx.update(kwargs)
+                self._attach_trace(ctx, field=field_oid)
                 value = transforms.resolve(resolved_tag, value, ctx=ctx)
             # Unsigned syntaxes → Unsigned32 (declared in SNMP.yaml)
             syntax = self.attr_syntaxes.get(field_oid, "")

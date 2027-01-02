@@ -147,32 +147,36 @@ class FeatureEngine:
         """
         trace = resolved.trace
         kwargs = dict(resolved.clean_kwargs)
+        self.last_conversions = []
+        self._active_trace = trace
+        try:
+            # Gate 1 — always produces context (validates ingress when validate=True)
+            schema_ctx = self._gate1_validate(resolved, trace)
+            mtype = schema_ctx.method_def.get("type", "dict")
 
-        # Gate 1 — always produces context (validates ingress when validate=True)
-        schema_ctx = self._gate1_validate(resolved, trace)
-        mtype = schema_ctx.method_def.get("type", "dict")
+            # Pipeline dispatch
+            if resolved.direction == "egress":
+                result = self._pipeline_egress(
+                    schema_ctx, protocol, transport, trace, resolved.index_list)
+            elif mtype in ("create", "delete"):
+                if resolved.index_list and resolved.index_list[0] is not None:
+                    kwargs["index"] = resolved.index_list[0]
+                result = self._pipeline_crud(
+                    schema_ctx, protocol, transport,
+                    trace=trace, validate=resolved.validate, **kwargs)
+            else:
+                result = self._pipeline_ingress(
+                    kwargs, resolved.index_list, schema_ctx,
+                    protocol, transport, resolved.validate, trace)
 
-        # Pipeline dispatch
-        if resolved.direction == "egress":
-            result = self._pipeline_egress(
-                schema_ctx, protocol, transport, trace, resolved.index_list)
-        elif mtype in ("create", "delete"):
-            if resolved.index_list and resolved.index_list[0] is not None:
-                kwargs["index"] = resolved.index_list[0]
-            result = self._pipeline_crud(
-                schema_ctx, protocol, transport,
-                trace=trace, validate=resolved.validate, **kwargs)
-        else:
-            result = self._pipeline_ingress(
-                kwargs, resolved.index_list, schema_ctx,
-                protocol, transport, resolved.validate, trace)
+            # Gate 1 exit — validate output contract (egress only)
+            if resolved.validate and resolved.direction == "egress":
+                result = self._gate1_exit(result, schema_ctx, trace)
 
-        # Gate 1 exit — validate output contract (egress only)
-        if resolved.validate and resolved.direction == "egress":
-            result = self._gate1_exit(result, schema_ctx, trace)
-
-        self.last_trace = trace
-        return result
+            return result
+        finally:
+            self.last_trace = trace
+            self._active_trace = None
 
     def execute(self, method_name: str, protocol: str, transport: Any,
                 is_setter: bool = False, **kwargs) -> Any:
@@ -1086,8 +1090,11 @@ class FeatureEngine:
         """
         from crude_engine.transport_registry import get_driver_class
         cls = get_driver_class(protocol)
-        return cls(transport, context=self.context,
-                   attr_types=attr_types or {}, attr_syntaxes=attr_syntaxes or {})
+        drv = cls(transport, context=self.context,
+                  attr_types=attr_types or {}, attr_syntaxes=attr_syntaxes or {})
+        drv._trace = getattr(self, "_active_trace", None)
+        drv._conversion_trace = getattr(self, "last_conversions", None)
+        return drv
 
 
 
@@ -1684,6 +1691,8 @@ class FeatureEngine:
             try:
                 wire_results = driver.gather_and_decode(
                     all_wire_contexts, merged_value_maps, merged_extra_hints)
+            except transforms.ConversionError:
+                raise
             except Exception as e:
                 logger.debug("Gather failed: %s", e)
                 wire_results = {}
@@ -2198,6 +2207,8 @@ class FeatureEngine:
         # Populated by the driver at connect time.
         self.context = context or {}
         self.last_trace = None
+        self.last_conversions = []
+        self._active_trace = None
         self._protocol_config_cache = {}
         self._drivers_dir = os.path.join(pkg_root, "drivers")
         self._context_maps_config = None  # loaded lazily from context_maps.yaml
