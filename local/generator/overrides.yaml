@@ -28,3 +28,7 @@ sources:
     table: hm2SntpServerGroup
     field: hm2SntpServerAdminState
     oid: 1.3.6.1.4.1.248.11.50.1.2.1.1
+  # INDEX lldpRemLocalPortNum is not-accessible; 1.17 walks accessible lldpRemSysName
+  # (1.0.8802.1.1.2.1.4.1.1.9) and takes localPortNum from the INDEX suffix (#85, 94cd8cf).
+  lldpremlocalportnum:
+    snmp_sibling: lldpRemSysName

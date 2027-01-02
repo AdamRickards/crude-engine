@@ -292,6 +292,13 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             full_oid = ".".join(part for part in oid_parts if part)
             if full_oid.startswith("1.3.6.1"): pass
             elif full_oid.startswith("3.6.1"): full_oid = "1." + full_oid
+            elif full_oid.startswith("0.8802.") or full_oid == "0.8802":
+                # Signalled error: every arc of an iso.std.8802 OID must be numeric.
+                if not all(part.isdigit() for part in full_oid.split(".")):
+                    raise ValueError(
+                        f"ieee_8802_oid_prefix_1_0_8802 refused: non-numeric arc in OID {full_oid!r} of {target_name}"
+                    )
+                full_oid = "1." + full_oid
             else:
                 if found_meta["mib"].startswith("HM2"): full_oid = "1.3.6.1.4.1.248.11." + full_oid
                 else: full_oid = "1.3.6.1.2.1." + full_oid
@@ -347,7 +354,7 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             found_meta["syntax"] = meta["syntax"]
             found_meta["access"] = meta["access"]
             found_meta["constraints"] = meta["constraints"]
-            if found_meta["oid"] == "N/A" or "1.3.6.1" not in str(found_meta["oid"]): found_meta["oid"] = meta["oid"]
+            if found_meta["oid"] == "N/A" or not (str(found_meta["oid"]).startswith("1.3.6.1") or str(found_meta["oid"]).startswith("1.0.8802")): found_meta["oid"] = meta["oid"]
             if found_meta["mib"] == "Unknown": found_meta["mib"] = key.split("::")[0]
             break
 
@@ -405,6 +412,32 @@ def process_captured_pages():
                 clean_name = attr_name.lower()
                 feature_data["schemas"][f"read_{mib_id}"]["defaults"][clean_name] = get_default_for_type(stype)
                 snmp_read = {"oid": meta['oid'], "method": "walk" if meta["is_table"] else "get"}
+                # ieee_8802_oid_prefix_1_0_8802 keeps the proven accessible sibling OID (#85):
+                # a not-accessible INDEX column declared with sources.<attr>.snmp_sibling is read
+                # by walking that accessible sibling and taking the value from the INDEX suffix.
+                sib_decl = ((overrides.get("sources") or {}).get(clean_name) or {}).get("snmp_sibling")
+                if sib_decl:
+                    tgt = obj_by_name.get(attr_name)
+                    tgt_acc = (tgt.get('access') or '').lower().replace(' ', '-') if tgt is not None else ''
+                    parent = tgt.get('Parent', '') if tgt is not None else ''
+                    if tgt_acc != 'not-accessible' or attr_name not in index_fields.get(parent, []):
+                        raise ValueError(
+                            f"ieee_8802_oid_prefix_1_0_8802 refused: snmp_sibling declared for {attr_name}, "
+                            "which is not a not-accessible INDEX column"
+                        )
+                    sib = obj_by_name.get(sib_decl)
+                    sib_acc = (sib.get('access') or '').lower().replace(' ', '-') if sib is not None else ''
+                    if sib is None or sib.get('Parent', '') != parent or sib_acc not in ('read-only', 'read-write', 'read-create'):
+                        raise ValueError(
+                            f"ieee_8802_oid_prefix_1_0_8802 refused: snmp_sibling {sib_decl} of {attr_name} "
+                            "is not an accessible column of the same entry"
+                        )
+                    sib_meta = resolve_meta(sib_decl, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
+                    snmp_read["oid"] = sib_meta["oid"]
+                    snmp_read["index_fields"] = [
+                        {"name": d["name"], "type": "integer"} for d in index_meta.get(parent, [])
+                    ]
+                    snmp_read["value_from_index"] = attr_name
                 mops_read = {"mib": meta['mib'], "table": meta['table'], "field": attr_name}
                 if meta["is_table"] and meta["index_field"]:
                     mops_read["index_field"] = meta["index_field"]
