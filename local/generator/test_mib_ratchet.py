@@ -74,27 +74,66 @@ class TestMibRatchet(unittest.TestCase):
         self.assertEqual(kb["summary"]["by_class"], counts)
 
 
-    def test_pending_adam_rename_decisions(self):
+    def test_mib_names_are_authoritative(self):
         kb_path = os.path.join(RATCHET_DIR, "known_bad.json")
         with open(kb_path, "r", encoding="utf-8") as fh:
             kb = json.load(fh)
-        dec = kb["pending_adam_rename_decisions"]
-        b = dec["b_named_rules"]
-        self.assertEqual(len(b), 7)
-        names = [x["rule"] for x in b]
-        self.assertEqual(len(set(names)), 7, "each (b) attribute needs its own named rule")
-        for x in b:
-            self.assertEqual(x["status"], "pending_adam")
-            self.assertTrue(x["reason"])
-            self.assertTrue(x["evidence"])
-            self.assertEqual(x["default_if_no_rule"], "MIB label")
-        a = dec["a_default_mib_label"]
+        self.assertNotIn("pending_adam", json.dumps(kb))
+        dec = kb["mib_name_classifications"]
+        a = dec["a_mib_enum_label"]
+        b = dec["b_mib_enum_label"]
         self.assertEqual(len(a), 8)
-        for x in a:
-            self.assertEqual(x["status"], "pending_adam")
-            self.assertEqual(x["default"], "MIB label")
-        self.assertEqual([x["status"] for x in dec["undecided"]], ["undecided"])
-        self.assertEqual(dec["undecided"][0]["wire"], "hm2agentswitchkeepalivestate")
+        self.assertEqual(len(b), 7)
+        entries = {(e["file"], e["attribute"], e["field"]): e for e in kb["entries"]}
+
+        def check(x, rule, expected):
+            w = x["wire"]
+            self.assertEqual(x["generator_rule"], rule)
+            self.assertEqual(x["generator_output"], expected)
+            for protocol in ("mops", "snmp"):
+                e = entries[(x["file"], w, f"sources.{protocol}.value_map")]
+                self.assertEqual(e["class"], "generator_rule")
+                self.assertEqual(e["proposed_rule"], rule)
+            for d in x["diff_values"]:
+                if d["kind"] != "differing_live_value":
+                    continue
+                e = entries[(x["file"], w, f"value_maps.{w}_mib.{d['code']}")]
+                self.assertEqual(e["class"], "wire_leftover")
+                self.assertEqual(e["live_value"], d["live"])
+                self.assertEqual(e["correct_value"], expected.get(d["code"], "__MISSING__"))
+                self.assertNotEqual(e["live_value"], e["correct_value"])
+                self.assertEqual(e["generator_output_rule"], rule)
+
+        for x in a + b:
+            self.assertTrue(x["mib_labels"])
+            check(x, "mib_enum_label_value_map", x["mib_labels"])
+        loop = dec["loop_enabled"]
+        self.assertEqual(loop["wire"], "hm2agentswitchkeepalivestate")
+        self.assertEqual(loop["mib_labels"], {"1": "enable", "2": "disable"})
+        check(loop, "two_value_enum_to_bool", {"1": True, "2": False})
+
+        added = [e for e in kb["entries"] if "correct_value" in e]
+        self.assertTrue(all(e["class"] == "wire_leftover" for e in added))
+        self.assertEqual(len(added), dec["summary"]["added_wire_leftover_entries"])
+
+        for bit, live, correct in ((3, "wlan-access-point", "wlanAccessPoint"),
+                                   (7, "station", "stationOnly")):
+            e = entries[("lldp.yaml", "lldp_capabilities", f"value_maps.lldp_capabilities.{bit}")]
+            self.assertEqual(e["class"], "wire_leftover")
+            self.assertEqual((e["live_value"], e["correct_value"]), (live, correct))
+
+        rules = {}
+        for e in kb["entries"]:
+            if e["class"] == "generator_rule":
+                rules[e["proposed_rule"]] = rules.get(e["proposed_rule"], 0) + 1
+        self.assertEqual(kb["summary"]["generator_rule_candidates"], rules)
+
+        doc = os.path.join(BASE_DIR, "..", "..", "docs", "WIRE_SPEC.md")
+        with open(doc, "r", encoding="utf-8") as fh:
+            self.assertIn(
+                "A taste rename is allowed only as a named rule that Adam names explicitly; none exist today.",
+                fh.read().splitlines(),
+            )
 
 
 if __name__ == "__main__":

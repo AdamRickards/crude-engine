@@ -22,33 +22,33 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 623,
+    "total_entries": 663,
     "by_class": {
       "generator_rule": 304,
-      "wire_leftover": 319
+      "wire_leftover": 359
     },
     "generator_rule_candidates": {
-      "mib_enum_label_value_map": 112,
+      "mib_enum_label_value_map": 110,
       "not_accessible_index_walk_sibling_oid": 38,
       "snmp_call_budget_no_gather": 38,
       "binary_octet_index_crude_octet": 27,
       "value_maps_block_from_mib_enum_and_cli_reference": 24,
+      "two_value_enum_to_bool": 14,
       "ieee_8802_oid_prefix_1_0_8802": 14,
-      "two_value_enum_to_bool": 12,
       "sflow_primary_index_datasource": 9,
       "p_bridge_augmented_entry_index_field": 7,
       "mac_address_syntax_format": 4,
       "nested_index_group_inner_shape": 3,
+      "mib_index_enum_label_index_map": 2,
       "inet_address_type_ipv4_index_filter": 2,
       "inet_address_type_value_format": 2,
-      "mib_index_enum_label_index_map": 2,
       "sflow_datasource_key_tag_crude_text": 2,
       "snmp_community_no_hex_decode_key_tag": 2,
       "sysuptime_timeticks_to_seconds_math": 2,
-      "drop_dead_context_sources_emit": 1,
+      "schema_collect_key_index_field": 1,
       "extra_mib_source_input": 1,
       "mops_table_override_declared": 1,
-      "schema_collect_key_index_field": 1
+      "drop_dead_context_sources_emit": 1
     }
   },
   "entries": [
@@ -328,8 +328,9 @@
       "live_value": "hm2extnvmconfigloadpriority_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2extnvmconfigloadpriority_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2extnvmconfigloadpriority_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "devmgmt.yaml",
@@ -340,8 +341,9 @@
       "live_value": "hm2extnvmconfigloadpriority_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2extnvmconfigloadpriority_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2extnvmconfigloadpriority_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "devmgmt.yaml",
@@ -465,8 +467,9 @@
       "live_value": "hm2ifaceautopowerdown_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifaceautopowerdown_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifaceautopowerdown_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "devmgmt.yaml",
@@ -492,8 +495,9 @@
       "live_value": "hm2ifaceautopowerdown_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifaceautopowerdown_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifaceautopowerdown_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "devmgmt.yaml",
@@ -518,8 +522,9 @@
       "live_value": "hm2ifacecablecrossing_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifacecablecrossing_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifacecablecrossing_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "devmgmt.yaml",
@@ -545,8 +550,9 @@
       "live_value": "hm2ifacecablecrossing_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifacecablecrossing_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifacecablecrossing_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "devmgmt.yaml",
@@ -1130,8 +1136,9 @@
       "live_value": "hm2sigconoperstate_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2sigconoperstate_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2sigconoperstate_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "diagnostic.yaml",
@@ -1142,8 +1149,9 @@
       "live_value": "hm2sigconoperstate_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2sigconoperstate_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2sigconoperstate_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "diagnostic.yaml",
@@ -1314,8 +1322,9 @@
       "live_value": "hm2fanmgmtstatus_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2fanmgmtstatus_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2fanmgmtstatus_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "fan.yaml",
@@ -1326,8 +1335,9 @@
       "live_value": "hm2fanmgmtstatus_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2fanmgmtstatus_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2fanmgmtstatus_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "filemgmt.yaml",
@@ -2961,8 +2971,9 @@
       "live_value": "ifadminstatus_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifadminstatus_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifadminstatus_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "if.yaml",
@@ -2973,8 +2984,9 @@
       "live_value": "ifadminstatus_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifadminstatus_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifadminstatus_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "if.yaml",
@@ -2985,8 +2997,9 @@
       "live_value": "ifoperstatus_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifoperstatus_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifoperstatus_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "if.yaml",
@@ -2997,8 +3010,9 @@
       "live_value": "ifoperstatus_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifoperstatus_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: ifoperstatus_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "if.yaml",
@@ -3615,8 +3629,9 @@
       "live_value": "hm2mrprecoverydelay_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2mrprecoverydelay_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2mrprecoverydelay_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "l2redundancy.yaml",
@@ -3627,8 +3642,9 @@
       "live_value": "hm2mrprecoverydelay_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2mrprecoverydelay_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2mrprecoverydelay_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "l2redundancy.yaml",
@@ -4624,7 +4640,8 @@
       "class": "wire_leftover",
       "proposed_rule": null,
       "why": "Parked #205 TC-BITS residual (live carries named bit_map lldp_capabilities/lldp_agg_status while emit drops inline bit_map per #162).",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md"
+      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md",
+      "label_note": "The live named map lldp_capabilities also has wrong labels: bit 3 wlan-access-point and bit 7 station are wire_leftover; the MIB labels wlanAccessPoint and stationOnly are correct."
     },
     {
       "file": "lldp.yaml",
@@ -4660,7 +4677,8 @@
       "class": "wire_leftover",
       "proposed_rule": null,
       "why": "Parked #205 TC-BITS residual (live carries named bit_map lldp_capabilities/lldp_agg_status while emit drops inline bit_map per #162).",
-      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md"
+      "evidence": "#162, #205, local/agents/diagrams/hitl-engine-park.md",
+      "label_note": "The live named map lldp_capabilities also has wrong labels: bit 3 wlan-access-point and bit 7 station are wire_leftover; the MIB labels wlanAccessPoint and stationOnly are correct."
     },
     {
       "file": "lldp.yaml",
@@ -5016,8 +5034,9 @@
       "live_value": "hm2netconfigprotocol_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2netconfigprotocol_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2netconfigprotocol_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "netconfig.yaml",
@@ -5028,8 +5047,9 @@
       "live_value": "hm2netconfigprotocol_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2netconfigprotocol_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2netconfigprotocol_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "netconfig.yaml",
@@ -5470,8 +5490,9 @@
       "live_value": "hm2agentportsecurityoperationmode_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentportsecurityoperationmode_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentportsecurityoperationmode_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "platform-portsecurity.yaml",
@@ -5482,8 +5503,9 @@
       "live_value": "hm2agentportsecurityoperationmode_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentportsecurityoperationmode_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentportsecurityoperationmode_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "platform-qos-acl.yaml",
@@ -6184,8 +6206,7 @@
           "dhcp_snooping_db_location",
           "hm2agentkeepaliveportmode_mib",
           "hm2agentkeepaliveportrxaction_mib",
-          "hm2agentswitchgmrpunknownmulticastfiltermode_mib",
-          "hm2agentswitchkeepalivestate_mib"
+          "hm2agentswitchgmrpunknownmulticastfiltermode_mib"
         ],
         "ssh_cli_word_to_mib_label": [
           "dai_burst_interval_ssh",
@@ -6203,7 +6224,8 @@
           "ipsg_binding_active_ssh",
           "keepalive_loop_detected_ssh",
           "keepalive_oper_ssh",
-          "keepalive_port_admin_ssh"
+          "keepalive_port_admin_ssh",
+          "hm2agentswitchkeepalivestate_mib"
         ]
       }
     },
@@ -6514,8 +6536,9 @@
       "live_value": "hm2agentswitchgmrpunknownmulticastfiltermode_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentswitchgmrpunknownmulticastfiltermode_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentswitchgmrpunknownmulticastfiltermode_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "platform-switching.yaml",
@@ -6526,8 +6549,9 @@
       "live_value": "hm2agentswitchgmrpunknownmulticastfiltermode_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentswitchgmrpunknownmulticastfiltermode_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentswitchgmrpunknownmulticastfiltermode_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "platform-switching.yaml",
@@ -6561,9 +6585,10 @@
       "emit_value": "__MISSING__",
       "live_value": "hm2agentswitchkeepalivestate_mib",
       "class": "generator_rule",
-      "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentswitchkeepalivestate_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "proposed_rule": "two_value_enum_to_bool",
+      "why": "MIB enum enable(1)/disable(2) -> bool true/false by the fixed two_value_enum_to_bool rule. Live strings are wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "platform-switching.yaml",
@@ -6573,9 +6598,10 @@
       "emit_value": "__MISSING__",
       "live_value": "hm2agentswitchkeepalivestate_mib",
       "class": "generator_rule",
-      "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2agentswitchkeepalivestate_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "proposed_rule": "two_value_enum_to_bool",
+      "why": "MIB enum enable(1)/disable(2) -> bool true/false by the fixed two_value_enum_to_bool rule. Live strings are wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "platform-switching.yaml",
@@ -7655,8 +7681,9 @@
       "live_value": "snmptargetparamssecuritylevel_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: snmptargetparamssecuritylevel_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: snmptargetparamssecuritylevel_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "snmp-target.yaml",
@@ -7667,8 +7694,9 @@
       "live_value": "snmptargetparamssecuritylevel_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: snmptargetparamssecuritylevel_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: snmptargetparamssecuritylevel_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "snmp-view-based-acm.yaml",
@@ -8292,8 +8320,9 @@
       "live_value": "hm2usersnmpauthtype_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpauthtype_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpauthtype_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "usermgmt.yaml",
@@ -8304,8 +8333,9 @@
       "live_value": "hm2usersnmpauthtype_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpauthtype_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpauthtype_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "usermgmt.yaml",
@@ -8316,8 +8346,9 @@
       "live_value": "hm2usersnmpenctype_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpenctype_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpenctype_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "usermgmt.yaml",
@@ -8328,8 +8359,9 @@
       "live_value": "hm2usersnmpenctype_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpenctype_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2usersnmpenctype_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "vpn.yaml",
@@ -8422,8 +8454,9 @@
       "live_value": "vrrpoperauthtype_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: vrrpoperauthtype_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: vrrpoperauthtype_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "vrrp.yaml",
@@ -8434,8 +8467,9 @@
       "live_value": "vrrpoperauthtype_mib",
       "class": "generator_rule",
       "proposed_rule": "mib_enum_label_value_map",
-      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: vrrpoperauthtype_mib.",
-      "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
+      "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: vrrpoperauthtype_mib; differing live values are recorded separately as wire_leftover.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
+      "live_value_class": "wire_leftover"
     },
     {
       "file": "vrrp.yaml",
@@ -8796,25 +8830,533 @@
       "proposed_rule": "drop_dead_context_sources_emit",
       "why": "Engine context maps now point at real generated wire files (crude_engine/engine/context_maps.yaml); context-sources.yaml is dead legacy output.",
       "evidence": "crude_engine/engine/context_maps.yaml:2; baseline diff extra_in_emit"
+    },
+    {
+      "file": "platform-portsecurity.yaml",
+      "attribute": "hm2agentportsecurityoperationmode",
+      "field": "value_maps.hm2agentportsecurityoperationmode_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "mac-based",
+      "correct_value": "macAddressBased",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "platform-portsecurity.yaml",
+      "attribute": "hm2agentportsecurityoperationmode",
+      "field": "value_maps.hm2agentportsecurityoperationmode_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "ip-based",
+      "correct_value": "ipAddressBased",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "platform-switching.yaml",
+      "attribute": "hm2agentswitchgmrpunknownmulticastfiltermode",
+      "field": "value_maps.hm2agentswitchgmrpunknownmulticastfiltermode_mib.0",
+      "syntax": "INTEGER",
+      "live_value": "flood",
+      "correct_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live code is not defined by the MIB enum; the generated map does not emit this code.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "platform-switching.yaml",
+      "attribute": "hm2agentswitchgmrpunknownmulticastfiltermode",
+      "field": "value_maps.hm2agentswitchgmrpunknownmulticastfiltermode_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "discard",
+      "correct_value": "flood",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2extnvmconfigloadpriority",
+      "field": "value_maps.hm2extnvmconfigloadpriority_mib.0",
+      "syntax": "INTEGER",
+      "live_value": "disabled",
+      "correct_value": "disable",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2extnvmconfigloadpriority",
+      "field": "value_maps.hm2extnvmconfigloadpriority_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "low",
+      "correct_value": "first",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2extnvmconfigloadpriority",
+      "field": "value_maps.hm2extnvmconfigloadpriority_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "high",
+      "correct_value": "second",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "fan.yaml",
+      "attribute": "hm2fanmgmtstatus",
+      "field": "value_maps.hm2fanmgmtstatus_mib.1",
+      "syntax": "Hm2FanModuleStatus",
+      "live_value": "normal",
+      "correct_value": "not-available",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "fan.yaml",
+      "attribute": "hm2fanmgmtstatus",
+      "field": "value_maps.hm2fanmgmtstatus_mib.2",
+      "syntax": "Hm2FanModuleStatus",
+      "live_value": "defective",
+      "correct_value": "available-and-ok",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "fan.yaml",
+      "attribute": "hm2fanmgmtstatus",
+      "field": "value_maps.hm2fanmgmtstatus_mib.3",
+      "syntax": "Hm2FanModuleStatus",
+      "live_value": "not-present",
+      "correct_value": "available-but-failure",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2ifaceautopowerdown",
+      "field": "value_maps.hm2ifaceautopowerdown_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "disabled",
+      "correct_value": "auto-power-down",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2ifaceautopowerdown",
+      "field": "value_maps.hm2ifaceautopowerdown_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "no_power_save",
+      "correct_value": "no-power-save",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2ifaceautopowerdown",
+      "field": "value_maps.hm2ifaceautopowerdown_mib.3",
+      "syntax": "INTEGER",
+      "live_value": "auto_power_down",
+      "correct_value": "energy-efficient-ethernet",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2ifacecablecrossing",
+      "field": "value_maps.hm2ifacecablecrossing_mib.3",
+      "syntax": "INTEGER",
+      "live_value": "auto",
+      "correct_value": "auto-mdix",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "diagnostic.yaml",
+      "attribute": "hm2sigconoperstate",
+      "field": "value_maps.hm2sigconoperstate_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "closed",
+      "correct_value": "close",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "if.yaml",
+      "attribute": "ifoperstatus",
+      "field": "value_maps.ifoperstatus_mib.6",
+      "syntax": "INTEGER",
+      "live_value": "not_present",
+      "correct_value": "notPresent",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "if.yaml",
+      "attribute": "ifoperstatus",
+      "field": "value_maps.ifoperstatus_mib.7",
+      "syntax": "INTEGER",
+      "live_value": "lower_layer_down",
+      "correct_value": "lowerLayerDown",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "l2redundancy.yaml",
+      "attribute": "hm2mrprecoverydelay",
+      "field": "value_maps.hm2mrprecoverydelay_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "500ms",
+      "correct_value": "delay500",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "l2redundancy.yaml",
+      "attribute": "hm2mrprecoverydelay",
+      "field": "value_maps.hm2mrprecoverydelay_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "200ms",
+      "correct_value": "delay200",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "l2redundancy.yaml",
+      "attribute": "hm2mrprecoverydelay",
+      "field": "value_maps.hm2mrprecoverydelay_mib.3",
+      "syntax": "INTEGER",
+      "live_value": "30ms",
+      "correct_value": "delay30",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "l2redundancy.yaml",
+      "attribute": "hm2mrprecoverydelay",
+      "field": "value_maps.hm2mrprecoverydelay_mib.4",
+      "syntax": "INTEGER",
+      "live_value": "10ms",
+      "correct_value": "delay10",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "usermgmt.yaml",
+      "attribute": "hm2usersnmpauthtype",
+      "field": "value_maps.hm2usersnmpauthtype_mib.0",
+      "syntax": "INTEGER",
+      "live_value": "",
+      "correct_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live code is not defined by the MIB enum; the generated map does not emit this code.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "usermgmt.yaml",
+      "attribute": "hm2usersnmpauthtype",
+      "field": "value_maps.hm2usersnmpauthtype_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "md5",
+      "correct_value": "hmacmd5",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "usermgmt.yaml",
+      "attribute": "hm2usersnmpauthtype",
+      "field": "value_maps.hm2usersnmpauthtype_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "sha",
+      "correct_value": "hmacsha",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "usermgmt.yaml",
+      "attribute": "hm2usersnmpenctype",
+      "field": "value_maps.hm2usersnmpenctype_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "aes128",
+      "correct_value": "aesCfb128",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "usermgmt.yaml",
+      "attribute": "hm2usersnmpenctype",
+      "field": "value_maps.hm2usersnmpenctype_mib.3",
+      "syntax": "INTEGER",
+      "live_value": "aes256",
+      "correct_value": "aesCfb256",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "snmp-target.yaml",
+      "attribute": "snmptargetparamssecuritylevel",
+      "field": "value_maps.snmptargetparamssecuritylevel_mib.1",
+      "syntax": "SnmpSecurityLevel",
+      "live_value": "no-auth",
+      "correct_value": "noAuthNoPriv",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "snmp-target.yaml",
+      "attribute": "snmptargetparamssecuritylevel",
+      "field": "value_maps.snmptargetparamssecuritylevel_mib.2",
+      "syntax": "SnmpSecurityLevel",
+      "live_value": "auth-no-priv",
+      "correct_value": "authNoPriv",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "snmp-target.yaml",
+      "attribute": "snmptargetparamssecuritylevel",
+      "field": "value_maps.snmptargetparamssecuritylevel_mib.3",
+      "syntax": "SnmpSecurityLevel",
+      "live_value": "auth-priv",
+      "correct_value": "authPriv",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "vrrp.yaml",
+      "attribute": "vrrpoperauthtype",
+      "field": "value_maps.vrrpoperauthtype_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "none",
+      "correct_value": "noAuthentication",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "vrrp.yaml",
+      "attribute": "vrrpoperauthtype",
+      "field": "value_maps.vrrpoperauthtype_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "simple",
+      "correct_value": "simpleTextPassword",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "vrrp.yaml",
+      "attribute": "vrrpoperauthtype",
+      "field": "value_maps.vrrpoperauthtype_mib.3",
+      "syntax": "INTEGER",
+      "live_value": "ip_ah",
+      "correct_value": "ipAuthenticationHeader",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "if.yaml",
+      "attribute": "ifadminstatus",
+      "field": "value_maps.ifadminstatus_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "enabled",
+      "correct_value": "up",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "if.yaml",
+      "attribute": "ifadminstatus",
+      "field": "value_maps.ifadminstatus_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "disabled",
+      "correct_value": "down",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "netconfig.yaml",
+      "attribute": "hm2netconfigprotocol",
+      "field": "value_maps.hm2netconfigprotocol_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "static",
+      "correct_value": "none",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_enum_label_value_map",
+      "why": "Live value is wrong: vendor MIB enum labels are authoritative.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "platform-switching.yaml",
+      "attribute": "hm2agentswitchkeepalivestate",
+      "field": "value_maps.hm2agentswitchkeepalivestate_mib.1",
+      "syntax": "INTEGER",
+      "live_value": "enabled",
+      "correct_value": true,
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "two_value_enum_to_bool",
+      "why": "Live value is wrong: this two-value enable/disable enum maps to bool by two_value_enum_to_bool.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "platform-switching.yaml",
+      "attribute": "hm2agentswitchkeepalivestate",
+      "field": "value_maps.hm2agentswitchkeepalivestate_mib.2",
+      "syntax": "INTEGER",
+      "live_value": "disabled",
+      "correct_value": false,
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "two_value_enum_to_bool",
+      "why": "Live value is wrong: this two-value enable/disable enum maps to bool by two_value_enum_to_bool.",
+      "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldp_capabilities",
+      "field": "value_maps.lldp_capabilities.3",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "live_value": "wlan-access-point",
+      "correct_value": "wlanAccessPoint",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_bits_position_label_map",
+      "why": "Live LLDP bit label is wrong. #205 TC-BITS: the LLDP-MIB LldpSystemCapabilitiesMap label is correct.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap; #205; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldp_capabilities",
+      "field": "value_maps.lldp_capabilities.6",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "live_value": "docsis-cable-device",
+      "correct_value": "docsisCableDevice",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_bits_position_label_map",
+      "why": "Live LLDP bit label is wrong. #205 TC-BITS: the LLDP-MIB LldpSystemCapabilitiesMap label is correct.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap; #205; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldp_capabilities",
+      "field": "value_maps.lldp_capabilities.7",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "live_value": "station",
+      "correct_value": "stationOnly",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "generator_output_rule": "mib_bits_position_label_map",
+      "why": "Live LLDP bit label is wrong. #205 TC-BITS: the LLDP-MIB LldpSystemCapabilitiesMap label is correct.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap; #205; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
     }
   ],
   "schema_vs_mib_label_report": {
-    "note": "REPORT ONLY. No rename made. Counts current schema/method enum values (SNMP/MOPS value_map outputs bound from crude_engine/schemas) that differ from the MIB enum label. class a = live value wrong, MIB label corrects it (acceptable to change later). class b = deliberate naming the MIB label would break (must not break). b? = Adam decides. bool-two-value = covered by two_value_enum_to_bool, not a rename.",
+    "note": "REPORT ONLY. No rename made. Counts current schema/method enum values (SNMP/MOPS value_map outputs bound from crude_engine/schemas) that differ from the MIB enum label. Vendor MIB labels are authoritative. wire_leftover = live value wrong; the generator outputs the MIB label. rule = covered by two_value_enum_to_bool. Remaining class b entries are separate enum-to-bool type choices, not renames. original_class records the earlier grouping only.",
     "summary": {
       "rename_wire_attrs": 16,
       "rename_values": 36,
-      "a_live_wrong": {
-        "wire_attrs": 8,
-        "values": 17
-      },
-      "b_deliberate": {
-        "wire_attrs": 7,
-        "values": 17
-      },
-      "b_undecided": {
-        "wire_attrs": 1,
-        "values": 2
-      },
       "bool_two_value_rule": {
         "wire_attrs": 4,
         "values": 8
@@ -8825,7 +9367,16 @@
         "values": 5
       },
       "schema_defaults_not_mib_label": 8,
-      "wire_allowed_list_not_mib_label": 1
+      "wire_allowed_list_not_mib_label": 1,
+      "wire_leftover_mib_enum_label": {
+        "wire_attrs": 15,
+        "values": 35
+      },
+      "loop_enabled_two_value_enum_to_bool": {
+        "wire_attrs": 1,
+        "values": 2,
+        "class": "wire_leftover"
+      }
     },
     "schema_defaults_not_mib_label": [
       {
@@ -8974,8 +9525,8 @@
           "\"\""
         ],
         "kind": "rename",
-        "class": "a",
-        "why": "Shortened names: mac-based / ip-based vs MIB macAddressBased / ipAddressBased.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "mac-based",
@@ -8987,7 +9538,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2agentstaticipsgbindingrowstatus",
@@ -9021,8 +9574,8 @@
           "\"flood\""
         ],
         "kind": "rename",
-        "class": "a",
-        "why": "Live map keys are off by one: 0 flood / 1 discard vs MIB flood(1) / discard(2).",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "0": {
             "live": "flood",
@@ -9034,7 +9587,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 1
+        "extra_live_codes": 1,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2agentswitchkeepalivestate",
@@ -9044,8 +9599,8 @@
         ],
         "defaults": [],
         "kind": "rename",
-        "class": "b?",
-        "why": "enabled/disabled vs MIB enable/disable. Two-value kind, but live keeps strings instead of bool. Adam decides: bool by two_value_enum_to_bool, or MIB labels.",
+        "class": "rule",
+        "why": "Two-value enable/disable enum -> bool by two_value_enum_to_bool; live strings are wire_leftover.",
         "diffs": {
           "1": {
             "live": "enabled",
@@ -9057,7 +9612,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b?",
+        "generator_rule": "two_value_enum_to_bool"
       },
       {
         "wire": "hm2autodisablereasonoperation",
@@ -9125,8 +9682,8 @@
         ],
         "defaults": [],
         "kind": "rename",
-        "class": "a",
-        "why": "Renamed: disabled / low / high vs MIB disable / first / second (third missing).",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "0": {
             "live": "disabled",
@@ -9142,7 +9699,9 @@
           }
         },
         "renamed_values": 3,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2fanmgmtstatus",
@@ -9152,8 +9711,8 @@
         ],
         "defaults": [],
         "kind": "rename",
-        "class": "a",
-        "why": "Live map is shifted against the MIB: 1 normal / 2 defective / 3 not-present vs MIB not-available / available-and-ok / available-but-failure. Live labels do not describe the MIB values.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "normal",
@@ -9169,7 +9728,9 @@
           }
         },
         "renamed_values": 3,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2fmprofileactive",
@@ -9206,8 +9767,8 @@
           "\"disabled\""
         ],
         "kind": "rename",
-        "class": "a",
-        "why": "Live map is shifted: 1 disabled / 2 no_power_save / 3 auto_power_down vs MIB auto-power-down / no-power-save / energy-efficient-ethernet. Live labels name the wrong states.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "disabled",
@@ -9223,7 +9784,9 @@
           }
         },
         "renamed_values": 3,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2ifacecablecrossing",
@@ -9235,8 +9798,8 @@
           "\"auto\""
         ],
         "kind": "rename",
-        "class": "a",
-        "why": "Spelling only: auto vs MIB auto-mdix. CLI reference lists auto-mdix.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "3": {
             "live": "auto",
@@ -9244,7 +9807,9 @@
           }
         },
         "renamed_values": 1,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2mrprecoverydelay",
@@ -9256,8 +9821,8 @@
           "\"\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "500ms / 200ms / 30ms / 10ms vs MIB delay500..delay10. 1.17 anchor uses 500ms etc.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "500ms",
@@ -9277,7 +9842,9 @@
           }
         },
         "renamed_values": 4,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2mrproleadminstate",
@@ -9336,8 +9903,8 @@
           "\"\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "static vs MIB none. 1.17 anchor uses local; live deliberately names the static case.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "static",
@@ -9345,7 +9912,9 @@
           }
         },
         "renamed_values": 1,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2sigconoperstate",
@@ -9357,8 +9926,8 @@
           "\"closed\""
         ],
         "kind": "rename",
-        "class": "a",
-        "why": "Spelling only: closed vs MIB close.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "2": {
             "live": "closed",
@@ -9366,7 +9935,9 @@
           }
         },
         "renamed_values": 1,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2srmconfigoperstate",
@@ -9424,8 +9995,8 @@
           "\"\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "md5 / sha vs MIB hmacmd5 / hmacsha. 1.17 anchor uses md5 / sha.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "0": {
             "live": "",
@@ -9441,7 +10012,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 1
+        "extra_live_codes": 1,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "hm2usersnmpenctype",
@@ -9453,8 +10026,8 @@
           "\"\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "aes128 / aes256 vs MIB aesCfb128 / aesCfb256. 1.17 anchor uses aes128 / aes256.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "2": {
             "live": "aes128",
@@ -9466,7 +10039,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "ifadminstatus",
@@ -9478,8 +10053,8 @@
           "\"disabled\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "enabled/disabled vs MIB up/down. Schema default disabled; interface admin vocabulary used by callers.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "enabled",
@@ -9491,7 +10066,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "ifoperstatus",
@@ -9503,8 +10080,8 @@
           "\"down\""
         ],
         "kind": "rename",
-        "class": "a",
-        "why": "Spelling style only: not_present / lower_layer_down vs MIB notPresent / lowerLayerDown.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "6": {
             "live": "not_present",
@@ -9516,7 +10093,9 @@
           }
         },
         "renamed_values": 2,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "a",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "snmptargetparamssecuritylevel",
@@ -9529,8 +10108,8 @@
           "\"auth-priv\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "no-auth / auth-no-priv / auth-priv vs MIB noAuthNoPriv / authNoPriv / authPriv. 1.17 anchor uses noauth / auth / authpriv; live is its own deliberate spelling.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "no-auth",
@@ -9546,7 +10125,9 @@
           }
         },
         "renamed_values": 3,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       },
       {
         "wire": "vrrpoperauthtype",
@@ -9558,8 +10139,8 @@
           "\"none\""
         ],
         "kind": "rename",
-        "class": "b",
-        "why": "none / simple / ip_ah vs MIB noAuthentication / simpleTextPassword / ipAuthenticationHeader.",
+        "class": "wire_leftover",
+        "why": "Live values differ from the vendor MIB enum labels and are wire_leftover; the generator outputs the MIB labels by mib_enum_label_value_map.",
         "diffs": {
           "1": {
             "live": "none",
@@ -9575,380 +10156,682 @@
           }
         },
         "renamed_values": 3,
-        "extra_live_codes": 0
+        "extra_live_codes": 0,
+        "original_class": "b",
+        "generator_rule": "mib_enum_label_value_map"
       }
     ]
   },
-  "pending_adam_rename_decisions": {
-    "law": "Default is the MIB enum label. A taste rename is allowed only as a named generator rule with its reason written down (Architect rule). Every entry here is pending_adam: Adam has not decided keep vs rename. No rename made.",
+  "mib_name_classifications": {
+    "law": "Vendor MIB files are the source of truth for names. The generator outputs the MIB enum label by mib_enum_label_value_map; two-value enable/disable kinds use two_value_enum_to_bool. A taste rename is allowed only as a named rule that Adam names explicitly; none exist today.",
+    "note": "No pending decisions. Previous (b) reasons based on the 1.17 anchor vocabulary, schema defaults or existing live spellings are not MIB reasons and are not taste rules. Live wire and schemas are not renamed here; live wire gets corrected by a later proven regen.",
     "summary": {
-      "b_named_rules_pending_adam": 7,
-      "a_pending_adam_default_mib_label": 8,
-      "undecided": 1
+      "mib_enum_label_attributes": 15,
+      "a_attributes": 8,
+      "b_attributes": 7,
+      "mib_label_differing_live_values": 35,
+      "two_value_enum_to_bool_attributes": 1,
+      "loop_enabled_differing_live_values": 2,
+      "lldp_bit_label_differing_live_values": 3,
+      "added_wire_leftover_entries": 40,
+      "previous_by_class": {
+        "generator_rule": 304,
+        "wire_leftover": 319
+      }
     },
-    "b_named_rules": [
+    "a_mib_enum_label": [
       {
-        "rule": "mrp_recovery_delay_1_17_anchor_vocabulary",
+        "wire": "hm2agentportsecurityoperationmode",
+        "file": "platform-portsecurity.yaml",
+        "schema_attrs": [
+          "port_security.yaml:mode"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "macAddressBased",
+          "2": "ipAddressBased"
+        },
+        "generator_output": {
+          "1": "macAddressBased",
+          "2": "ipAddressBased"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "mac-based",
+            "correct": "macAddressBased",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "ip-based",
+            "correct": "ipAddressBased",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
+      },
+      {
+        "wire": "hm2agentswitchgmrpunknownmulticastfiltermode",
+        "file": "platform-switching.yaml",
+        "schema_attrs": [
+          "gmrp.yaml:unknown_multicast"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "flood",
+          "2": "discard"
+        },
+        "generator_output": {
+          "1": "flood",
+          "2": "discard"
+        },
+        "diff_values": [
+          {
+            "code": "0",
+            "live": "flood",
+            "correct": "__MISSING__",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "1",
+            "live": "discard",
+            "correct": "flood",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "__MISSING__",
+            "correct": "discard",
+            "kind": "missing_live_code"
+          }
+        ]
+      },
+      {
+        "wire": "hm2extnvmconfigloadpriority",
+        "file": "devmgmt.yaml",
+        "schema_attrs": [
+          "aca.yaml:config_load_priority"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "0": "disable",
+          "1": "first",
+          "2": "second",
+          "3": "third"
+        },
+        "generator_output": {
+          "0": "disable",
+          "1": "first",
+          "2": "second",
+          "3": "third"
+        },
+        "diff_values": [
+          {
+            "code": "0",
+            "live": "disabled",
+            "correct": "disable",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "1",
+            "live": "low",
+            "correct": "first",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "high",
+            "correct": "second",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "__MISSING__",
+            "correct": "third",
+            "kind": "missing_live_code"
+          }
+        ]
+      },
+      {
+        "wire": "hm2fanmgmtstatus",
+        "file": "fan.yaml",
+        "schema_attrs": [
+          "system_health.yaml:fan_status"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "not-available",
+          "2": "available-and-ok",
+          "3": "available-but-failure"
+        },
+        "generator_output": {
+          "1": "not-available",
+          "2": "available-and-ok",
+          "3": "available-but-failure"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "normal",
+            "correct": "not-available",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "defective",
+            "correct": "available-and-ok",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "not-present",
+            "correct": "available-but-failure",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
+      },
+      {
+        "wire": "hm2ifaceautopowerdown",
+        "file": "devmgmt.yaml",
+        "schema_attrs": [
+          "interface.yaml:power_save"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "auto-power-down",
+          "2": "no-power-save",
+          "3": "energy-efficient-ethernet",
+          "4": "unsupported"
+        },
+        "generator_output": {
+          "1": "auto-power-down",
+          "2": "no-power-save",
+          "3": "energy-efficient-ethernet",
+          "4": "unsupported"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "disabled",
+            "correct": "auto-power-down",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "no_power_save",
+            "correct": "no-power-save",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "auto_power_down",
+            "correct": "energy-efficient-ethernet",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
+      },
+      {
+        "wire": "hm2ifacecablecrossing",
+        "file": "devmgmt.yaml",
+        "schema_attrs": [
+          "interface.yaml:cable_crossing"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "mdi",
+          "2": "mdix",
+          "3": "auto-mdix",
+          "4": "unsupported"
+        },
+        "generator_output": {
+          "1": "mdi",
+          "2": "mdix",
+          "3": "auto-mdix",
+          "4": "unsupported"
+        },
+        "diff_values": [
+          {
+            "code": "3",
+            "live": "auto",
+            "correct": "auto-mdix",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
+      },
+      {
+        "wire": "hm2sigconoperstate",
+        "file": "diagnostic.yaml",
+        "schema_attrs": [
+          "signal_contact.yaml:state"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "open",
+          "2": "close"
+        },
+        "generator_output": {
+          "1": "open",
+          "2": "close"
+        },
+        "diff_values": [
+          {
+            "code": "2",
+            "live": "closed",
+            "correct": "close",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
+      },
+      {
+        "wire": "ifoperstatus",
+        "file": "if.yaml",
+        "schema_attrs": [
+          "interface.yaml:oper_status"
+        ],
+        "former_group": "a",
+        "generator_rule": "mib_enum_label_value_map",
+        "mib_labels": {
+          "1": "up",
+          "2": "down",
+          "3": "testing",
+          "4": "unknown",
+          "5": "dormant",
+          "6": "notPresent",
+          "7": "lowerLayerDown"
+        },
+        "generator_output": {
+          "1": "up",
+          "2": "down",
+          "3": "testing",
+          "4": "unknown",
+          "5": "dormant",
+          "6": "notPresent",
+          "7": "lowerLayerDown"
+        },
+        "diff_values": [
+          {
+            "code": "6",
+            "live": "not_present",
+            "correct": "notPresent",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "7",
+            "live": "lower_layer_down",
+            "correct": "lowerLayerDown",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
+      }
+    ],
+    "b_mib_enum_label": [
+      {
         "wire": "hm2mrprecoverydelay",
+        "file": "l2redundancy.yaml",
         "schema_attrs": [
           "mrp.yaml:recovery_delay"
         ],
-        "keep_values": {
-          "1": "500ms",
-          "2": "200ms",
-          "3": "30ms",
-          "4": "10ms"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
           "1": "delay500",
           "2": "delay200",
           "3": "delay30",
           "4": "delay10"
         },
-        "reason": "1.17 anchor driver vocabulary: the anchor exposes recovery_delay as 500ms/200ms/30ms/10ms. Renaming to the MIB labels delay500..delay10 would change the values callers of the 1.17-compatible method see.",
-        "evidence": [
-          "napalm_hios 1.17 mops_hios.py:42 _MRP_RECOVERY_DELAY = {'1': '500ms', '2': '200ms', '3': '30ms', '4': '10ms'}",
-          "napalm_hios 1.17 mops_hios.py:45 _MRP_RECOVERY_DELAY_REV",
-          "crude_engine/wire/l2redundancy.yaml hm2mrprecoverydelay value_map"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "1": "delay500",
+          "2": "delay200",
+          "3": "delay30",
+          "4": "delay10"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "500ms",
+            "correct": "delay500",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "200ms",
+            "correct": "delay200",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "30ms",
+            "correct": "delay30",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "4",
+            "live": "10ms",
+            "correct": "delay10",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
       },
       {
-        "rule": "user_snmp_auth_1_17_anchor_vocabulary",
         "wire": "hm2usersnmpauthtype",
+        "file": "usermgmt.yaml",
         "schema_attrs": [
           "user.yaml:snmp_auth"
         ],
-        "keep_values": {
-          "1": "md5",
-          "2": "sha"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
           "1": "hmacmd5",
           "2": "hmacsha"
         },
-        "reason": "1.17 anchor driver vocabulary: snmp_auth is md5/sha in the anchor. The MIB labels hmacmd5/hmacsha would break that vocabulary.",
-        "evidence": [
-          "napalm_hios 1.17 mops_hios.py:5470 _SNMP_AUTH_TYPE = {0: '', 1: 'md5', 2: 'sha'}",
-          "napalm_hios 1.17 mops_hios.py:7227 _AUTH_MAP = {'1': 'md5', '2': 'sha'}"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "1": "hmacmd5",
+          "2": "hmacsha"
+        },
+        "diff_values": [
+          {
+            "code": "0",
+            "live": "",
+            "correct": "__MISSING__",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "1",
+            "live": "md5",
+            "correct": "hmacmd5",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "sha",
+            "correct": "hmacsha",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
       },
       {
-        "rule": "user_snmp_enc_1_17_anchor_vocabulary",
         "wire": "hm2usersnmpenctype",
+        "file": "usermgmt.yaml",
         "schema_attrs": [
           "user.yaml:snmp_enc"
         ],
-        "keep_values": {
-          "2": "aes128",
-          "3": "aes256"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
+          "0": "none",
+          "1": "des",
           "2": "aesCfb128",
           "3": "aesCfb256"
         },
-        "reason": "1.17 anchor driver vocabulary: snmp_enc is aes128/aes256 in the anchor. The MIB labels aesCfb128/aesCfb256 would break that vocabulary.",
-        "evidence": [
-          "napalm_hios 1.17 mops_hios.py:5471 _SNMP_ENC_TYPE = {0: 'none', 1: 'des', 2: 'aes128', 3: 'aes256'}",
-          "napalm_hios 1.17 mops_hios.py:7228 _ENC_MAP"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "0": "none",
+          "1": "des",
+          "2": "aesCfb128",
+          "3": "aesCfb256"
+        },
+        "diff_values": [
+          {
+            "code": "2",
+            "live": "aes128",
+            "correct": "aesCfb128",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "aes256",
+            "correct": "aesCfb256",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
       },
       {
-        "rule": "snmp_target_security_level_hyphenated_vocabulary",
         "wire": "snmptargetparamssecuritylevel",
+        "file": "snmp-target.yaml",
         "schema_attrs": [
           "snmp.yaml:security_level"
         ],
-        "keep_values": {
-          "1": "no-auth",
-          "2": "auth-no-priv",
-          "3": "auth-priv"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
           "1": "noAuthNoPriv",
           "2": "authNoPriv",
           "3": "authPriv"
         },
-        "reason": "Deliberate hyphenated security-level spelling. Schema default auth-priv uses it. Note: the 1.17 anchor uses noauth/auth/authpriv, so the anchor does NOT back the live spelling; live is its own vocabulary. Adam decides keep vs MIB label.",
-        "evidence": [
-          "napalm_hios 1.17 snmp_hios.py:6869 _SNMP_SEC_LEVEL = {1: 'noauth', 2: 'auth', 3: 'authpriv'}",
-          "crude_engine/schemas/snmp.yaml security_level defaults include auth-priv"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "1": "noAuthNoPriv",
+          "2": "authNoPriv",
+          "3": "authPriv"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "no-auth",
+            "correct": "noAuthNoPriv",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "auth-no-priv",
+            "correct": "authNoPriv",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "auth-priv",
+            "correct": "authPriv",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
       },
       {
-        "rule": "vrrp_auth_type_short_vocabulary",
         "wire": "vrrpoperauthtype",
+        "file": "vrrp.yaml",
         "schema_attrs": [
           "vrrp.yaml:auth_type"
         ],
-        "keep_values": {
-          "1": "none",
-          "2": "simple",
-          "3": "ip_ah"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
           "1": "noAuthentication",
           "2": "simpleTextPassword",
           "3": "ipAuthenticationHeader"
         },
-        "reason": "Short VRRP auth vocabulary none/simple/ip_ah; schema default is none. No 1.17 anchor mapping found for VRRP auth type, so the evidence is the schema default and live wire only.",
-        "evidence": [
-          "crude_engine/schemas/vrrp.yaml:26 auth_type default \"none\"",
-          "crude_engine/wire/vrrp.yaml:7-10 vrrpoperauthtype_mib"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "1": "noAuthentication",
+          "2": "simpleTextPassword",
+          "3": "ipAuthenticationHeader"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "none",
+            "correct": "noAuthentication",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "simple",
+            "correct": "simpleTextPassword",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "ip_ah",
+            "correct": "ipAuthenticationHeader",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
       },
       {
-        "rule": "interface_admin_status_enabled_disabled_vocabulary",
         "wire": "ifadminstatus",
+        "file": "if.yaml",
         "schema_attrs": [
           "interface.yaml:admin_status"
         ],
-        "keep_values": {
-          "1": "enabled",
-          "2": "disabled"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
           "1": "up",
-          "2": "down"
+          "2": "down",
+          "3": "testing"
         },
-        "reason": "Interface admin vocabulary enabled/disabled, matching the schema default disabled. MIB up/down would collide with oper_status up/down wording. 1.17 exposes is_enabled as a bool, so it neither backs nor contradicts the strings.",
-        "evidence": [
-          "crude_engine/schemas/interface.yaml:11 admin_status default disabled",
-          "napalm_hios 1.17 mops_hios.py:776 'is_enabled': admin_status == 1",
-          "crude_engine/wire/if.yaml:12-14 ifadminstatus_mib"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "1": "up",
+          "2": "down",
+          "3": "testing"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "enabled",
+            "correct": "up",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "2",
+            "live": "disabled",
+            "correct": "down",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          },
+          {
+            "code": "3",
+            "live": "__MISSING__",
+            "correct": "testing",
+            "kind": "missing_live_code"
+          }
+        ]
       },
       {
-        "rule": "management_protocol_static_vocabulary",
         "wire": "hm2netconfigprotocol",
+        "file": "netconfig.yaml",
         "schema_attrs": [
           "management.yaml:protocol"
         ],
-        "keep_values": {
-          "1": "static"
-        },
+        "former_group": "b",
+        "generator_rule": "mib_enum_label_value_map",
         "mib_labels": {
-          "1": "none"
+          "1": "none",
+          "2": "bootp",
+          "3": "dhcp"
         },
-        "reason": "Declared schema decision #54: MIB 1 (none) is named static. 1.17 anchor uses local for 1, and the SSH words none/local are mapped to static by management_protocol. Adam decides keep vs MIB label.",
-        "evidence": [
-          "crude_engine/wire/netconfig.yaml:14 comment 'SSH Protocol none/local; schema MIB 1→static (#54).'",
-          "crude_engine/wire/netconfig.yaml:15-17 management_protocol none/local -> static",
-          "napalm_hios 1.17 mops_hios.py:4479 _PROTOCOL_MAP = {'1': 'local', '2': 'bootp', '3': 'dhcp'}"
-        ],
-        "status": "pending_adam",
-        "decision": "keep vs rename to MIB label: Adam has not decided",
-        "default_if_no_rule": "MIB label"
+        "generator_output": {
+          "1": "none",
+          "2": "bootp",
+          "3": "dhcp"
+        },
+        "diff_values": [
+          {
+            "code": "1",
+            "live": "static",
+            "correct": "none",
+            "kind": "differing_live_value",
+            "class": "wire_leftover"
+          }
+        ]
       }
     ],
-    "a_default_mib_label": [
-      {
-        "wire": "hm2agentportsecurityoperationmode",
-        "schema_attrs": [
-          "port_security.yaml:mode"
-        ],
-        "live_vs_mib": {
-          "1": {
-            "live": "mac-based",
-            "mib": "macAddressBased"
-          },
-          "2": {
-            "live": "ip-based",
-            "mib": "ipAddressBased"
-          }
-        },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Shortened names: mac-based / ip-based vs MIB macAddressBased / ipAddressBased."
+    "loop_enabled": {
+      "wire": "hm2agentswitchkeepalivestate",
+      "file": "platform-switching.yaml",
+      "schema_attrs": [
+        "protection.yaml:loop_enabled"
+      ],
+      "former_group": "loop_enabled",
+      "generator_rule": "two_value_enum_to_bool",
+      "mib_labels": {
+        "1": "enable",
+        "2": "disable"
       },
-      {
-        "wire": "hm2agentswitchgmrpunknownmulticastfiltermode",
-        "schema_attrs": [
-          "gmrp.yaml:unknown_multicast"
-        ],
-        "live_vs_mib": {
-          "0": {
-            "live": "flood",
-            "mib": null
-          },
-          "1": {
-            "live": "discard",
-            "mib": "flood"
-          }
-        },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Live map keys are off by one: 0 flood / 1 discard vs MIB flood(1) / discard(2)."
+      "generator_output": {
+        "1": true,
+        "2": false
       },
-      {
-        "wire": "hm2extnvmconfigloadpriority",
-        "schema_attrs": [
-          "aca.yaml:config_load_priority"
-        ],
-        "live_vs_mib": {
-          "0": {
-            "live": "disabled",
-            "mib": "disable"
-          },
-          "1": {
-            "live": "low",
-            "mib": "first"
-          },
-          "2": {
-            "live": "high",
-            "mib": "second"
-          }
+      "diff_values": [
+        {
+          "code": "1",
+          "live": "enabled",
+          "correct": true,
+          "kind": "differing_live_value",
+          "class": "wire_leftover"
         },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Renamed: disabled / low / high vs MIB disable / first / second (third missing)."
-      },
-      {
-        "wire": "hm2fanmgmtstatus",
-        "schema_attrs": [
-          "system_health.yaml:fan_status"
-        ],
-        "live_vs_mib": {
-          "1": {
-            "live": "normal",
-            "mib": "not-available"
-          },
-          "2": {
-            "live": "defective",
-            "mib": "available-and-ok"
-          },
-          "3": {
-            "live": "not-present",
-            "mib": "available-but-failure"
-          }
+        {
+          "code": "2",
+          "live": "disabled",
+          "correct": false,
+          "kind": "differing_live_value",
+          "class": "wire_leftover"
+        }
+      ]
+    },
+    "lldp_bit_labels_205": {
+      "file": "lldp.yaml",
+      "map": "lldp_capabilities",
+      "attributes": [
+        "lldpremsyscapenabled",
+        "lldpremsyscapsupported"
+      ],
+      "note": "MIB labels wlanAccessPoint (bit 3) and stationOnly (bit 7) are correct. Live lldp_capabilities labels wlan-access-point and station are wire_leftover. By the same rule, bit 6 docsisCableDevice is correct and live docsis-cable-device is wire_leftover.",
+      "values": [
+        {
+          "bit": 3,
+          "correct": "wlanAccessPoint",
+          "live": "wlan-access-point",
+          "class": "wire_leftover"
         },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Live map is shifted against the MIB: 1 normal / 2 defective / 3 not-present vs MIB not-available / available-and-ok / available-but-failure. Live labels do not describe the MIB values."
-      },
-      {
-        "wire": "hm2ifaceautopowerdown",
-        "schema_attrs": [
-          "interface.yaml:power_save"
-        ],
-        "live_vs_mib": {
-          "1": {
-            "live": "disabled",
-            "mib": "auto-power-down"
-          },
-          "2": {
-            "live": "no_power_save",
-            "mib": "no-power-save"
-          },
-          "3": {
-            "live": "auto_power_down",
-            "mib": "energy-efficient-ethernet"
-          }
+        {
+          "bit": 6,
+          "correct": "docsisCableDevice",
+          "live": "docsis-cable-device",
+          "class": "wire_leftover"
         },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Live map is shifted: 1 disabled / 2 no_power_save / 3 auto_power_down vs MIB auto-power-down / no-power-save / energy-efficient-ethernet. Live labels name the wrong states."
-      },
-      {
-        "wire": "hm2ifacecablecrossing",
-        "schema_attrs": [
-          "interface.yaml:cable_crossing"
-        ],
-        "live_vs_mib": {
-          "3": {
-            "live": "auto",
-            "mib": "auto-mdix"
-          }
-        },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Spelling only: auto vs MIB auto-mdix. CLI reference lists auto-mdix."
-      },
-      {
-        "wire": "hm2sigconoperstate",
-        "schema_attrs": [
-          "signal_contact.yaml:state"
-        ],
-        "live_vs_mib": {
-          "2": {
-            "live": "closed",
-            "mib": "close"
-          }
-        },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Spelling only: closed vs MIB close."
-      },
-      {
-        "wire": "ifoperstatus",
-        "schema_attrs": [
-          "interface.yaml:oper_status"
-        ],
-        "live_vs_mib": {
-          "6": {
-            "live": "not_present",
-            "mib": "notPresent"
-          },
-          "7": {
-            "live": "lower_layer_down",
-            "mib": "lowerLayerDown"
-          }
-        },
-        "status": "pending_adam",
-        "default": "MIB label",
-        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
-        "why": "Spelling style only: not_present / lower_layer_down vs MIB notPresent / lowerLayerDown."
-      }
-    ],
-    "undecided": [
-      {
-        "wire": "hm2agentswitchkeepalivestate",
-        "schema_attrs": [
-          "protection.yaml:loop_enabled"
-        ],
-        "live_vs_mib": {
-          "1": {
-            "live": "enabled",
-            "mib": "enable"
-          },
-          "2": {
-            "live": "disabled",
-            "mib": "disable"
-          }
-        },
-        "status": "undecided",
-        "options": [
-          "MIB labels enable/disable (default rule)",
-          "bool via two_value_enum_to_bool",
-          "keep enabled/disabled strings"
-        ],
-        "why": "enabled/disabled vs MIB enable/disable. Two-value kind, but live keeps strings instead of bool. Adam decides: bool by two_value_enum_to_bool, or MIB labels."
-      }
-    ],
-    "not_in_scope_note": "Three class-b entries in schema_vs_mib_label_report are enum->bool type choices, not taste renames (hm2agentstaticipsgbindingrowstatus, hm2mrprowstatus, hm2srmconfigoperstate); they are not among the 7 (b) renames and are left as recorded."
+        {
+          "bit": 7,
+          "correct": "stationOnly",
+          "live": "station",
+          "class": "wire_leftover"
+        }
+      ]
+    }
   }
 }
