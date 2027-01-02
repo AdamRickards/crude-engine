@@ -1,0 +1,21 @@
+{
+  "module": "SNMPv2-CONF",
+  "file": "SNMPv2-CONF.mib",
+  "url": "https://www.rfc-editor.org/rfc/rfc2580.txt",
+  "rfc": 2580,
+  "sha256": "04570f25587f7bd380df802c3c3dba06c6988c32eb7a702e51793972a6f024f6",
+  "fetch_date": "2027-01-02",
+  "source_rfc_sha256": "b5ca6c4466c80125a39d7a5f6274cb7711cd7cffc0b4bf015386ca299f0061d1",
+  "extraction": "Extracted the MIB module from the RFC text and removed RFC page footers and headers; removed common leading indentation.",
+  "imports": [
+    "SNMPv2-SMI"
+  ],
+  "reason": "Imported by EtherLike-MIB and by vendor MIB files; absent locally.",
+  "cross_check": {
+    "source": "net-snmp",
+    "url": "https://raw.githubusercontent.com/net-snmp/net-snmp/master/mibs/SNMPv2-CONF.txt",
+    "sha256": "b3e90ba682e10c76f6de90e65a0013143f0ec531b0ed546b2b8aa5ad5c0001eb",
+    "comparison": "whitespace-separated tokens",
+    "result": "identical"
+  }
+}

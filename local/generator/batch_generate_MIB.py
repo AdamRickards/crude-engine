@@ -28,6 +28,8 @@ master_schema_path = os.path.join(_REPO_ROOT, 'docs/napalm-hios-2-6-schema.md')
 # Default output stays off live wire; --isolated --outdir overrides.
 output_dir = os.path.join(_REPO_ROOT, 'local/reference/webUI')
 overrides_path = os.path.join(_REPO_ROOT, 'local/generator/overrides.yaml')
+default_mib_inputs_dir = os.path.join(_REPO_ROOT, 'local/generator/inputs/ietf')
+mib_inputs_dir = default_mib_inputs_dir
 
 def _refuse_live_wire(path):
     ap = os.path.abspath(path).replace("\\", "/")
@@ -379,14 +381,30 @@ def process_captured_pages():
     _refuse_live_wire(output_dir)
     if not os.path.exists(output_dir): os.makedirs(output_dir)
     tree = ET.parse(xml_schema_path); root = tree.getroot()
+    # Named rule: extra_mib_source_input
+    extra_sources = {}
+    if mib_inputs_dir:
+        import sys
+        generator_dir = os.path.dirname(os.path.abspath(__file__))
+        if generator_dir not in sys.path: sys.path.insert(0, generator_dir)
+        from extra_mib_sources import ExtraMibError, extra_mib_source_input, stamp_for_feature
+        try:
+            extra_sources = extra_mib_source_input(root, mib_inputs_dir, _REPO_ROOT)
+        except (ExtraMibError, UnicodeError, OSError) as e:
+            raise SystemExit(f"extra_mib_source_input: {e}")
+    definitions = {d.get('name'): d for d in root.findall('.//Definition')}
     master_db = load_master_meta()
     overrides = load_overrides()
     obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name = build_lookup_tables(root)
 
     mib_features = {}
+    feature_modules = {}
     for name, obj in obj_by_name.items():
         mib = obj_to_mib.get(name, "Unknown")
         feature = mib.replace("HM2-", "").replace("-MIB", "").lower()
+        if feature in feature_modules and feature_modules[feature] != mib and (mib in extra_sources or feature_modules[feature] in extra_sources):
+            raise SystemExit(f"extra_mib_source_input: {mib} conflicts with output feature {feature}")
+        feature_modules[feature] = mib
         if feature not in mib_features: mib_features[feature] = []
         mib_features[feature].append(name)
 
@@ -396,6 +414,11 @@ def process_captured_pages():
         attrs_found = {attr: True for attr in mib_features[mib_id]}
         feature_data = {"version": "2.6.0", "feature": mib_id, 
                         "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}}, "attributes": {}}
+        if extra_sources:
+            feature_module = feature_modules[mib_id]
+            stamps = stamp_for_feature(feature_module, definitions.get(feature_module), extra_sources)
+            if stamps:
+                feature_data["meta"] = {"mib_sources": stamps}
         for attr_name in sorted(attrs_found.keys()):
             meta = resolve_meta(attr_name, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
             if meta:
@@ -413,6 +436,9 @@ def process_captured_pages():
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
+                # A standalone IETF MIB declares SNMP objects, not MOPS bindings.
+                if meta['mib'] in extra_sources:
+                    del attr_entry["sources"]["mops"]
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
                 # where live wants string without inline map (#162 named teach).
@@ -438,6 +464,8 @@ def process_captured_pages():
                 src_ov = (overrides.get("sources") or {}).get(clean_name) or {}
                 if src_ov.get("oid"):
                     attr_entry["sources"]["snmp"]["read"]["oid"] = src_ov["oid"]
+                if meta['mib'] in extra_sources and (src_ov.get("table") or src_ov.get("field")):
+                    raise SystemExit(f"extra_mib_source_input: {clean_name} has no MOPS binding for a MOPS override")
                 if src_ov.get("table"):
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
@@ -476,7 +504,7 @@ def process_captured_pages():
     print(f"Generated {count} + 1 context-sources v2.6 Wire YAMLs using MIB-based naming.")
 
 def _cli(argv=None):
-    global xml_schema_path, overrides_path, master_schema_path, output_dir
+    global xml_schema_path, overrides_path, master_schema_path, output_dir, mib_inputs_dir
     parser = argparse.ArgumentParser(
         description="Leftover MIB→wire generator. Not live law. Temp outdir only."
     )
@@ -488,9 +516,20 @@ def _cli(argv=None):
                         help="mops_hios.xml path (in-tree local/reference/MOPS/)")
     parser.add_argument("--overrides", default=overrides_path)
     parser.add_argument("--master", default=master_schema_path)
+    parser.add_argument("--mib-inputs", default=None,
+                        help="Directory of declared IETF MIB modules: <dir>/<MODULE-NAME>/. "
+                             "Defaults to local/generator/inputs/ietf for the default MOPS XML.")
     args = parser.parse_args(argv)
     if not args.isolated:
         raise SystemExit("leftover batch_generate_MIB is not live law; pass --isolated --outdir /tmp/...")
+    if args.mib_inputs is not None:
+        if not os.path.isdir(args.mib_inputs):
+            raise SystemExit(f"extra_mib_source_input: MIB input directory does not exist: {args.mib_inputs}")
+        mib_inputs_dir = args.mib_inputs
+    elif os.path.abspath(args.xml) == os.path.abspath(xml_schema_path):
+        mib_inputs_dir = default_mib_inputs_dir
+    else:
+        mib_inputs_dir = None
     xml_schema_path = args.xml
     overrides_path = args.overrides
     master_schema_path = args.master
