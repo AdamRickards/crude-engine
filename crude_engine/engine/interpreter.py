@@ -1487,6 +1487,10 @@ class FeatureEngine:
                 continue
             wire_ctx = self._gate3_resolve(
                 kwarg_name, attr_ref, protocol, validate, trace)
+            miss = self._scope_miss(self._attr_requires(wire_ctx, method_def))
+            if miss:
+                raise transforms.ConversionError(
+                    "not_supported", "ingress", value, "in-scope attribute", field=kwarg_name, reason=miss)
             validated_kwargs.append((kwarg_name, value, attr_ref, wire_ctx))
 
         # Iterate over indexes — translate then dispatch_batch per index
@@ -1553,11 +1557,88 @@ class FeatureEngine:
                 result[k] = gathered[k]
         return self._apply_sub_tables(result, method_def, gathered, schema_attrs)
 
+
+    def _pack_scope(self):
+        if hasattr(self, "_pack_scope_cache"):
+            return self._pack_scope_cache
+        path = os.path.join(self.wire_dir, "_scope.yaml")
+        scope = {}
+        if os.path.exists(path):
+            with open(path) as f:
+                scope = yaml.safe_load(f) or {}
+        self._pack_scope_cache = scope
+        return scope
+
+    def _device_scope_values(self):
+        info = self.context.get("device_info") or {}
+        if not isinstance(info, dict):
+            info = {}
+        version = info.get("sw_version", info.get("software_version"))
+        level = info.get("sw_level")
+        hw = info.get("hw_type")
+        return version, level, hw
+
+    @staticmethod
+    def _version_tuple(value):
+        parts = str(value).strip().split(".")
+        out = []
+        for part in parts:
+            if not part.isdigit():
+                return None
+            out.append(int(part))
+        return tuple(out)
+
+    def _scope_miss(self, requires):
+        version, level, hw = self._device_scope_values()
+        scope = self._pack_scope()
+        pack = scope.get("sw_version") if isinstance(scope, dict) else None
+        checks = []
+        if isinstance(pack, dict):
+            checks.append(("pack sw_version", pack))
+        if isinstance(requires, dict) and isinstance(requires.get("sw_version"), dict):
+            checks.append(("sw_version", requires["sw_version"]))
+        if version is not None:
+            current = self._version_tuple(version)
+            for label, spec in checks:
+                if current is None:
+                    continue
+                low = spec.get("min")
+                high = spec.get("max")
+                if low is not None and self._version_tuple(low) and current < self._version_tuple(low):
+                    return f"{label} min {low}, device sw_version {version}"
+                if high is not None and self._version_tuple(high) and current > self._version_tuple(high):
+                    return f"{label} max {high}, device sw_version {version}"
+                absent = spec.get("absent") or []
+                if str(version) in [str(item) for item in absent]:
+                    return f"{label} absent {version}, device sw_version {version}"
+        if isinstance(requires, dict) and requires.get("sw_level") and level is not None:
+            order = ["L2S", "L2E", "L2A", "L3S", "L3A"]
+            need = requires["sw_level"]
+            if need in order and level in order and order.index(level) < order.index(need):
+                return f"sw_level {need}, device sw_level {level}"
+        if isinstance(requires, dict) and hw is not None:
+            excl = (requires.get("hw_type") or {}).get("exclude") or []
+            import re
+            for pattern in excl:
+                if re.search(str(pattern), str(hw)):
+                    return f"hw_type exclude {pattern}, device hw_type {hw}"
+        return None
+
+    def _attr_requires(self, wire_ctx, method_def=None):
+        req = None
+        if isinstance(getattr(wire_ctx, "wire_attr", None), dict):
+            req = wire_ctx.wire_attr.get("requires")
+        if req is None and isinstance(method_def, dict):
+            req = method_def.get("requires")
+        return req
+
     def _egress_gather(self, schema_attrs, method_def, protocol, transport):
         """Egress Phase A: method-scoped batch gather. Returns {schema_name: value}."""
         defaults = method_def.get("defaults", {})
         primary_key = method_def.get("primary_key")
         method_index_fields = method_def.get("index_fields", [])
+
+        scope_blocked = {}
 
         # Build method scope
         method_scope = self._build_method_scope(schema_attrs, method_def)
@@ -1577,6 +1658,10 @@ class FeatureEngine:
                 continue
             wire_ctx = self._gate3_resolve(
                 schema_name, attr_ref, protocol, validate=False)
+            miss = self._scope_miss(self._attr_requires(wire_ctx, method_def))
+            if miss:
+                scope_blocked[schema_name] = miss
+                continue
             wire_groups.setdefault(wire_source, []).append(
                 (schema_name, wire_name, attr_ref, wire_ctx))
 
@@ -1682,6 +1767,8 @@ class FeatureEngine:
                 gathered[schema_name] = list(raw.values()) if isinstance(raw, dict) else (raw if isinstance(raw, list) else ([raw] if raw else []))
             else:
                 gathered[schema_name] = raw
+        for schema_name, reason in scope_blocked.items():
+            gathered[schema_name] = {"not_supported": reason}
         return gathered
 
     @staticmethod
@@ -1741,6 +1828,19 @@ class FeatureEngine:
         method_def = schema_ctx.method_def
         schema_attrs = schema_ctx.schema_attrs
         mtype = method_def.get("type", "create")
+
+        row_status_name = method_def.get("row_status")
+        linked = method_def.get("linked_tables")
+        if not row_status_name and linked:
+            row_status_name = linked[0].get("row_status")
+        rs_ref = schema_attrs.get(row_status_name or "", {})
+        if isinstance(rs_ref, dict) and rs_ref.get("source") and rs_ref.get("wire"):
+            rs_ctx = self._gate3_resolve(row_status_name, rs_ref, protocol, validate=False)
+            miss = self._scope_miss(self._attr_requires(rs_ctx, method_def))
+            if miss:
+                raise transforms.ConversionError(
+                    "not_supported", "ingress", row_status_name, "in-scope attribute",
+                    field=row_status_name, reason=miss)
 
         if mtype == "delete":
             index = self._resolve_crud_index_delete(method_def, schema_attrs, protocol, kwargs)
