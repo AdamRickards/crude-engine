@@ -1,0 +1,164 @@
+[
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportcapabilitiesentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportcapabilitiesentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportcapabilitiestable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportcapabilitiestable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportgarpentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportgarpentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportgarptable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportgarptable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportgmrpentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportgmrpentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportgmrptable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportgmrptable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportoutboundaccesspriorityentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportoutboundaccesspriorityentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportoutboundaccessprioritytable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportoutboundaccessprioritytable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportpriorityentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportpriorityentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportprioritytable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dportprioritytable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dtphcportentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dtphcportentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dtphcporttable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dtphcporttable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dtpportoverflowentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dtpportoverflowentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dtpportoverflowtable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dtpportoverflowtable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dtrafficclassentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dtrafficclassentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dtrafficclasstable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1dtrafficclasstable"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1duserpriorityregenentry",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1duserpriorityregenentry"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1duserpriorityregentable",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "p-bridge",
+    "wire": "dot1duserpriorityregentable"
+  }
+]
