@@ -28,3 +28,6 @@ sources:
     table: hm2SntpServerGroup
     field: hm2SntpServerAdminState
     oid: 1.3.6.1.4.1.248.11.50.1.2.1.1
+  # schema system.yaml os_version uses collect: value keyed by file location
+  hm2devmgmtswversion:
+    index_field: hm2DevMgmtSwFileLocation

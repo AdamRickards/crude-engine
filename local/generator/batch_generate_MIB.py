@@ -442,6 +442,8 @@ def process_captured_pages():
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
+                if src_ov.get("index_field"):
+                    attr_entry["sources"]["mops"]["read"]["index_field"] = src_ov["index_field"]
                 feature_data["attributes"][clean_name] = attr_entry
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
