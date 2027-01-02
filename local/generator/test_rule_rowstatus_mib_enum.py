@@ -1,5 +1,6 @@
 """Unit tests for rowstatus_mib_enum. Offline TEMP emits only."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -50,6 +51,12 @@ def emit(enumerations=ROW_STATUS, overrides=None, include_tc=True):
             return p, yaml.safe_load(f)
 
 
+def require_generator_success(process):
+    """Raise the diagnostic emitted by a generator process that failed."""
+    if process.returncode:
+        raise ValueError(process.stderr.strip())
+
+
 class TestRowStatusMibEnum(unittest.TestCase):
     def test_emits_all_mib_labels_on_snmp_and_mops(self):
         """Both SNMP and MOPS map RowStatus to all six MIB enum labels while keeping its type integer."""
@@ -77,8 +84,8 @@ class TestRowStatusMibEnum(unittest.TestCase):
     def test_ifnt_rowstatus_override_is_nonboolean_signals_error(self):
         """If an override tries to make a RowStatus object boolean, generation stops and signals that RowStatus cannot be boolean."""
         p, _ = emit(overrides={"type": {"testrowstatus": "boolean"}})
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("cannot be overridden to boolean", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("cannot be overridden to boolean")):
+            require_generator_success(p)
 
 
 if __name__ == "__main__":
