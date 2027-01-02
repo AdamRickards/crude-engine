@@ -710,6 +710,7 @@ IFINDEX_RULE = 'ifindex_selector_declares_key_map'
 
 def ifindex_fixture(kind='wire'):
     s = base()
+    s['methods']['get_demo'].pop('key_map')
     w = copy.deepcopy(WIRE)
     mops = {'field': 'demoPortState'}
     if kind == 'wire':
@@ -780,9 +781,10 @@ def test_ifindex_selector_without_key_map_fails(kind, method_type):
              'sub_tables': {'ports': {'primary_key': 'port_state',
                                       'field_map': {'port_state': 'port_state'}}}}
     s['methods'][name] = d
-    # A sibling getter's mapping does not declare key_map on this method.
-    s['methods']['get_other_ports'] = {'type': 'dict', 'key_map': 'ifindex',
-                                       'primary_key': 'port_state', 'defaults': {'port_state': 0}}
+    if method_type in ('dict', 'sub_table'):
+        # Readers render output from their own key_map even when a sibling maps ports.
+        s['methods']['get_other_ports'] = {'type': 'dict', 'key_map': 'ifindex',
+                                           'primary_key': 'port_state', 'defaults': {'port_state': 0}}
     found = ifindex_findings(s, w, mibs)
     assert [(f['rule'], f['method']) for f in found] == [(IFINDEX_RULE, name)]
     assert 'declare key_map: ifindex' in found[0]['detail']
@@ -842,12 +844,172 @@ def test_live_auto_disable_reset_declares_ifindex(ifindex_live_data):
     assert [f for f in found if f['rule'] == IFINDEX_RULE and f['method'] == 'auto_disable_reset'] == []
 
 
-def test_live_auto_disable_reset_without_key_map_flagged(ifindex_live_data):
-    """Removing key_map from the live auto_disable_reset method is flagged by ifindex_selector_declares_key_map."""
+def test_live_auto_disable_reset_inherits_ifindex(ifindex_live_data):
+    """Live auto_disable_reset inherits its siblings' ifindex mapping and is flagged only when every protection mapping is removed."""
     s = copy.deepcopy(live_schema('protection'))
     s['methods']['auto_disable_reset'].pop('key_map', None)
     wire, mibs = ifindex_live_data
-    found = g1_rules.check_schema('protection.yaml', s, wire, mibs)
-    found = [f for f in found if f['rule'] == IFINDEX_RULE and f['method'] == 'auto_disable_reset']
+
+    def found():
+        return [f for f in g1_rules.check_schema('protection.yaml', s, wire, mibs)
+                if f['rule'] == IFINDEX_RULE and f['method'] == 'auto_disable_reset']
+
+    assert found() == []
+    for method in s['methods'].values():
+        method.pop('key_map', None)
+        for sub in (method.get('sub_tables') or {}).values():
+            sub.pop('key_map', None)
+    remaining = found()
+    assert len(remaining) == 1, remaining
+    assert remaining[0]['detail'] == 'hm2autodisableintfreset is indexed by ifIndex; declare key_map: ifindex'
+
+
+INHERITANCE_METHODS = {
+    'upsert': 'set_port_state',
+    'create': 'create_port_state',
+    'delete': 'delete_port_state',
+    'execute': 'reset_port_state',
+}
+
+
+def inheritance_fixture(method_type, source='method'):
+    s, w, mibs = ifindex_fixture('wire')
+    del s['methods']['set_port_state']
+    # Keep only the fixture methods involved in this port write.
+    s['methods'] = {}
+    w['demo']['attributes']['demoportstate']['access'] = 'rucd'
+    w['demo']['attributes']['demoportrowstatus'] = {
+        'syntax': 'INTEGER', 'type': 'integer', 'access': 'crud',
+        'sources': {'mops': {'read': {'field': 'demoPortRowStatus', 'index_field': 'ifIndex'}},
+                    'snmp': {'read': {'oid': '1.3.6.1.4.1.99999.1.1', 'index_field': 'ifIndex'}}}}
+    w['demo']['attributes']['demoportstate']['sources']['snmp'] = {
+        'read': {'oid': '1.3.6.1.4.1.99999.1.2', 'index_field': 'ifIndex'}}
+    s['attributes']['port_status'] = {'wire': 'demoportrowstatus', 'source': 'demo'}
+    name = INHERITANCE_METHODS[method_type]
+    getter = {'type': 'dict', 'defaults': {'port_state': 0}}
+    if source == 'method':
+        getter['key_map'] = 'ifindex'
+    elif source == 'sub_table':
+        getter['sub_tables'] = {'ports': {'key_map': 'ifindex', 'field_map': {}}}
+    s['methods']['get_port_state'] = getter
+    if method_type in ('create', 'delete'):
+        d = {'type': method_type, 'row_status': 'port_status', 'fields': ['port_state']}
+    else:
+        d = {'type': method_type, 'fields': ['port_state']}
+    s['methods'][name] = d
+    return s, w, mibs, name
+
+
+def engine_port_write(tmp_path, monkeypatch, s, w, name, warm=True, protocol='snmp',
+                      is_setter=True, selector_only=False):
+    if g1_rules.ROOT not in sys.path:
+        sys.path.insert(0, g1_rules.ROOT)
+    from crude_engine.engine.interpreter import FeatureEngine
+
+    schemas = tmp_path / 'schemas'
+    wires = tmp_path / 'wire'
+    schemas.mkdir(exist_ok=True)
+    wires.mkdir(exist_ok=True)
+    (schemas / 'demo.yaml').write_text(yaml.safe_dump(s, sort_keys=False))
+    for source, data in w.items():
+        (wires / (source + '.yaml')).write_text(yaml.safe_dump(data, sort_keys=False))
+    engine = FeatureEngine(wire_dir=str(wires), schemas_dir=str(schemas),
+                           context={'ifindex_map': {'3': '1/1'},
+                                    'bridge_port_map': {'9': '1/1'}} if warm else {})
+    writes = []
+
+    class Driver:
+        def dispatch_batch(self, batch, index=None):
+            writes.append(str(index))
+            return True
+
+        def create_row(self, proto, wire_name, index, *args, **kwargs):
+            writes.append(str(index))
+            return True
+
+        def delete_row(self, proto, wire_name, index, *args, **kwargs):
+            writes.append(str(index))
+            return True
+
+    monkeypatch.setattr(engine, '_get_driver', lambda *args, **kwargs: Driver())
+    kwargs = {'index': '1/1', 'validate': False}
+    if s['methods'][name]['type'] in ('upsert', 'execute') and not selector_only:
+        kwargs['port_state'] = 1
+    result = engine.execute(name, protocol, object(), is_setter=is_setter, **kwargs)
+    assert result is True
+    assert len(writes) == 1, writes
+    return writes[0], engine
+
+
+def assert_port_flagged(s, w, mibs, name):
+    found = [f for f in ifindex_findings(s, w, mibs) if f['method'] == name]
     assert len(found) == 1, found
-    assert found[0]['detail'] == 'hm2autodisableintfreset is indexed by ifIndex; declare key_map: ifindex'
+    assert found[0]['rule'] == IFINDEX_RULE
+    assert 'declare key_map: ifindex' in found[0]['detail']
+
+
+@pytest.mark.parametrize('source', ['method', 'sub_table'])
+def test_ifindex_set_inherits_sibling_key_map(source, tmp_path, monkeypatch):
+    """A setter converts a port name through a sibling method or sub-table key_map, and is flagged when no sibling supplies one."""
+    s, w, mibs, name = inheritance_fixture('upsert', source)
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '3'
+    assert ifindex_findings(s, w, mibs) == []
+    s, w, mibs, name = inheritance_fixture('upsert', 'none')
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '1/1'
+    assert_port_flagged(s, w, mibs, name)
+
+
+@pytest.mark.parametrize('source', ['method', 'sub_table'])
+def test_ifindex_execute_inherits_sibling_key_map(source, tmp_path, monkeypatch):
+    """An execute write converts a port name through a sibling key_map, and is flagged when no sibling supplies one."""
+    s, w, mibs, name = inheritance_fixture('execute', source)
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name, protocol='mops')[0] == '3'
+    assert ifindex_findings(s, w, mibs) == []
+    s, w, mibs, name = inheritance_fixture('execute', 'none')
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name, protocol='mops')[0] == '1/1'
+    assert_port_flagged(s, w, mibs, name)
+
+
+def check_crud_inheritance(method_type, source, tmp_path, monkeypatch):
+    s, w, mibs, name = inheritance_fixture(method_type, source)
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '1/1'
+    assert_port_flagged(s, w, mibs, name)
+
+    # The method's own key_map is ignored by the CRUD pipeline as well.
+    s['methods'][name]['key_map'] = 'ifindex'
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '1/1'
+    assert_port_flagged(s, w, mibs, name)
+
+    s['attributes']['port_index'] = {'wire': 'ifindex', 'source': 'demo', 'value_map': 'ifindex'}
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '3'
+    assert [f for f in ifindex_findings(s, w, mibs) if f['method'] == name] == []
+
+
+@pytest.mark.parametrize('source', ['method', 'sub_table'])
+def test_ifindex_create_does_not_inherit_key_map(source, tmp_path, monkeypatch):
+    """Create ignores sibling and own key_map and is flagged unless an attribute value_map converts its index."""
+    check_crud_inheritance('create', source, tmp_path, monkeypatch)
+
+
+@pytest.mark.parametrize('source', ['method', 'sub_table'])
+def test_ifindex_delete_does_not_inherit_key_map(source, tmp_path, monkeypatch):
+    """Delete ignores sibling and own key_map and is flagged unless the dispatch-time index attribute converts its index."""
+    check_crud_inheritance('delete', source, tmp_path, monkeypatch)
+
+
+def test_ifindex_inheritance_uses_first_declared_mapping(tmp_path, monkeypatch):
+    """The first declared method key_map wins over a later ifindex declaration, with a later sub-table able to supply ifindex."""
+    s, w, mibs, name = inheritance_fixture('upsert', 'none')
+    s['methods']['get_port_state']['key_map'] = 'bridge_port'
+    s['methods'][name]['key_map'] = 'ifindex'
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '9'
+    assert_port_flagged(s, w, mibs, name)
+
+    s['methods'][name]['sub_tables'] = {'ports': {'key_map': 'bridge_port', 'field_map': {}}}
+    s['methods']['get_port_state']['sub_tables'] = {'ports': {'key_map': 'ifindex', 'field_map': {}}}
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] in ('3', '9')
+    assert [f for f in ifindex_findings(s, w, mibs) if f['method'] == name] == []
+
+    del s['methods']['get_port_state']['sub_tables']
+    assert engine_port_write(tmp_path, monkeypatch, s, w, name)[0] == '9'
+    assert_port_flagged(s, w, mibs, name)

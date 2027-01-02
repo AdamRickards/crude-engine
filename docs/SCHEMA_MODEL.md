@@ -190,7 +190,7 @@ Three named create/delete methods write MIB objects that add or remove entries d
 
 ### Port selectors
 
-A method whose selector or index is a port on a table indexed by `ifIndex` or an `InterfaceIndex` textual convention MUST declare `key_map: ifindex`. The INDEX comes from the MIB table entry, or from the wire when the MIB does not define it. This applies to keyed getters, writes and execute methods; a port-keyed sub-table declares its own `key_map`. A mapping on a sibling method does not replace the method's own declaration. `ifindex_selector_declares_key_map` reports missing declarations.
+A method whose selector or index is a port on a table indexed by `ifIndex` or an `InterfaceIndex` textual convention must resolve that port to its `ifIndex`. The INDEX comes from the MIB table entry, or from the wire when the MIB does not define it. Readers declare their own `key_map`, and a port-keyed sub-table declares its own `key_map` for output. Setters and execute writes use the first `key_map` declared by any method in the feature, followed by the first `key_map` declared by any sub-table, so they can inherit a sibling's mapping. Create and delete do not use `key_map`; they map the index only through an attribute's `value_map: ifindex`. `ifindex_selector_declares_key_map` reports ports that the engine does not map. #481 will remove `key_map` and infer this join from the wire.
 
 ### Sub-Table Keys (nested under `sub_tables`)
 
