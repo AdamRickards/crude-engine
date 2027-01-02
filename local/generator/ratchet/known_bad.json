@@ -22,15 +22,14 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 663,
+    "total_entries": 625,
     "by_class": {
-      "generator_rule": 304,
+      "generator_rule": 266,
       "wire_leftover": 359
     },
     "generator_rule_candidates": {
       "mib_enum_label_value_map": 110,
       "not_accessible_index_walk_sibling_oid": 38,
-      "snmp_call_budget_no_gather": 38,
       "binary_octet_index_crude_octet": 27,
       "value_maps_block_from_mib_enum_and_cli_reference": 24,
       "two_value_enum_to_bool": 14,
@@ -474,21 +473,6 @@
     {
       "file": "devmgmt.yaml",
       "attribute": "hm2ifaceautopowerdown",
-      "field": "sources.snmp.read",
-      "syntax": "INTEGER",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.10.1.6.1.1.5",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2ifaceautopowerdown",
       "field": "sources.snmp.value_map",
       "syntax": "INTEGER",
       "emit_value": "__MISSING__",
@@ -498,20 +482,6 @@
       "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifaceautopowerdown_mib; differing live values are recorded separately as wire_leftover.",
       "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
       "live_value_class": "wire_leftover"
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2ifaceautopowerdown",
-      "field": "sources.snmp.write",
-      "syntax": "INTEGER",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.10.1.6.1.1.5"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
     },
     {
       "file": "devmgmt.yaml",
@@ -529,21 +499,6 @@
     {
       "file": "devmgmt.yaml",
       "attribute": "hm2ifacecablecrossing",
-      "field": "sources.snmp.read",
-      "syntax": "INTEGER",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.10.1.6.1.1.3",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2ifacecablecrossing",
       "field": "sources.snmp.value_map",
       "syntax": "INTEGER",
       "emit_value": "__MISSING__",
@@ -553,49 +508,6 @@
       "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2ifacecablecrossing_mib; differing live values are recorded separately as wire_leftover.",
       "evidence": "Vendor MIB enumerations in local/reference/MOPS/mops_hios.xml; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names.",
       "live_value_class": "wire_leftover"
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2ifacecablecrossing",
-      "field": "sources.snmp.write",
-      "syntax": "INTEGER",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.10.1.6.1.1.3"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2ifacepowerstate",
-      "field": "sources.snmp.read",
-      "syntax": "HmEnabledStatus",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.10.1.6.1.1.4",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2ifacepowerstate",
-      "field": "sources.snmp.write",
-      "syntax": "HmEnabledStatus",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.10.1.6.1.1.4"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
     },
     {
       "file": "diagnostic.yaml",
@@ -928,180 +840,6 @@
       "proposed_rule": "mib_enum_label_value_map",
       "why": "MIB enum (inline INTEGER{} or TC) code -> MIB enum label; schema/method enum value is the MIB label. Live map: hm2devsectrapcause_mib.",
       "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilization",
-      "field": "sources.snmp.read",
-      "syntax": "Integer32",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.1",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilization",
-      "field": "sources.snmp.write",
-      "syntax": "Integer32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.1"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationalarmcondition",
-      "field": "sources.snmp.read",
-      "syntax": "TruthValue",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.5",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationalarmcondition",
-      "field": "sources.snmp.write",
-      "syntax": "TruthValue",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.5"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationalarmlowerthreshold",
-      "field": "sources.snmp.read",
-      "syntax": "Integer32",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.3",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationalarmlowerthreshold",
-      "field": "sources.snmp.write",
-      "syntax": "Integer32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.3"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationalarmupperthreshold",
-      "field": "sources.snmp.read",
-      "syntax": "Integer32",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.4",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationalarmupperthreshold",
-      "field": "sources.snmp.write",
-      "syntax": "Integer32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.4"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationcontrolinterval",
-      "field": "sources.snmp.read",
-      "syntax": "Integer32",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.2",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2diagifaceutilizationcontrolinterval",
-      "field": "sources.snmp.write",
-      "syntax": "Integer32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.5.1.1.2"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2ledportsignaling",
-      "field": "sources.snmp.read",
-      "syntax": "HmEnabledStatus",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.4.2.1.3",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "diagnostic.yaml",
-      "attribute": "hm2ledportsignaling",
-      "field": "sources.snmp.write",
-      "syntax": "HmEnabledStatus",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.22.1.4.2.1.3"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
     },
     {
       "file": "diagnostic.yaml",
@@ -4810,122 +4548,6 @@
       "evidence": "8af80b3 (#419/#423); Adam correction 2 Jan 2027"
     },
     {
-      "file": "mau.yaml",
-      "attribute": "ifmauautonegadminstatus",
-      "field": "sources.snmp.read",
-      "syntax": "INTEGER",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.26.5.1.1.1",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmauautonegadminstatus",
-      "field": "sources.snmp.write",
-      "syntax": "INTEGER",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.26.5.1.1.1"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmauautonegsupported",
-      "field": "sources.snmp.read",
-      "syntax": "TruthValue",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.26.2.1.1.12",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmauautonegsupported",
-      "field": "sources.snmp.write",
-      "syntax": "TruthValue",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.26.2.1.1.12"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmaudefaulttype",
-      "field": "sources.snmp.read",
-      "syntax": "AutonomousType",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.26.2.1.1.11",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmaudefaulttype",
-      "field": "sources.snmp.write",
-      "syntax": "AutonomousType",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.26.2.1.1.11"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmaumediaavailable",
-      "field": "sources.snmp.read",
-      "syntax": "IANAifMauMediaAvailable",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.26.2.1.1.5",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "mau.yaml",
-      "attribute": "ifmaumediaavailable",
-      "field": "sources.snmp.write",
-      "syntax": "IANAifMauMediaAvailable",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.26.2.1.1.5"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
       "file": "mgmd-std.yaml",
       "attribute": "mgmdhostinterfacestatus",
       "field": "index_type",
@@ -6392,35 +6014,6 @@
     },
     {
       "file": "platform-switching.yaml",
-      "attribute": "hm2agentportmaxframesize",
-      "field": "sources.snmp.read",
-      "syntax": "Integer32",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.12.1.2.13.1.19",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "platform-switching.yaml",
-      "attribute": "hm2agentportmaxframesize",
-      "field": "sources.snmp.write",
-      "syntax": "Integer32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.12.1.2.13.1.19"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "platform-switching.yaml",
       "attribute": "hm2agentprotocolgroupportstatus",
       "field": "index_type",
       "syntax": "RowStatus",
@@ -7076,93 +6669,6 @@
       "proposed_rule": "not_accessible_index_walk_sibling_oid",
       "why": "Structured SNMP index suffix extraction for not-accessible INDEX column (derivable from parent Entry INDEX declaration + accessible sibling column).",
       "evidence": "8012fd9 (#80)"
-    },
-    {
-      "file": "rmon.yaml",
-      "attribute": "etherstatscollisions",
-      "field": "sources.snmp.read",
-      "syntax": "Counter32",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.16.1.1.1.13",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "rmon.yaml",
-      "attribute": "etherstatscollisions",
-      "field": "sources.snmp.write",
-      "syntax": "Counter32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.16.1.1.1.13"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "rmon.yaml",
-      "attribute": "etherstatscrcalignerrors",
-      "field": "sources.snmp.read",
-      "syntax": "Counter32",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.16.1.1.1.8",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "rmon.yaml",
-      "attribute": "etherstatscrcalignerrors",
-      "field": "sources.snmp.write",
-      "syntax": "Counter32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.16.1.1.1.8"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "rmon.yaml",
-      "attribute": "etherstatsfragments",
-      "field": "sources.snmp.read",
-      "syntax": "Counter32",
-      "emit_value": {
-        "oid": "1.3.6.1.2.1.16.1.1.1.11",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "rmon.yaml",
-      "attribute": "etherstatsfragments",
-      "field": "sources.snmp.write",
-      "syntax": "Counter32",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.2.1.16.1.1.1.11"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
     },
     {
       "file": "rmon2.yaml",
@@ -7879,35 +7385,6 @@
     },
     {
       "file": "tracking.yaml",
-      "attribute": "hm2trackinterfacestatustrackid",
-      "field": "sources.snmp.read",
-      "syntax": "SnmpAdminString",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.115.1.8.1.1.1",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "tracking.yaml",
-      "attribute": "hm2trackinterfacestatustrackid",
-      "field": "sources.snmp.write",
-      "syntax": "SnmpAdminString",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.115.1.8.1.1.1"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "tracking.yaml",
       "attribute": "hm2trackinterfacestatustrackstate",
       "field": "sources.mops.read.index_field",
       "syntax": "INTEGER",
@@ -8015,35 +7492,6 @@
       "proposed_rule": null,
       "why": "3d6ba02 (#103) taught generator index_type: composite for multi-column RowStatus INDEXes; live wire was generated pre-3d6ba02 and not regenned.",
       "evidence": "3d6ba02 (#103)"
-    },
-    {
-      "file": "trafficmgmt.yaml",
-      "attribute": "hm2trafficmgmtifflowcontrol",
-      "field": "sources.snmp.read",
-      "syntax": "HmEnabledStatus",
-      "emit_value": {
-        "oid": "1.3.6.1.4.1.248.11.31.1.1.1.1",
-        "method": "walk"
-      },
-      "live_value": "__MISSING__",
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
-    },
-    {
-      "file": "trafficmgmt.yaml",
-      "attribute": "hm2trafficmgmtifflowcontrol",
-      "field": "sources.snmp.write",
-      "syntax": "HmEnabledStatus",
-      "emit_value": "__MISSING__",
-      "live_value": {
-        "oid": "1.3.6.1.4.1.248.11.31.1.1.1.1"
-      },
-      "class": "generator_rule",
-      "proposed_rule": "snmp_call_budget_no_gather",
-      "why": "Secondary leaf of get_interfaces (#47/#239) or get_interface_statistics (#264/#267). Its SNMP gather walk was removed so the method stays within its SNMP call budget; the OID moved to snmp.write so SET still works. MOPS reads unchanged. The MIB cannot say this, but a declared input can: a call-budget list of (method, wire attribute) whose SNMP read is not gathered. Deterministic once declared.",
-      "evidence": "267eb85 (#47/#239), 73bf045 (#264/#267)"
     },
     {
       "file": "tsn.yaml",
