@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GENERATOR = os.path.join(HERE, "batch_generate_MIB.py")
 
 
-def _build_xml():
+def _build_xml(fixed_size="16"):
     root = ET.Element("MIB-CONTAINER")
     mib = ET.SubElement(root, "MIB")
     d = ET.SubElement(mib, "Definition", name="HM2-L2REDUNDANCY-MIB")
@@ -25,7 +25,7 @@ def _build_xml():
     ET.SubElement(ET.SubElement(e1, "Index"), "Value", name="hm2MrpDomainID")
     c1 = ET.SubElement(d, "ObjectType", OID="1", Parent="hm2MrpEntry", access="read only", name="hm2MrpDomainID", status="current")
     s1 = ET.SubElement(c1, "Syntax", name="OCTET STRING")
-    ET.SubElement(s1, "Range", value="16")
+    ET.SubElement(s1, "Range", value=fixed_size)
     c2 = ET.SubElement(d, "ObjectType", OID="2", Parent="hm2MrpEntry", access="read write", name="hm2MrpDomainName", status="current")
     ET.SubElement(c2, "Syntax", name="DisplayString")
 
@@ -41,8 +41,29 @@ def _build_xml():
     return root
 
 
+def _emit(tmp, root):
+    xml_path = os.path.join(tmp, "mib.xml")
+    ET.ElementTree(root).write(xml_path, encoding="utf-8")
+    out = os.path.join(tmp, "out")
+    os.mkdir(out)
+    res = subprocess.run(
+        [sys.executable, GENERATOR, "--isolated", "--outdir", out,
+         "--xml", xml_path,
+         "--overrides", os.path.join(tmp, "none.yaml"),
+         "--master", os.path.join(tmp, "none.md")],
+        capture_output=True, text=True,
+    )
+    doc = None
+    path = os.path.join(out, "l2redundancy.yaml")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh)
+    return res, doc
+
+
 class TestBinaryOctetIndexCrudeOctet(unittest.TestCase):
     def test_fixed_size_octet_string_index_emits_crude_octet_and_variable_keeps_hex_decode(self):
+        """Claim: a table indexed by a fixed-size OCTET STRING emits mops key_tag crude_octet, and a variable-length OCTET STRING index keeps to_hex_decode."""
         with tempfile.TemporaryDirectory(prefix="bin-octet-test-") as tmp:
             xml_path = os.path.join(tmp, "mib.xml")
             ET.ElementTree(_build_xml()).write(xml_path, encoding="utf-8")
@@ -59,6 +80,21 @@ class TestBinaryOctetIndexCrudeOctet(unittest.TestCase):
                 doc = yaml.safe_load(fh)
         self.assertEqual(doc["attributes"]["hm2mrpdomainname"]["sources"]["mops"]["read"]["key_tag"], "crude_octet")
         self.assertEqual(doc["attributes"]["hm2textval"]["sources"]["mops"]["read"]["key_tag"], "to_hex_decode")
+
+    def test_variable_length_octet_string_index_keeps_hex_decode(self):
+        """Guard: a variable-length OCTET STRING index (SIZE 1..16) is not treated as fixed and keeps mops key_tag to_hex_decode."""
+        with tempfile.TemporaryDirectory(prefix="bin-octet-test-") as tmp:
+            res, doc = _emit(tmp, _build_xml())
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(doc["attributes"]["hm2textval"]["sources"]["mops"]["read"]["key_tag"], "to_hex_decode")
+
+    def test_ifnt_invalid_fixed_octet_size_is_flagged(self):
+        """Ifn't: a fixed OCTET STRING index SIZE that is not a positive integer is refused; the generator exits non-zero with 'binary_octet_index_crude_octet refused'."""
+        for bad in ("0", "abc"):
+            with tempfile.TemporaryDirectory(prefix="bin-octet-test-") as tmp:
+                res, _ = _emit(tmp, _build_xml(bad))
+            self.assertNotEqual(res.returncode, 0, bad)
+            self.assertIn("binary_octet_index_crude_octet refused", res.stderr, bad)
 
 
 if __name__ == "__main__":

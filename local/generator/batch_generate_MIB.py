@@ -193,6 +193,11 @@ def build_lookup_tables(root):
                         if iv_syntax == 'OCTET STRING':
                             rng = iv_sn.find('Range')
                             if rng is not None and rng.get('value') and not rng.get('upperValue'):
+                                # Signalled error: a fixed OCTET STRING SIZE must be a positive integer.
+                                if not rng.get('value').isdigit() or int(rng.get('value')) <= 0:
+                                    raise ValueError(
+                                        f"binary_octet_index_crude_octet refused: index {iv_name} has invalid fixed OCTET STRING SIZE {rng.get('value')!r}"
+                                    )
                                 iv_fixed_octet = True
                 idx_detail.append({'name': iv_name, 'implied': iv_implied, 'syntax': iv_syntax, 'fixed_octet': iv_fixed_octet})
             if idx_detail:
