@@ -110,7 +110,7 @@ RULES = {
     'upsert_has_no_defaults': 'SCHEMA_MODEL Write methods: upsert methods do not have defaults',
     'crud_row_status': 'SCHEMA_MODEL CRUD Methods: row_status MUST (or linked_tables)',
     'crud_index_declared': 'SCHEMA_MODEL CRUD Methods: index_key MUST (index_fields / linked_tables / required accepted as today)',
-    'ifindex_selector_declares_key_map': 'SCHEMA_MODEL Port selectors: a method whose selector or index is a port on an ifIndex-indexed MIB table MUST declare key_map',
+    'ifindex_selector_declares_key_map': 'SCHEMA_MODEL Port selectors: a method whose selector or index is a port on an ifIndex-indexed MIB table MUST resolve through key_map: ifindex, declared or inherited as the engine does',
     'key_map_needs_primary_key': 'SCHEMA_MODEL Read Methods: primary_key COND, required for table getters',
     'primary_key_is_attribute': 'SCHEMA_MODEL principle 5: keys a method uses are declared attributes',
     'sub_table_required_keys': 'SCHEMA_MODEL Sub-Table Keys: primary_key MUST, field_map MUST',
@@ -705,7 +705,125 @@ def binding_indexes(wa, objs, tcs):
     return found
 
 
+def ingress_key_maps(methods, d, mn=None):
+    """Return the key_maps _resolve_index applies to a write (interpreter.py 1414-1457)."""
+    ms = methods if isinstance(methods, dict) else {mn: d}
+    applied = []
+    for m_def in ms.values():
+        if isinstance(m_def, dict) and m_def.get('key_map'):
+            applied.append(m_def['key_map'])
+            break
+    for m_def in ms.values():
+        if not isinstance(m_def, dict):
+            continue
+        sub_tables = m_def.get('sub_tables', {})
+        if not isinstance(sub_tables, dict):
+            continue
+        for st_def in sub_tables.values():
+            if not isinstance(st_def, dict):
+                continue
+            km = st_def.get('key_map')
+            if isinstance(km, str):
+                applied.append(km)
+                return applied
+    return applied
+
+
+def crud_attribute_maps_ifindex(d, attrs, wire):
+    """Create and delete ignore key_map but may translate the index through an attribute value_map."""
+    # interpreter.py 1076-1083: method-scoped attributes replace top-level ones.
+    ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
+    effective = dict(attrs)
+    effective.update(ma)
+    t = d.get('type')
+
+    def is_ifindex(a):
+        return isinstance(a, dict) and bool(a.get('wire')) and a.get('value_map') == 'ifindex'
+
+    if t == 'create':
+        # interpreter.py 1851-1856
+        for a in effective.values():
+            if isinstance(a, dict) and isinstance(a.get('value_map'), str):
+                if a['value_map'] == 'ifindex':
+                    return True
+                break
+        # interpreter.py 1974-1979
+        index_key = d.get('index_key', '')
+        if index_key and isinstance(index_key, str) and is_ifindex(effective.get(index_key)):
+            return True
+        return False
+
+    if t == 'delete':
+        # interpreter.py 2045-2055, 2102-2164
+        rs_name = d.get('row_status')
+        linked = d.get('linked_tables')
+        if not rs_name and isinstance(linked, list) and linked and isinstance(linked[0], dict):
+            rs_name = linked[0].get('row_status')
+        rs = effective.get(rs_name) if isinstance(rs_name, str) else None
+        if not isinstance(rs, dict) or not rs.get('wire'):
+            return False
+        rs_wire = rs['wire']
+        rs_def = wire_attr(wire, rs.get('source'), rs_wire) or {}
+        sources = rs_def.get('sources') if isinstance(rs_def.get('sources'), dict) else {}
+        wd = wire.get(rs.get('source')) or wire.get('ssh/' + str(rs.get('source'))) or {}
+        wire_attrs = wd.get('attributes') or {}
+
+        def index_field(wa, protocol):
+            if not isinstance(wa, dict):
+                return ''
+            srcs = wa.get('sources') or {}
+            ps = srcs.get(protocol, {}) if isinstance(srcs, dict) else {}
+            src = ps.get('read', ps) if isinstance(ps, dict) else {}
+            idx = src.get('index_field', '') if isinstance(src, dict) else ''
+            return idx if idx and idx != '_enumerate' else ''
+
+        results = []
+        for protocol in sources:
+            idx = index_field(wire_attrs.get(rs_wire, {}), protocol)
+            if not idx:
+                for wa in wire_attrs.values():
+                    idx = index_field(wa, protocol)
+                    if idx:
+                        break
+            mapped = False
+            for a in effective.values():
+                if isinstance(a, dict) and str(a.get('wire', '')).lower() == str(idx).lower():
+                    mapped = is_ifindex(a)
+                    break
+            results.append(mapped)
+        return bool(results) and all(results)
+    return False
+
+
 def check_ifindex_selector(fname, mn, d, attrs, wire, mibs, add, methods=None):
+    """Report port selectors whose index the engine does not translate to ifIndex.
+
+    Report-only. Line references are to crude_engine/engine/interpreter.py.
+    Dispatch: execute_resolved, lines 159-171. The write paths resolve their index without
+    branching on protocol, so inheritance is the same for SNMP, MOPS and SSH.
+
+    - set (upsert) and execute (when written, is_setter=True) use
+      _pipeline_ingress, line 1495, which passes every method of the feature to
+      _resolve_index. The first method in declaration order with a truthy
+      key_map is used, whatever that method's type (lines 1428-1433). Then the
+      first string key_map on any method's sub-table is also applied
+      (lines 1447-1455). The current method's own later declaration has no
+      precedence over an earlier method.
+    - create uses _resolve_crud_index_create (lines 1754-1757): no key_map,
+      only the first attribute-level string value_map (lines 1851-1856), and
+      the index_key attribute during dispatch (lines 1974-1979).
+    - delete calls _resolve_index with an empty methods mapping (lines
+      1744-1748), so neither its own nor a sibling's key_map applies. Its
+      dispatch may translate the matching index attribute (lines 2048-2055).
+    - Readers keep their own declarations: _shape_table_output and
+      _apply_sub_tables remap output keys only from the method or sub-table
+      itself (lines 201, 279-293 and 448-453).
+
+    The sibling scan sees the raw method definitions loaded at lines 1076-1083.
+    Any selected mapping converts the index only when its context map is
+    populated; step_value_map returns the value unchanged for an empty map
+    (lines 908-927). See _resolve_context_map, lines 1358-1361.
+    """
     objs, tcs = mibs
     rule = 'ifindex_selector_declares_key_map'
     ma = d.get('attributes') if isinstance(d.get('attributes'), dict) else {}
@@ -716,8 +834,19 @@ def check_ifindex_selector(fname, mn, d, attrs, wire, mibs, add, methods=None):
     def names_of(value):
         return list(value) if isinstance(value, (list, tuple, set)) else []
 
+    applied = ingress_key_maps(methods, d, mn)
+    if t in READ_TYPES:
+        mapped = bool(d.get('key_map'))
+    elif t in ('create', 'delete'):
+        mapped = crud_attribute_maps_ifindex(d, attrs, wire)
+    else:
+        mapped = 'ifindex' in applied
+
     def check(names, selector, holder, path=None):
-        if holder.get('key_map'):
+        if t in READ_TYPES:
+            if holder.get('key_map'):
+                return
+        elif mapped:
             return
         for an in names:
             if not isinstance(an, str):
