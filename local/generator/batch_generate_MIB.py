@@ -442,6 +442,16 @@ def process_captured_pages():
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
+                if "index_field" in src_ov:
+                    declared_idx = src_ov["index_field"]
+                    obj = obj_by_name.get(attr_name)
+                    mib_idx = index_fields.get(obj.get("Parent", ""), []) if obj is not None else []
+                    table_idx = index_fields.get(src_ov.get("table"), [])
+                    if not isinstance(declared_idx, str) or declared_idx not in (list(mib_idx) + list(table_idx)):
+                        raise ValueError(
+                            f"schema_collect_key_index_field refused: sources.{clean_name}.index_field {declared_idx!r} "
+                            f"is not an INDEX column of its MIB entry {list(mib_idx)}"
+                        )
                 if src_ov.get("index_field"):
                     attr_entry["sources"]["mops"]["read"]["index_field"] = src_ov["index_field"]
                 feature_data["attributes"][clean_name] = attr_entry
