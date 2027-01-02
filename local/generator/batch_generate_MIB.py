@@ -373,6 +373,21 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
         elif tc:
             found_meta["tc"] = tc
 
+    # Named rule: p_bridge_augmented_entry_index_field
+    # P-BRIDGE-MIB conceptual rows and their tables carry the row's INDEX,
+    # including indexes inherited through AUGMENTS.
+    if found_meta["mib"] == "P-BRIDGE-MIB" and target_obj is not None:
+        access = (target_obj.get("access") or "").lower().replace(" ", "-")
+        if access == "not-accessible":
+            container_index = index_fields.get(target_name)
+            if not container_index:
+                children = [name for name, child in obj_by_name.items()
+                            if child.get("Parent") == target_name and name in index_fields]
+                if len(children) == 1:
+                    container_index = index_fields[children[0]]
+            if container_index:
+                found_meta["container_index"] = list(container_index)
+
     return found_meta
 
 def process_captured_pages():
@@ -412,6 +427,10 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
+                if meta.get("container_index"):
+                    mops_read["index_field"] = meta["container_index"][-1]
+                    if len(meta["container_index"]) > 1:
+                        mops_read["index_fields"] = meta["container_index"]
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS

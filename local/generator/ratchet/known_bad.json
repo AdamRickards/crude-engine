@@ -22,10 +22,10 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 663,
+    "total_entries": 677,
     "by_class": {
-      "generator_rule": 304,
-      "wire_leftover": 359
+      "generator_rule": 297,
+      "wire_leftover": 380
     },
     "generator_rule_candidates": {
       "mib_enum_label_value_map": 110,
@@ -36,7 +36,6 @@
       "two_value_enum_to_bool": 14,
       "ieee_8802_oid_prefix_1_0_8802": 14,
       "sflow_primary_index_datasource": 9,
-      "p_bridge_augmented_entry_index_field": 7,
       "mac_address_syntax_format": 4,
       "nested_index_group_inner_shape": 3,
       "mib_index_enum_label_index_map": 2,
@@ -5353,87 +5352,55 @@
     },
     {
       "file": "p-bridge.yaml",
-      "attribute": "dot1dportgarpentry",
-      "field": "sources.mops.read.index_field",
-      "syntax": "Dot1dPortGarpEntry",
-      "emit_value": "__MISSING__",
-      "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
-    },
-    {
-      "file": "p-bridge.yaml",
-      "attribute": "dot1dportgmrpentry",
-      "field": "sources.mops.read.index_field",
-      "syntax": "Dot1dPortGmrpEntry",
-      "emit_value": "__MISSING__",
-      "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
-    },
-    {
-      "file": "p-bridge.yaml",
-      "attribute": "dot1dportpriorityentry",
-      "field": "sources.mops.read.index_field",
-      "syntax": "Dot1dPortPriorityEntry",
-      "emit_value": "__MISSING__",
-      "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
-    },
-    {
-      "file": "p-bridge.yaml",
       "attribute": "dot1dtphcportentry",
       "field": "sources.mops.read.index_field",
       "syntax": "Dot1dTpHCPortEntry",
-      "emit_value": "__MISSING__",
+      "emit_value": "dot1dTpPort",
       "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTpHCPortEntry INDEX/AUGMENTS",
+      "applied_rule": "p_bridge_augmented_entry_index_field"
     },
     {
       "file": "p-bridge.yaml",
       "attribute": "dot1dtphcporttable",
       "field": "sources.mops.read.index_field",
       "syntax": "Dot1dTpHCPortEntry",
-      "emit_value": "__MISSING__",
+      "emit_value": "dot1dTpPort",
       "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTpHCPortTable INDEX/AUGMENTS",
+      "applied_rule": "p_bridge_augmented_entry_index_field"
     },
     {
       "file": "p-bridge.yaml",
       "attribute": "dot1dtpportoverflowentry",
       "field": "sources.mops.read.index_field",
       "syntax": "Dot1dTpPortOverflowEntry",
-      "emit_value": "__MISSING__",
+      "emit_value": "dot1dTpPort",
       "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTpPortOverflowEntry INDEX/AUGMENTS",
+      "applied_rule": "p_bridge_augmented_entry_index_field"
     },
     {
       "file": "p-bridge.yaml",
       "attribute": "dot1dtpportoverflowtable",
       "field": "sources.mops.read.index_field",
       "syntax": "Dot1dTpPortOverflowEntry",
-      "emit_value": "__MISSING__",
+      "emit_value": "dot1dTpPort",
       "live_value": "dot1dBasePort",
-      "class": "generator_rule",
-      "proposed_rule": "p_bridge_augmented_entry_index_field",
-      "why": "p-bridge Entry/Table objects in live carry index_field: dot1dBasePort; emit omits index_field when parent_name does not end with Entry.",
-      "evidence": "c8a4d54; baseline diff"
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTpPortOverflowTable INDEX/AUGMENTS",
+      "applied_rule": "p_bridge_augmented_entry_index_field"
     },
     {
       "file": "pim-std.yaml",
@@ -9350,6 +9317,245 @@
       "generator_output_rule": "mib_bits_position_label_map",
       "why": "Live LLDP bit label is wrong. #205 TC-BITS: the LLDP-MIB LldpSystemCapabilitiesMap label is correct.",
       "evidence": "LLDP-MIB LldpSystemCapabilitiesMap; #205; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportcapabilitiesentry",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortCapabilitiesEntry",
+      "emit_value": "dot1dBasePort",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortCapabilitiesEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportcapabilitiestable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortCapabilitiesEntry",
+      "emit_value": "dot1dBasePort",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortCapabilitiesTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportgarptable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortGarpEntry",
+      "emit_value": "dot1dBasePort",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortGarpTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportgmrptable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortGmrpEntry",
+      "emit_value": "dot1dBasePort",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortGmrpTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportoutboundaccesspriorityentry",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortOutboundAccessPriorityEntry",
+      "emit_value": "dot1dRegenUserPriority",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortOutboundAccessPriorityEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportoutboundaccesspriorityentry",
+      "field": "sources.mops.read.index_fields",
+      "syntax": "Dot1dPortOutboundAccessPriorityEntry",
+      "emit_value": [
+        "dot1dBasePort",
+        "dot1dRegenUserPriority"
+      ],
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortOutboundAccessPriorityEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportoutboundaccessprioritytable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortOutboundAccessPriorityEntry",
+      "emit_value": "dot1dRegenUserPriority",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortOutboundAccessPriorityTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportoutboundaccessprioritytable",
+      "field": "sources.mops.read.index_fields",
+      "syntax": "Dot1dPortOutboundAccessPriorityEntry",
+      "emit_value": [
+        "dot1dBasePort",
+        "dot1dRegenUserPriority"
+      ],
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortOutboundAccessPriorityTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dportprioritytable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dPortPriorityEntry",
+      "emit_value": "dot1dBasePort",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dPortPriorityTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dtrafficclassentry",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dTrafficClassEntry",
+      "emit_value": "dot1dTrafficClassPriority",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTrafficClassEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dtrafficclassentry",
+      "field": "sources.mops.read.index_fields",
+      "syntax": "Dot1dTrafficClassEntry",
+      "emit_value": [
+        "dot1dBasePort",
+        "dot1dTrafficClassPriority"
+      ],
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTrafficClassEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dtrafficclasstable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dTrafficClassEntry",
+      "emit_value": "dot1dTrafficClassPriority",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTrafficClassTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1dtrafficclasstable",
+      "field": "sources.mops.read.index_fields",
+      "syntax": "Dot1dTrafficClassEntry",
+      "emit_value": [
+        "dot1dBasePort",
+        "dot1dTrafficClassPriority"
+      ],
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dTrafficClassTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1duserpriorityregenentry",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dUserPriorityRegenEntry",
+      "emit_value": "dot1dUserPriority",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dUserPriorityRegenEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1duserpriorityregenentry",
+      "field": "sources.mops.read.index_fields",
+      "syntax": "Dot1dUserPriorityRegenEntry",
+      "emit_value": [
+        "dot1dBasePort",
+        "dot1dUserPriority"
+      ],
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dUserPriorityRegenEntry INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1duserpriorityregentable",
+      "field": "sources.mops.read.index_field",
+      "syntax": "Dot1dUserPriorityRegenEntry",
+      "emit_value": "dot1dUserPriority",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dUserPriorityRegenTable INDEX/AUGMENTS"
+    },
+    {
+      "file": "p-bridge.yaml",
+      "attribute": "dot1duserpriorityregentable",
+      "field": "sources.mops.read.index_fields",
+      "syntax": "Dot1dUserPriorityRegenEntry",
+      "emit_value": [
+        "dot1dBasePort",
+        "dot1dUserPriority"
+      ],
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "p_bridge_augmented_entry_index_field",
+      "why": "P-BRIDGE-MIB conceptual row or its table declares or inherits this index; live wire does not record that MIB index.",
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB dot1dUserPriorityRegenTable INDEX/AUGMENTS"
     }
   ],
   "schema_vs_mib_label_report": {

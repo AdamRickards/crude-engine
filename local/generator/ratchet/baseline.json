@@ -51,6 +51,47 @@
           "diff_lines_now": 14
         }
       }
+    },
+    {
+      "cause": "MIB correction (p_bridge_augmented_entry_index_field)",
+      "rule": "p_bridge_augmented_entry_index_field",
+      "change": "21 live fields recorded as wire_leftover.",
+      "before": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 59,
+        "differing_files": 58,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 1786,
+        "total_semantic_diffs": 996
+      },
+      "after": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 59,
+        "differing_files": 58,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 1816,
+        "total_semantic_diffs": 1010
+      },
+      "files": {
+        "p-bridge.yaml": {
+          "diff_lines": [
+            8,
+            38
+          ],
+          "semantic_diffs": [
+            8,
+            22
+          ]
+        }
+      },
+      "evidence": "c8a4d54; local/reference/MOPS/mops_hios.xml P-BRIDGE-MIB Entry/Table INDEX/AUGMENTS",
+      "corrections": 21
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -62,8 +103,8 @@
     "differing_files": 58,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1786,
-    "total_semantic_diffs": 996
+    "total_diff_lines": 1816,
+    "total_semantic_diffs": 1010
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -441,8 +482,8 @@
     },
     "p-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 8,
-      "semantic_diffs": 8
+      "diff_lines": 38,
+      "semantic_diffs": 22
     },
     "pim-bsr.yaml": {
       "status": "identical",
