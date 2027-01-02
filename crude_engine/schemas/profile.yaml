@@ -16,8 +16,11 @@ methods:
       encryption_verified: false
   activate_profile:
     type: upsert
+    fields: [active]
   delete_profile:
-    type: upsert
+    type: delete
+    index_key: index
+    fields: [profile_action]
 attributes:
   # --- Profile table (read) ---
   index:

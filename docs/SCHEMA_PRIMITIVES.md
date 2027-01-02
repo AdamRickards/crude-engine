@@ -27,7 +27,7 @@
 
 | Key | Type | Direction | Stage | Handler | Interactions |
 |-----|------|-----------|-------|---------|-------------|
-| `type:` | str | both | coordinator dispatch | `execute_resolved` | `dict`, `list` = egress. `upsert` = ingress. `create`, `delete` = CRUD |
+| `type:` | str | both | coordinator dispatch | `execute_resolved` | `dict`, `list` = egress. `upsert`, `execute` = ingress. `create`, `delete` = CRUD |
 | `defaults:` | dict | egress | output contract, method scope | `_pipeline_egress`, `_build_method_scope` | defines which attrs to gather and which keys appear in output |
 | `fields:` | list | ingress | Gate 1 | `_gate1_validate` / `_validate_schema` | restricts which attrs can be SET by this method |
 | `schema:` | str | both | method loading | `_load_method` | method alias — reuse another method's definition |

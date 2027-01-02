@@ -2,7 +2,7 @@
 
 Automatically generated from schema, wire, and protocol YAMLs.
 
-**46 features** | **192 methods** (16C 77R 69U 16D 12E) | **Protocols:** MOPS, SNMP, SSH
+**46 features** | **192 methods** (17C 77R 64U 18D 14E) | **Protocols:** MOPS, SNMP, SSH
 
 ## Table of Contents
 
@@ -17,7 +17,7 @@ Automatically generated from schema, wire, and protocol YAMLs.
 - **[gmrp](#gmrp)** — `get_gmrp` (Read, MOPS/SNMP), `set_gmrp` (Update, MOPS/SNMP), `set_gmrp_port` (Update, MOPS/SNMP)
 - **[gvrp](#gvrp)** — `get_gvrp` (Read, MOPS/SNMP), `set_gvrp` (Update, MOPS/SNMP), `set_gvrp_port` (Update, MOPS/SNMP)
 - **[hidiscovery](#hidiscovery)** — `get_hidiscovery` (Read, MOPS/SNMP/SSH), `set_hidiscovery` (Update, MOPS/SNMP/SSH)
-- **[interface](#interface)** — `get_interfaces` (Read, MOPS/SNMP/SSH), `get_interface_statistics` (Read, MOPS/SNMP/SSH), `set_interface_utilization` (Update, MOPS/SNMP/SSH), `clear_interface_statistics` (Update, MOPS/SNMP/SSH), `get_ip_addresses` (Read, Composed), `get_interfaces_ip` (Read, MOPS/SNMP/SSH), `set_interface` (Update, MOPS/SNMP/SSH)
+- **[interface](#interface)** — `get_interfaces` (Read, MOPS/SNMP/SSH), `get_interface_statistics` (Read, MOPS/SNMP/SSH), `set_interface_utilization` (Update, MOPS/SNMP/SSH), `clear_interface_statistics` (Execute, MOPS/SNMP/SSH), `get_ip_addresses` (Read, Composed), `get_interfaces_ip` (Read, MOPS/SNMP/SSH), `set_interface` (Update, MOPS/SNMP/SSH)
 - **[ip_restrict](#ip_restrict)** — `get_ip_restrict` (Read, MOPS/SNMP/SSH), `create_ip_restrict_rule` (Create, MOPS/SNMP/SSH), `delete_ip_restrict_rule` (Delete, MOPS/SNMP/SSH), `set_ip_restrict` (Update, MOPS/SNMP/SSH)
 - **[ip_source_guard](#ip_source_guard)** — `get_ip_source_guard_port` (Read, MOPS/SNMP/SSH), `set_ip_source_guard_port` (Update, MOPS/SNMP/SSH), `get_ip_source_guard_bindings` (Read, MOPS/SNMP), `set_ip_source_guard_binding` (Update, MOPS/SNMP/SSH), `create_static_binding` (Create, MOPS/SNMP), `delete_static_binding` (Delete, MOPS/SNMP/SSH)
 - **[ipv6](#ipv6)** — `get_ipv6_neighbors` (Read, MOPS/SNMP), `get_ipv6_neighbors_table` (Read, MOPS/SNMP)
@@ -29,9 +29,9 @@ Automatically generated from schema, wire, and protocol YAMLs.
 - **[ntp](#ntp)** — `get_ntp` (Read, MOPS/SNMP/SSH), `get_ntp_stats` (Read, MOPS/SNMP/SSH), `set_ntp` (Update, MOPS/SNMP/SSH), `get_ntp_servers` (Read, MOPS/SNMP/SSH), `create_ntp_server` (Create, MOPS/SNMP/SSH), `delete_ntp_server` (Delete, MOPS/SNMP/SSH)
 - **[optics](#optics)** — `get_optics` (Read, MOPS/SNMP/SSH)
 - **[poe](#poe)** — `get_poe` (Read, MOPS/SNMP/SSH), `set_poe` (Update, MOPS/SNMP/SSH)
-- **[port_security](#port_security)** — `get_port_security` (Read, MOPS/SNMP/SSH), `set_port_security` (Update, MOPS/SNMP/SSH), `create_port_security` (Update, MOPS/SNMP/SSH), `delete_port_security` (Update, MOPS/SNMP/SSH)
-- **[profile](#profile)** — `get_profiles` (Read, MOPS/SNMP/SSH), `activate_profile` (Update, MOPS/SNMP/SSH), `delete_profile` (Update, MOPS/SNMP/SSH)
-- **[protection](#protection)** — `get_storm_control` (Read, MOPS/SNMP/SSH), `set_storm_control` (Update, MOPS/SNMP/SSH), `get_loop_protection` (Read, Composed), `set_loop_protection` (Update, MOPS/SNMP/SSH), `get_auto_disable` (Read, Composed), `set_auto_disable` (Update, MOPS/SNMP/SSH), `get_auto_disable_reasons` (Read, Composed), `set_auto_disable_reason` (Update, MOPS/SNMP/SSH), `auto_disable_reset` (Update, MOPS/SNMP/SSH)
+- **[port_security](#port_security)** — `get_port_security` (Read, MOPS/SNMP/SSH), `set_port_security` (Update, MOPS/SNMP/SSH), `create_port_security` (Create, MOPS/SNMP/SSH), `delete_port_security` (Delete, MOPS/SNMP/SSH)
+- **[profile](#profile)** — `get_profiles` (Read, MOPS/SNMP/SSH), `activate_profile` (Update, MOPS/SNMP/SSH), `delete_profile` (Delete, MOPS/SNMP/SSH)
+- **[protection](#protection)** — `get_storm_control` (Read, MOPS/SNMP/SSH), `set_storm_control` (Update, MOPS/SNMP/SSH), `get_loop_protection` (Read, Composed), `set_loop_protection` (Update, MOPS/SNMP/SSH), `get_auto_disable` (Read, Composed), `set_auto_disable` (Update, MOPS/SNMP/SSH), `get_auto_disable_reasons` (Read, Composed), `set_auto_disable_reason` (Update, MOPS/SNMP/SSH), `auto_disable_reset` (Execute, MOPS/SNMP/SSH)
 - **[qos](#qos)** — `get_qos` (Read, MOPS/SNMP/SSH), `set_qos` (Update, MOPS/SNMP/SSH)
 - **[qos_mapping](#qos_mapping)** — `get_qos_mapping` (Read, MOPS/SNMP/SSH), `set_qos_mapping` (Update, MOPS/SNMP/SSH)
 - **[remote_auth](#remote_auth)** — `get_remote_auth` (Read, MOPS/SNMP/SSH), `set_remote_auth` (Update, MOPS/SNMP/SSH), `create_radius_server` (Create, MOPS/SNMP/SSH), `delete_radius_server` (Delete, MOPS/SNMP/SSH), `create_ldap_server` (Create, MOPS/SNMP/SSH), `delete_ldap_server` (Delete, MOPS/SNMP/SSH), `create_tacacs_server` (Create, MOPS/SNMP/SSH), `delete_tacacs_server` (Delete, MOPS/SNMP)
@@ -2052,7 +2052,7 @@ SSH {
 
 ### `clear_interface_statistics()`
 
-**Update** | **Protocols:** MOPS, SNMP, SSH
+**Execute** | **Protocols:** MOPS, SNMP, SSH
 
 <details><summary>MOPS sources (42/43 attrs)</summary>
 
@@ -4668,7 +4668,7 @@ SSH {
 
 ### `create_port_security()`
 
-**Update** | **Protocols:** MOPS, SNMP, SSH
+**Create** | **Protocols:** MOPS, SNMP, SSH
 
 <details><summary>MOPS sources (19/19 attrs)</summary>
 
@@ -4749,7 +4749,7 @@ SSH {
 
 ### `delete_port_security()`
 
-**Update** | **Protocols:** MOPS, SNMP, SSH
+**Delete** | **Protocols:** MOPS, SNMP, SSH
 
 <details><summary>MOPS sources (19/19 attrs)</summary>
 
@@ -4969,7 +4969,7 @@ SSH {
 
 ### `delete_profile()`
 
-**Update** | **Protocols:** MOPS, SNMP, SSH
+**Delete** | **Protocols:** MOPS, SNMP, SSH
 
 <details><summary>MOPS sources (13/14 attrs)</summary>
 
@@ -5333,7 +5333,7 @@ SSH {
 
 ### `auto_disable_reset()`
 
-**Update** | **Protocols:** MOPS, SNMP, SSH
+**Execute** | **Protocols:** MOPS, SNMP, SSH
 
 <details><summary>MOPS sources (9/9 attrs)</summary>
 
