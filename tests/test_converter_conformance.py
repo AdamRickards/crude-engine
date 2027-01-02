@@ -476,7 +476,7 @@ def test_rfc2578_2579_tc_boundaries():
     valid_8 = "07 ea 01 02 03 04 05 00"
     valid_11 = "07 ea 01 02 03 04 05 00 2b 0b 00"
     assert crude.resolve(dt_tag, valid_8, ctx={"_direction": "egress"}) == "2026-01-02 03:04:05"
-    assert crude.resolve(dt_tag, valid_11, ctx={"_direction": "egress"}) == "2026-01-02 03:04:05"
+    assert crude.resolve(dt_tag, valid_11, ctx={"_direction": "egress"}) == "2026-01-02 03:04:05.0+11:00"
     for bad_len in (7, 9, 10, 12):
         bad_octets = " ".join(["07"] * bad_len)
         with pytest.raises(ConversionError):

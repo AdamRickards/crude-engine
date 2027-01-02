@@ -21,7 +21,7 @@ flowchart TD
     Q3 -->|Fail| Back[["Back to owning clerk with the diff."]]
     Q3 -->|Pass| Q4{Touches a shared primitive?}
     Q4 -->|Yes or unsure| Full
-    Q4 -->|No| Done[["Verified. Fixture + verified_via if live."]]
+    Q4 -->|No| Done[["Charter merge gate. Fixture + verified_via if live."]]
     Full --> Q5{Sweep receipt?}
     Q5 -->|Regression| Back
     Q5 -->|Sweep did not run — infra| Infra[["BLOCKED. Not pass, not fail."]]

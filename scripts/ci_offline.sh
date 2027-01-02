@@ -40,6 +40,13 @@ else
   skip=$((skip + 1))
 fi
 
+# G1 named-rule report: warnings only until the outliers are ruled on. Never scored.
+if [[ -f local/generator/g1_rules.py ]]; then
+  echo
+  echo "-- g1-rules (report only, not scored) --"
+  "$PY" local/generator/g1_rules.py --candidates || true
+fi
+
 run "program-files" "$PY" scripts/generate_status.py --check
 run "floors-board" "$PY" scripts/generate_floors_board.py --check
 run "inspect-result" "$PY" tests/test_inspect_result.py
