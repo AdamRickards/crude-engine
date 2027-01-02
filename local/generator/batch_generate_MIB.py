@@ -185,12 +185,22 @@ def build_lookup_tables(root):
                 iv_implied = iv.get('implied', '').lower() == 'true'
                 # Look up syntax of the index column
                 iv_syntax = ''
+                iv_fixed_octet = False
                 iv_obj = obj_by_name.get(iv_name)
                 if iv_obj is not None:
                     iv_sn = iv_obj.find('Syntax')
                     if iv_sn is not None:
                         iv_syntax = iv_sn.get('name', '')
-                idx_detail.append({'name': iv_name, 'implied': iv_implied, 'syntax': iv_syntax})
+                        if iv_syntax == 'OCTET STRING':
+                            rng = iv_sn.find('Range')
+                            if rng is not None and rng.get('value') and not rng.get('upperValue'):
+                                # Signalled error: a fixed OCTET STRING SIZE must be a positive integer.
+                                if not rng.get('value').isdigit() or int(rng.get('value')) <= 0:
+                                    raise ValueError(
+                                        f"binary_octet_index_crude_octet refused: index {iv_name} has invalid fixed OCTET STRING SIZE {rng.get('value')!r}"
+                                    )
+                                iv_fixed_octet = True
+                idx_detail.append({'name': iv_name, 'implied': iv_implied, 'syntax': iv_syntax, 'fixed_octet': iv_fixed_octet})
             if idx_detail:
                 index_meta[entry_name] = idx_detail
 
@@ -263,10 +273,13 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             # Check if index needs hex decode for MOPS (implied string indices)
             idx_detail = index_meta.get(parent_name, [])
             if idx_detail:
-                for d in idx_detail:
-                    if d['implied'] or d['syntax'] in ('SnmpAdminString', 'OCTET STRING', 'SnmpEngineID'):
-                        found_meta["key_decode"] = True
-                        break
+                if any(d.get('fixed_octet') for d in idx_detail):
+                    found_meta["mops_key_tag"] = "crude_octet"
+                else:
+                    for d in idx_detail:
+                        if d['implied'] or d['syntax'] in ('SnmpAdminString', 'OCTET STRING', 'SnmpEngineID'):
+                            found_meta["mops_key_tag"] = "to_hex_decode"
+                            break
         elif parent_name and parent_name in node_by_name:
             pnode = node_by_name[parent_name]
             if pnode.get('tag') == 'ObjectType' and pnode['node'].find('Index') is not None:
@@ -429,8 +442,8 @@ def process_captured_pages():
                     mops_read["index_field"] = meta["index_field"]
                     if "index_fields" in meta:
                         mops_read["index_fields"] = meta["index_fields"]
-                    if meta.get("key_decode"):
-                        mops_read["key_tag"] = "to_hex_decode"
+                    if meta.get("mops_key_tag"):
+                        mops_read["key_tag"] = meta["mops_key_tag"]
                 if clean_name == "sysuptime" and syntax == "TimeTicks":
                     snmp_read["math"] = "val / 100"
                     mops_read["math"] = "val / 100"

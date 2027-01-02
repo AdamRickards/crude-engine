@@ -1,0 +1,506 @@
+[
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolgroupcomponentid",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolgroupcomponentid"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolgroupid",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolgroupid"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolgrouprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolgrouprowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocoltemplateframetype",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocoltemplateframetype"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocoltemplateprotocolvalue",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocoltemplateprotocolvalue"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xannouncementciphercapability",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xannouncementciphercapability"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xannouncementciphersuite",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xannouncementciphersuite"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpconfigoperstate",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpconfigoperstate"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrcblockedsupported",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrcblockedsupported"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmlastringopenchange",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmlastringopenchange"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmnonblockingmrcsupported",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmnonblockingmrcsupported"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmreactonlinkchange",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmreactonlinkchange"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmringopencount",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmringopencount"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmroundtripdelaymax",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmroundtripdelaymax"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmroundtripdelaymin",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmroundtripdelaymin"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpmrmroundtripdelayreset",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmroundtripdelayreset"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrprecoverydelaysupported",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprecoverydelaysupported"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpredundancyoperstate",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpredundancyoperstate"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpringport1groupid",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport1groupid"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrpringport2groupid",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2groupid"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2mrproleoperstate",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrproleoperstate"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldpremorgdefinfo",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremorgdefinfo"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldpremorgdefinfoindex",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremorgdefinfoindex"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldpremorgdefinfooui",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremorgdefinfooui"
+  },
+  {
+    "feature": "lldp",
+    "method": "read_lldp",
+    "attr": "lldpremorgdefinfosubtype",
+    "protocol": "mops",
+    "change": "format",
+    "source": "lldp",
+    "wire": "lldpremorgdefinfosubtype"
+  },
+  {
+    "feature": "mrp",
+    "method": "create_mrp",
+    "attr": "domain_id",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpdomainid"
+  },
+  {
+    "feature": "mrp",
+    "method": "create_mrp",
+    "attr": "mrp_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "delete_mrp",
+    "attr": "domain_id",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpdomainid"
+  },
+  {
+    "feature": "mrp",
+    "method": "delete_mrp",
+    "attr": "mrp_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "domain_id",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpdomainid"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "domain_name",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpdomainname"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "fixed_backup",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2fixedbackup"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "manager_priority",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmpriority"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "operation",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "recovery_delay",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprecoverydelay"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "ring_port1",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport1ifindex"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "ring_port1_state",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport1operstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "ring_port2",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2ifindex"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "ring_port2_state",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2operstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "ring_state",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringoperstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "role",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrproleadminstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "vlan",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpvlanid"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "domain_id",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpdomainid"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "domain_name",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpdomainname"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "fixed_backup",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2fixedbackup"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "manager_priority",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpmrmpriority"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "mrp_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "operation",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "recovery_delay",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprecoverydelay"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "ring_port1",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport1ifindex"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "ring_port1_state",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport1operstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "ring_port2",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2ifindex"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "ring_port2_state",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringport2operstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "ring_state",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpringoperstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "role",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrproleadminstate"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "vlan",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrpvlanid"
+  }
+]

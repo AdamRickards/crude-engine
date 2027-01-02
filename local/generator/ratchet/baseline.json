@@ -332,6 +332,44 @@
       },
       "evidence": "b2613ae (#236); local/reference/MOPS/mops_hios.xml TextualConvention MacAddress: Syntax OCTET STRING, Range 6, DisplayHint 1x:; per-object evidence in known_bad.json wire_leftover entries.",
       "corrections": 141
+    },
+    {
+      "cause": "MIB correction (binary_octet_index_crude_octet)",
+      "rule": "binary_octet_index_crude_octet",
+      "change": "Fixed-size OCTET STRING indexes (SIZE(N)) emit key_tag: crude_octet instead of to_hex_decode. Cleared 27 l2redundancy.yaml diffs; 11 untouched live attributes on other binary fixed-size index tables still carry to_hex_decode and are recorded as wire_leftover.",
+      "files": {
+        "ieee8021-q-bridge.yaml": {
+          "diff_lines": [
+            114,
+            124
+          ],
+          "semantic_diffs": [
+            20,
+            25
+          ]
+        },
+        "ieee8021x-pae.yaml": {
+          "diff_lines": [
+            1,
+            5
+          ],
+          "semantic_diffs": [
+            1,
+            3
+          ]
+        },
+        "lldp.yaml": {
+          "diff_lines": [
+            70,
+            78
+          ],
+          "semantic_diffs": [
+            25,
+            29
+          ]
+        }
+      },
+      "evidence": "fbd8b2e (#430); mops_hios.xml fixed-size OCTET STRING <Range value=\"N\"/> index columns (hm2MrpDomainID, ieee8021QBridgeProtocolTemplateProtocolValue, ieee8021XAnnouncementCipherSuite, lldpRemOrgDefInfoOUI)."
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -343,8 +381,8 @@
     "differing_files": 69,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1908,
-    "total_semantic_diffs": 1128
+    "total_diff_lines": 1876,
+    "total_semantic_diffs": 1112
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -374,14 +412,9 @@
       "semantic_diffs": 102
     },
     {
-      "file": "l2redundancy.yaml",
-      "diff_lines": 131,
-      "semantic_diffs": 91
-    },
-    {
       "file": "ieee8021-q-bridge.yaml",
-      "diff_lines": 125,
-      "semantic_diffs": 31
+      "diff_lines": 135,
+      "semantic_diffs": 36
     },
     {
       "file": "ieee8021-secy.yaml",
@@ -390,8 +423,13 @@
     },
     {
       "file": "lldp.yaml",
-      "diff_lines": 70,
-      "semantic_diffs": 25
+      "diff_lines": 78,
+      "semantic_diffs": 29
+    },
+    {
+      "file": "l2redundancy.yaml",
+      "diff_lines": 77,
+      "semantic_diffs": 64
     },
     {
       "file": "ieee8021-bridge.yaml",
@@ -517,8 +555,8 @@
     },
     "ieee8021-q-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 125,
-      "semantic_diffs": 31
+      "diff_lines": 135,
+      "semantic_diffs": 36
     },
     "ieee8021-secy.yaml": {
       "status": "diff",
@@ -532,8 +570,8 @@
     },
     "ieee8021x-pae.yaml": {
       "status": "diff",
-      "diff_lines": 3,
-      "semantic_diffs": 3
+      "diff_lines": 7,
+      "semantic_diffs": 5
     },
     "if-cap-stack.yaml": {
       "status": "identical",
@@ -602,8 +640,8 @@
     },
     "l2redundancy.yaml": {
       "status": "diff",
-      "diff_lines": 131,
-      "semantic_diffs": 91
+      "diff_lines": 77,
+      "semantic_diffs": 64
     },
     "l3redundancy.yaml": {
       "status": "identical",
@@ -652,8 +690,8 @@
     },
     "lldp.yaml": {
       "status": "diff",
-      "diff_lines": 70,
-      "semantic_diffs": 25
+      "diff_lines": 78,
+      "semantic_diffs": 29
     },
     "logging.yaml": {
       "status": "diff",
