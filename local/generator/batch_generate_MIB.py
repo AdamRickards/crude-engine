@@ -4,7 +4,8 @@
 # Live generators: generate_docs.py, generate_method_ref.py, generate_protocols.py.
 # Live schema check: validate_schemas.py. See local/generator/README.md.
 #
-# Version: 2.6.8 - named-TC teach (#162): Timeout→string (defaults via get_default_for_type).
+# Version: 2.6.9 - stamp emitted wire YAMLs with generator version and source sha256.
+#   Prior 2.6.8: Timeout→string (#162).
 #   Prior 2.6.7: LacpKey→string. Prior 2.6.6: VlanId→string. Prior 2.6.5: AreaID→string.
 #   Prior 2.6.4: RouterID→string. Prior 2.6.3: InetAddressType/Version/PrefixLength→string;
 #   TC-BITS→string drop bit_map; INTEGER{enabled,disabled}→boolean.
@@ -14,13 +15,17 @@
 #   No blanket integer→string. No LacpKey/VlanId/AreaID/RouterID re-teach.
 import os
 import argparse
+import hashlib
 import xml.etree.ElementTree as ET
 import json
 import re
 import yaml
 
 # Repo-relative only (no machine-absolute paths). Isolated --outdir required to write.
+VERSION = "2.6.9"
+
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+mibs_dir = os.path.join(_REPO_ROOT, 'local/reference/MIBs')
 BASE_DIR = _REPO_ROOT
 captured_dir = os.path.join(_REPO_ROOT, 'local/reference/captured')
 xml_schema_path = os.path.join(_REPO_ROOT, 'local/reference/MOPS/mops_hios.xml')
@@ -33,6 +38,32 @@ def _refuse_live_wire(path):
     ap = os.path.abspath(path).replace("\\", "/")
     if "crude_engine/wire" in ap:
         raise SystemExit("leftover batch_generate_MIB refuses to write live crude_engine/wire")
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def _build_emit_meta(mib_names, xml_path, xml_sha256, mib_sha_cache):
+    sources = []
+    for mib in sorted(set(mib_names)):
+        entry = {"mib": mib}
+        mib_path = os.path.join(mibs_dir, f"{mib}.mib")
+        if os.path.isfile(mib_path):
+            if mib not in mib_sha_cache:
+                mib_sha_cache[mib] = _sha256_file(mib_path)
+            entry["source_file"] = os.path.relpath(mib_path, _REPO_ROOT).replace("\\", "/")
+            entry["source_sha256"] = mib_sha_cache[mib]
+        sources.append(entry)
+    return {
+        "generator": "batch_generate_MIB.py",
+        "generator_version": VERSION,
+        "source_file": os.path.relpath(xml_path, _REPO_ROOT).replace("\\", "/"),
+        "source_sha256": xml_sha256,
+        "mib_sources": sources,
+    }
 
 def load_overrides():
     if not os.path.exists(overrides_path): return {}
@@ -379,6 +410,8 @@ def process_captured_pages():
     _refuse_live_wire(output_dir)
     if not os.path.exists(output_dir): os.makedirs(output_dir)
     tree = ET.parse(xml_schema_path); root = tree.getroot()
+    xml_sha256 = _sha256_file(xml_schema_path)
+    mib_sha_cache = {}
     master_db = load_master_meta()
     overrides = load_overrides()
     obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name = build_lookup_tables(root)
@@ -394,8 +427,14 @@ def process_captured_pages():
     all_mib_features = sorted(mib_features.keys())
     for mib_id in all_mib_features:
         attrs_found = {attr: True for attr in mib_features[mib_id]}
-        feature_data = {"version": "2.6.0", "feature": mib_id, 
-                        "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}}, "attributes": {}}
+        feature_mibs = [obj_to_mib.get(a, "Unknown") for a in attrs_found]
+        feature_data = {
+            "version": "2.6.0",
+            "feature": mib_id,
+            "meta": _build_emit_meta(feature_mibs, xml_schema_path, xml_sha256, mib_sha_cache),
+            "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}},
+            "attributes": {},
+        }
         for attr_name in sorted(attrs_found.keys()):
             meta = resolve_meta(attr_name, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
             if meta:
