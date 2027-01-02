@@ -32,7 +32,7 @@ methods:
       port: 514
       severity: informational
       transport: udp
-      log_type: 1
+      log_type: systemlog
   delete_syslog_server:
     type: delete
     row_status: server_row_status

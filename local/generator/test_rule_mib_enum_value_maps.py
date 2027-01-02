@@ -122,79 +122,77 @@ class TestMibEnumValueMaps(unittest.TestCase):
 
 
 
-import os
-REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-SCHEMAS = os.path.join(REPO, "crude_engine", "schemas")
-MIB_XML = os.path.join(REPO, "local", "reference", "MOPS", "mops_hios.xml")
-
-
-def schema_default_label_findings(schemas_dir, mib_xml):
-    """Return signalled findings for schema method defaults that are not MIB labels.
-
-    For every schema attribute whose wire object has syntax InetAddressType, each
-    default given for that attribute in a method (including nested sub_table
-    defaults) must be one of the MIB InetAddressType enum labels.
-    """
-    root = ET.parse(mib_xml).getroot()
-    labels = None
-    for tc in root.iter("TextualConvention"):
-        if tc.get("name") == "InetAddressType":
-            labels = {e.get("name") for e in tc.iter("Enumeration")}
-    if not labels:
-        raise ValueError("schema default check refused: MIB has no InetAddressType enum")
-    inet_objects = set()
-    for o in root.iter("ObjectType"):
-        syn = o.find("Syntax")
-        if syn is not None and syn.get("name") == "InetAddressType":
-            inet_objects.add(o.get("name", "").lower())
-
-    def walk_defaults(node, bound, where, out):
-        if isinstance(node, dict):
-            d = node.get("defaults")
-            if isinstance(d, dict):
-                for k, v in d.items():
-                    if k in bound and v not in labels:
-                        out.append(f"schema default refused: {where} default {k}={v!r} is not a MIB InetAddressType label {sorted(labels)}")
-            for k, v in node.items():
-                walk_defaults(v, bound, where + "." + str(k), out)
-        elif isinstance(node, list):
-            for i, v in enumerate(node):
-                walk_defaults(v, bound, where + f"[{i}]", out)
-
-    findings = []
-    for fn in sorted(os.listdir(schemas_dir)):
-        if not fn.endswith(".yaml"):
-            continue
-        with open(os.path.join(schemas_dir, fn), "r", encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh) or {}
-        bound = {a for a, spec in (doc.get("attributes") or {}).items()
-                 if isinstance(spec, dict) and str(spec.get("wire", "")).lower() in inet_objects}
-        if bound:
-            walk_defaults(doc.get("methods") or doc, bound, fn, findings)
-    return findings
-
-
 
 class TestSchemaAddrTypeDefaults(unittest.TestCase):
+    def _g1(self):
+        sys.path.insert(0, HERE)
+        import g1_rules
+        return g1_rules
+
     def test_inet_address_type_schema_defaults_are_mib_labels(self):
-        """Claim: every schema default for an attribute bound to an InetAddressType wire object (dns/ntp/syslog/ip_restrict addr_type, radius/ldap/tacacs addr types) is the MIB label ipv4, not the wire key 1."""
-        findings = schema_default_label_findings(SCHEMAS, MIB_XML)
-        self.assertEqual(findings, [])
-        dns = yaml.safe_load(open(os.path.join(SCHEMAS, "dns.yaml"), encoding="utf-8"))
-        self.assertEqual(dns["methods"]["create_dns_server"]["defaults"]["addr_type"], "ipv4")
+        """Claim: every schema default for an attribute bound to an InetAddressType wire object (dns/ntp/syslog/ip_restrict addr_type, radius/ldap/tacacs addr types) is the MIB label ipv4, not the wire key 1, and G1 reports no numeric enum defaults."""
+        repo = os.path.abspath(os.path.join(HERE, "..", ".."))
+        g1 = self._g1()
+        findings, _, _ = g1.run()
+        self.assertEqual([f for f in findings if f["rule"] == "schema_default_is_mib_label"], [])
+        root = ET.parse(os.path.join(repo, "local", "reference", "MOPS", "mops_hios.xml")).getroot()
+        tc = next(t for t in root.iter("TextualConvention") if t.get("name") == "InetAddressType")
+        label = next(e.get("name") for e in tc.iter("Enumeration") if e.get("value") == "1")
+        self.assertEqual(label, "ipv4")
+        seen = 0
+        schemas = os.path.join(repo, "crude_engine", "schemas")
+        inet_objects = {
+            o.get("name", "").lower() for o in root.iter("ObjectType")
+            if o.find("Syntax") is not None and o.find("Syntax").get("name") == "InetAddressType"
+        }
+
+        def walk(node, bound):
+            nonlocal seen
+            if isinstance(node, dict):
+                if isinstance(node.get("defaults"), dict):
+                    for k, v in node["defaults"].items():
+                        if k in bound:
+                            seen += 1
+                            self.assertEqual(v, label, f"default {k}")
+                for v in node.values():
+                    walk(v, bound)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v, bound)
+
+        for fn in sorted(os.listdir(schemas)):
+            if not fn.endswith(".yaml"):
+                continue
+            with open(os.path.join(schemas, fn), encoding="utf-8") as fh:
+                doc = yaml.safe_load(fh) or {}
+            bound = {a for a, spec in (doc.get("attributes") or {}).items()
+                     if isinstance(spec, dict) and str(spec.get("wire", "")).lower() in inet_objects}
+            if bound:
+                walk(doc.get("methods") or {}, bound)
+        self.assertEqual(seen, 9)
+        with open(os.path.join(schemas, "syslog.yaml"), encoding="utf-8") as fh:
+            syslog = yaml.safe_load(fh)
+        self.assertEqual(syslog["methods"]["create_syslog_server"]["defaults"]["log_type"], "systemlog")
 
     def test_ifnt_numeric_addr_type_default_is_flagged(self):
-        """Ifn't: a schema default addr_type: 1 (the wire key) on an InetAddressType attribute is flagged with the signalled finding 'schema default refused'."""
-        import shutil
-        with tempfile.TemporaryDirectory(prefix="schema-default-test-") as tmp:
-            shutil.copy(os.path.join(SCHEMAS, "dns.yaml"), os.path.join(tmp, "dns.yaml"))
-            p = os.path.join(tmp, "dns.yaml")
-            s = open(p, encoding="utf-8").read().replace("addr_type: ipv4", "addr_type: 1")
-            open(p, "w", encoding="utf-8").write(s)
-            findings = schema_default_label_findings(tmp, MIB_XML)
-        self.assertTrue(findings)
-        self.assertTrue(all("schema default refused" in f for f in findings))
-        self.assertTrue(any("addr_type=1" in f for f in findings))
+        """Ifn't: a schema default addr_type: 1 (the wire key) on an InetAddressType attribute is flagged by G1 rule schema_default_is_mib_label."""
+        import copy
+        repo = os.path.abspath(os.path.join(HERE, "..", ".."))
+        g1 = self._g1()
+        with open(os.path.join(repo, "crude_engine", "schemas", "dns.yaml"), encoding="utf-8") as fh:
+            base = yaml.safe_load(fh)
+        # Normalize to the label so the test exercises only the injected bad default.
+        wire = {"dns": g1.load_yaml(os.path.join(repo, "crude_engine", "wire", "dns.yaml"))}
+        for bad in (1, 99, "1"):
+            with self.subTest(default=bad):
+                doc = copy.deepcopy(base)
+                doc["methods"]["create_dns_server"]["defaults"]["addr_type"] = bad
+                findings = [f for f in g1.check_schema("dns.yaml", doc, wire, ({}, {}))
+                            if f["rule"] == "schema_default_is_mib_label"]
+                self.assertTrue(any(f["method"] == "create_dns_server" and f["field"] == "addr_type"
+                                    and "numeric wire key" in f["detail"] and "ipv4" in f["detail"]
+                                    for f in findings), findings)
+
 
 if __name__ == "__main__":
     unittest.main()
