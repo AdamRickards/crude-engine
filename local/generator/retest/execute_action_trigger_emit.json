@@ -1,0 +1,20 @@
+[
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flush_statistics",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtactionflushportstats"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flush_statistics",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtactionflushportstats"
+  }
+]

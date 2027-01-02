@@ -28,6 +28,8 @@ master_schema_path = os.path.join(_REPO_ROOT, 'docs/napalm-hios-2-6-schema.md')
 # Default output stays off live wire; --isolated --outdir overrides.
 output_dir = os.path.join(_REPO_ROOT, 'local/reference/webUI')
 overrides_path = os.path.join(_REPO_ROOT, 'local/generator/overrides.yaml')
+default_schemas_dir = os.path.join(_REPO_ROOT, 'crude_engine/schemas')
+schemas_dir = default_schemas_dir
 
 def _refuse_live_wire(path):
     ap = os.path.abspath(path).replace("\\", "/")
@@ -375,12 +377,119 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
 
     return found_meta
 
+# Named rule: execute_action_trigger_emit
+def load_schema_execute_actions(directory):
+    """Return execute action bindings and explicit bindings of other write methods."""
+    import glob
+    execute = {}
+    other = {}
+    if not directory or not os.path.isdir(directory):
+        return execute, other
+    for path in sorted(glob.glob(os.path.join(directory, "*.yaml"))):
+        with open(path, encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh) or {}
+        if not isinstance(doc, dict):
+            continue
+        feature = doc.get("feature") or os.path.basename(path)[:-5]
+        attrs = doc.get("attributes") or {}
+        methods = doc.get("methods") or {}
+        if not isinstance(attrs, dict) or not isinstance(methods, dict):
+            raise ValueError(f"execute_action_trigger_emit: invalid schema {os.path.basename(path)}")
+        for method_name, method in methods.items():
+            if not isinstance(method, dict):
+                continue
+            is_execute = method.get("type") == "execute"
+            if not is_execute and method.get("type") not in ("upsert", "create", "delete"):
+                continue
+            location = f"{feature}.{method_name}"
+            overrides = method.get("attributes") or {}
+            fields = method.get("fields") or []
+            if is_execute and (not isinstance(fields, list) or not fields or not isinstance(overrides, dict)):
+                raise ValueError(f"execute_action_trigger_emit: {location} execute method must declare fields")
+            if not isinstance(fields, list) or not isinstance(overrides, dict):
+                continue
+            names = list(fields)
+            if not is_execute:
+                names += [n for n in overrides if n not in names]
+            for name in names:
+                base = attrs.get(name) if isinstance(name, str) else None
+                over = overrides.get(name) if isinstance(name, str) else None
+                if isinstance(base, dict) and isinstance(over, dict):
+                    decl = {**base, **over}
+                elif isinstance(over, dict):
+                    decl = over
+                else:
+                    decl = base
+                if not isinstance(decl, dict) or not decl.get("wire") or not decl.get("source"):
+                    if is_execute:
+                        raise ValueError(
+                            f"execute_action_trigger_emit: {location} field {name} has no wire and source")
+                    continue
+                key = (decl["source"], decl["wire"])
+                (execute if is_execute else other).setdefault(key, []).append(location)
+    return execute, other
+
+
+def mib_action_enum(target_obj, root):
+    syn = target_obj.find("Syntax") if target_obj is not None else None
+    tcs = {tc.get("name"): tc.find("Syntax") for tc in root.findall(".//TextualConvention")}
+    seen = set()
+    while syn is not None:
+        enums = syn.findall("Enumeration")
+        if enums:
+            if syn.get("name") not in ("INTEGER", "Integer32", "Unsigned32"):
+                return []
+            labels = []
+            for enum in enums:
+                label = enum.get("name")
+                if label is None or enum.get("value") is None:
+                    raise ValueError("execute_action_trigger_emit: incomplete MIB enum")
+                labels.append(label)
+            return labels
+        name = syn.get("name")
+        if name not in tcs or name in seen:
+            break
+        seen.add(name)
+        syn = tcs[name]
+    return []
+
+
+def execute_action_trigger_emit(key, target_obj, root, execute, other):
+    import sys
+    if key not in execute and key not in other:
+        return None
+    labels = mib_action_enum(target_obj, root)
+    candidates = list(dict.fromkeys(label for label in labels if label != "other"))
+
+    def report(reason):
+        print(f"execute_action_trigger_emit: {key[0]}.{key[1]}: no trigger emitted; {reason}", file=sys.stderr)
+
+    if key not in execute:
+        if "other" in labels and candidates:
+            report(f"schema does not mark {', '.join(other[key])} as execute")
+        return None
+    if len(candidates) > 1:
+        report(
+            f"{', '.join(execute[key])}: multiple non-'other' MIB enum labels {candidates}; "
+            "an explicit action declaration is required")
+        return None
+    if not candidates:
+        report(f"{', '.join(execute[key])}: MIB enum has no action label")
+        return None
+    access = (target_obj.get("access") or "").lower().replace(" ", "-")
+    if access not in ("read-write", "write-only", "read-create"):
+        report(f"{', '.join(execute[key])}: MIB object is not writable")
+        return None
+    return candidates[0]
+
+
 def process_captured_pages():
     _refuse_live_wire(output_dir)
     if not os.path.exists(output_dir): os.makedirs(output_dir)
     tree = ET.parse(xml_schema_path); root = tree.getroot()
     master_db = load_master_meta()
     overrides = load_overrides()
+    execute_actions, other_write_actions = load_schema_execute_actions(schemas_dir)
     obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name = build_lookup_tables(root)
 
     mib_features = {}
@@ -442,10 +551,28 @@ def process_captured_pages():
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
+                trigger = execute_action_trigger_emit(
+                    (mib_id, clean_name), obj_by_name.get(attr_name), root,
+                    execute_actions, other_write_actions)
+                if trigger is not None:
+                    # Keep the WIRE_SPEC placement alongside syntax, type and access.
+                    placed = {}
+                    for k, v in attr_entry.items():
+                        placed[k] = v
+                        if k == "access":
+                            placed["trigger"] = trigger
+                    attr_entry = placed
                 feature_data["attributes"][clean_name] = attr_entry
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
         count += 1
+    if execute_actions:
+        import sys
+        generated = {(feature, name.lower()) for feature, names in mib_features.items() for name in names}
+        for key in sorted(set(execute_actions) - generated):
+            print(f"execute_action_trigger_emit: {key[0]}.{key[1]}: no trigger emitted; "
+                  f"{', '.join(execute_actions[key])} does not match a generated MIB object", file=sys.stderr)
+
     # Always output context-sources.yaml — engine infrastructure
     # These are RFC standard MIB objects needed for ifindex_map and bridge_port_map
     context_data = {
@@ -476,7 +603,7 @@ def process_captured_pages():
     print(f"Generated {count} + 1 context-sources v2.6 Wire YAMLs using MIB-based naming.")
 
 def _cli(argv=None):
-    global xml_schema_path, overrides_path, master_schema_path, output_dir
+    global xml_schema_path, overrides_path, master_schema_path, output_dir, schemas_dir
     parser = argparse.ArgumentParser(
         description="Leftover MIB→wire generator. Not live law. Temp outdir only."
     )
@@ -488,7 +615,17 @@ def _cli(argv=None):
                         help="mops_hios.xml path (in-tree local/reference/MOPS/)")
     parser.add_argument("--overrides", default=overrides_path)
     parser.add_argument("--master", default=master_schema_path)
+    parser.add_argument("--schemas", default=None,
+                        help="Declared schema inputs; defaults to crude_engine/schemas for the default MOPS XML.")
     args = parser.parse_args(argv)
+    if args.schemas is not None:
+        if not os.path.isdir(args.schemas):
+            raise SystemExit(f"schema directory does not exist: {args.schemas}")
+        schemas_dir = args.schemas
+    elif os.path.abspath(args.xml) == os.path.abspath(xml_schema_path):
+        schemas_dir = default_schemas_dir
+    else:
+        schemas_dir = None
     if not args.isolated:
         raise SystemExit("leftover batch_generate_MIB is not live law; pass --isolated --outdir /tmp/...")
     xml_schema_path = args.xml
