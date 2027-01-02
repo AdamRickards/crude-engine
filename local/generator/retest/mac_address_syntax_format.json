@@ -1,0 +1,1181 @@
+[
+  {
+    "feature": "bridge",
+    "method": "read_bridge",
+    "attr": "dot1dbasebridgeaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "bridge",
+    "wire": "dot1dbasebridgeaddress"
+  },
+  {
+    "feature": "bridge",
+    "method": "read_bridge",
+    "attr": "dot1dstaticaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "bridge",
+    "wire": "dot1dstaticaddress"
+  },
+  {
+    "feature": "bridge",
+    "method": "read_bridge",
+    "attr": "dot1dtpfdbaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "bridge",
+    "wire": "dot1dtpfdbaddress"
+  },
+  {
+    "feature": "bridge",
+    "method": "read_bridge",
+    "attr": "dot1dtpfdbport",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "bridge",
+    "wire": "dot1dtpfdbport"
+  },
+  {
+    "feature": "bridge",
+    "method": "read_bridge",
+    "attr": "dot1dtpfdbstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "bridge",
+    "wire": "dot1dtpfdbstatus"
+  },
+  {
+    "feature": "dhcps",
+    "method": "read_dhcps",
+    "attr": "hm2dhcpserverleaseclientmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dhcps",
+    "wire": "hm2dhcpserverleaseclientmacaddress"
+  },
+  {
+    "feature": "dhcps",
+    "method": "read_dhcps",
+    "attr": "hm2dhcpserverpoolmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dhcps",
+    "wire": "hm2dhcpserverpoolmacaddress"
+  },
+  {
+    "feature": "hirschmann-discovery-mgmt",
+    "method": "read_hirschmann-discovery-mgmt",
+    "attr": "hmmgmtdiscmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "hirschmann-discovery-mgmt",
+    "wire": "hmmgmtdiscmacaddr"
+  },
+  {
+    "feature": "iec-62439-3",
+    "method": "read_iec-62439-3",
+    "attr": "lremacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "iec-62439-3",
+    "wire": "lremacaddress"
+  },
+  {
+    "feature": "iec-62439-3",
+    "method": "read_iec-62439-3",
+    "attr": "lrenodesmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "iec-62439-3",
+    "wire": "lrenodesmacaddress"
+  },
+  {
+    "feature": "iec-62439-3",
+    "method": "read_iec-62439-3",
+    "attr": "lreproxynodemacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "iec-62439-3",
+    "wire": "lreproxynodemacaddress"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgebasebridgeaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgebasebridgeaddress"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgeportmmrplastpduorigin",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgeportmmrplastpduorigin"
+  },
+  {
+    "feature": "ieee8021-pae",
+    "method": "read_ieee8021-pae",
+    "attr": "dot1xauthlasteapolframesource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-pae",
+    "wire": "dot1xauthlasteapolframesource"
+  },
+  {
+    "feature": "ieee8021-pae",
+    "method": "read_ieee8021-pae",
+    "attr": "dot1xsupplasteapolframesource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-pae",
+    "wire": "dot1xsupplasteapolframesource"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeportmvrplastpduorigin",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeportmvrplastpduorigin"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgestaticmulticastaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgestaticmulticastaddress"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgestaticunicastaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgestaticunicastaddress"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgetpfdbaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgetpfdbaddress"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgetpfdbport",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgetpfdbport"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgetpfdbstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgetpfdbstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgetpgroupaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgetpgroupaddress"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgetpgroupegressports",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgetpgroupegressports"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgetpgrouplearnt",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgetpgrouplearnt"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xeapollastrxframesource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xeapollastrxframesource"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xpaeportvirtualportpeermac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xpaeportvirtualportpeermac"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "get_ip_source_guard_bindings",
+    "attr": "binding_mac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingmacaddr"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_binding",
+    "attr": "binding_mac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingmacaddr"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_port",
+    "attr": "binding_mac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingmacaddr"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2redundantcplpartner",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2redundantcplpartner"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2srmpartnermac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmpartnermac"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlractivesupervisormacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlractivesupervisormacaddress"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrgatewaystatusmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrgatewaystatusmacaddress"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrlastactivenodeport1macaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrlastactivenodeport1macaddress"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrlastactivenodeport2macaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrlastactivenodeport2macaddress"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrringparticipantsmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrringparticipantsmacaddress"
+  },
+  {
+    "feature": "lag",
+    "method": "read_lag",
+    "attr": "dot3adaggactorsystemid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lag",
+    "wire": "dot3adaggactorsystemid"
+  },
+  {
+    "feature": "lag",
+    "method": "read_lag",
+    "attr": "dot3adaggmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lag",
+    "wire": "dot3adaggmacaddress"
+  },
+  {
+    "feature": "lag",
+    "method": "read_lag",
+    "attr": "dot3adaggpartnersystemid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lag",
+    "wire": "dot3adaggpartnersystemid"
+  },
+  {
+    "feature": "lag",
+    "method": "read_lag",
+    "attr": "dot3adaggportactorsystemid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lag",
+    "wire": "dot3adaggportactorsystemid"
+  },
+  {
+    "feature": "lag",
+    "method": "read_lag",
+    "attr": "dot3adaggportpartneradminsystemid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lag",
+    "wire": "dot3adaggportpartneradminsystemid"
+  },
+  {
+    "feature": "lag",
+    "method": "read_lag",
+    "attr": "dot3adaggportpartneropersystemid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "lag",
+    "wire": "dot3adaggportpartneropersystemid"
+  },
+  {
+    "feature": "mac",
+    "method": "get_mac_address_table",
+    "attr": "interface",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qtpfdbport"
+  },
+  {
+    "feature": "mac",
+    "method": "get_mac_address_table",
+    "attr": "mac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qtpfdbaddress"
+  },
+  {
+    "feature": "mac",
+    "method": "get_mac_address_table",
+    "attr": "status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qtpfdbstatus"
+  },
+  {
+    "feature": "mac-notification",
+    "method": "read_mac-notification",
+    "attr": "hm2macnotifyinterfacemacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mac-notification",
+    "wire": "hm2macnotifyinterfacemacaddr"
+  },
+  {
+    "feature": "macsec",
+    "method": "read_macsec",
+    "attr": "hm2macsecmkasessionkayifmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "macsec",
+    "wire": "hm2macsecmkasessionkayifmacaddress"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netacdmac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netacdmac"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netlocaladminmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netlocaladminmacaddress"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netlocalburnedinmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netlocalburnedinmacaddr"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netmacacdconflictaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netmacacdconflictaddress"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netoobmgmtmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netoobmgmtmacaddress"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netoobusbmgmtdevicemacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netoobusbmgmtdevicemacaddress"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netoobusbmgmthostmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netoobusbmgmthostmacaddress"
+  },
+  {
+    "feature": "p-bridge",
+    "method": "read_p-bridge",
+    "attr": "dot1dportgmrplastpduorigin",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "p-bridge",
+    "wire": "dot1dportgmrplastpduorigin"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xauthhistoryresultmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xauthhistoryresultmacaddress"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientauthpaestate",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientauthpaestate"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientbackendstate",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientbackendstate"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientfilterid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientfilterid"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientmacaddress"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientsessiontime",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientsessiontime"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientsessiontimeout",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientsessiontimeout"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientterminationaction",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientterminationaction"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientusername",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientusername"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientvlanassigned",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientvlanassigned"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xclientvlanassignedreason",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xclientvlanassignedreason"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xinterface",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xinterface"
+  },
+  {
+    "feature": "platform-dot1x-advanced",
+    "method": "read_platform-dot1x-advanced",
+    "attr": "hm2agentdot1xlogicalport",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dot1x-advanced",
+    "wire": "hm2agentdot1xlogicalport"
+  },
+  {
+    "feature": "platform-msrp",
+    "method": "read_platform-msrp",
+    "attr": "hm2agentdot1qmsrpstreamdestmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-msrp",
+    "wire": "hm2agentdot1qmsrpstreamdestmacaddr"
+  },
+  {
+    "feature": "platform-msrp",
+    "method": "read_platform-msrp",
+    "attr": "hm2agentdot1qportmsrplastpduorigin",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-msrp",
+    "wire": "hm2agentdot1qportmsrplastpduorigin"
+  },
+  {
+    "feature": "platform-portsecurity",
+    "method": "read_platform-portsecurity",
+    "attr": "hm2agentportsecuritydynamicmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritydynamicmacaddress"
+  },
+  {
+    "feature": "platform-portsecurity",
+    "method": "read_platform-portsecurity",
+    "attr": "hm2agentportsecuritydynamicvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritydynamicvlanid"
+  },
+  {
+    "feature": "platform-portsecurity",
+    "method": "read_platform-portsecurity",
+    "attr": "hm2agentportsecuritystaticmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritystaticmacaddress"
+  },
+  {
+    "feature": "platform-portsecurity",
+    "method": "read_platform-portsecurity",
+    "attr": "hm2agentportsecuritystaticvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-portsecurity",
+    "wire": "hm2agentportsecuritystaticvlanid"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacruledestmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacruledestmacaddr"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacruledestmacmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacruledestmacmask"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacrulesrcmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacrulesrcmacaddr"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacrulesrcmacmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacrulesrcmacmask"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrulematchdstmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrulematchdstmacaddr"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrulematchdstmacmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrulematchdstmacmask"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrulematchsrcmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrulematchsrcmacaddr"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrulematchsrcmacmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrulematchsrcmacmask"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrulematchsenderipaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrulematchsenderipaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrulematchsendermacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrulematchsendermacaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrulerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrulerowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentdynamicdsbindingifindex",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentdynamicdsbindingifindex"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentdynamicdsbindingipaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentdynamicdsbindingipaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentdynamicdsbindingleaseremainingtime",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentdynamicdsbindingleaseremainingtime"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentdynamicdsbindingmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentdynamicdsbindingmacaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentdynamicdsbindingvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentdynamicdsbindingvlanid"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentdynamicipsgbindingmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentdynamicipsgbindingmacaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingifindex",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingifindex"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingipaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingipaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingmacaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingvlanid"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchconflictmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchconflictmacaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchlastconflictingmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchlastconflictingmacaddr"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchmfdbmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchmfdbmacaddress"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchmfdbsummaryforwardingportmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchmfdbsummaryforwardingportmask"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchmfdbsummarymacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchmfdbsummarymacaddress"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchmfdbsummaryvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchmfdbsummaryvlanid"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringaddress"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringdestportmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringdestportmask"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringsourceportmask",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringsourceportmask"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringvlanid"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvlanmacassociationmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvlanmacassociationmacaddress"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvoicevlandevicemacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvoicevlandevicemacaddress"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvoicevlaninterfacenum",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvoicevlaninterfacenum"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarplastalarmnewmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarplastalarmnewmacaddress"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarplastalarmoldmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarplastalarmoldmacaddress"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarplastverificationda",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarplastverificationda"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarplastverificationsa",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarplastverificationsa"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarplastverificationsha",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarplastverificationsha"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarplastverificationtha",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarplastverificationtha"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingdynamicmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingdynamicmacaddress"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingdynamicvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingdynamicvlanid"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingstaticmacaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingstaticmacaddress"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingstaticvlanid",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingstaticvlanid"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qportgvrplastpduorigin",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qportgvrplastpduorigin"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qstaticmulticastaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qstaticmulticastaddress"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qstaticunicastaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qstaticunicastaddress"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qtpgroupaddress",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qtpgroupaddress"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qtpgroupegressports",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qtpgroupegressports"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qtpgrouplearnt",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qtpgrouplearnt"
+  },
+  {
+    "feature": "ttdp",
+    "method": "read_ttdp",
+    "attr": "ttdpetbnmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ttdp",
+    "wire": "ttdpetbnmacaddr"
+  },
+  {
+    "feature": "ttdp",
+    "method": "read_ttdp",
+    "attr": "ttdpetbnvectormacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ttdp",
+    "wire": "ttdpetbnvectormacaddr"
+  },
+  {
+    "feature": "ttdp",
+    "method": "read_ttdp",
+    "attr": "ttdplocaletbnmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ttdp",
+    "wire": "ttdplocaletbnmacaddr"
+  },
+  {
+    "feature": "ttdp",
+    "method": "read_ttdp",
+    "attr": "ttdpneighbourmacaddr",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ttdp",
+    "wire": "ttdpneighbourmacaddr"
+  },
+  {
+    "feature": "vrrp",
+    "method": "get_vrrp_instances",
+    "attr": "virtual_mac",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpopervirtualmacaddr"
+  }
+]

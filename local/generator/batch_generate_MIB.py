@@ -231,6 +231,16 @@ def build_lookup_tables(root):
         syn = tc.find('Syntax')
         if not name or syn is None:
             continue
+        if name == "MacAddress":
+            rng = syn.find('Range')
+            size_ok = rng is None or (
+                rng.get('value') == "6" and rng.get('upperValue') in (None, "", "6")
+            )
+            if syn.get("name", "") != "OCTET STRING" or not size_ok:
+                raise ValueError(
+                    "mac_address_syntax_format refused: MacAddress TC must be OCTET STRING (SIZE (6)), "
+                    f"got {syn.get('name', '')!r}" + (f" size {rng.attrib}" if rng is not None else "")
+                )
         info = {"syntax": syn.get("name", ""), "bit_map": {}}
         for enum in syn.findall('Enumeration'):
             try:
@@ -318,6 +328,14 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
         found_meta["oid"] = full_oid
         syntax_node = target_obj.find('Syntax')
         found_meta["syntax"] = syntax_node.get('name') if syntax_node is not None else "Unknown"
+        # Named rule: mac_address_syntax_format. Use the MIB itself, not master metadata.
+        found_meta["mib_syntax"] = found_meta["syntax"]
+        if found_meta["is_table"] and found_meta["index_field"]:
+            key_obj = obj_by_name.get(found_meta["index_field"])
+            if key_obj is not None:
+                key_syntax = key_obj.find('Syntax')
+                if key_syntax is not None and key_syntax.get('name') == "MacAddress":
+                    found_meta["snmp_key_format"] = "mac"
         # Extract real <Range> from MIB XML (e.g. <Range value="1" upperValue="4"/>)
         if syntax_node is not None:
             range_node = syntax_node.find('Range')
@@ -433,6 +451,25 @@ def process_captured_pages():
                     raise ValueError(
                         f"sysuptime_timeticks_to_seconds_math refused: sysUpTime syntax is {syntax!r}, MIB defines TimeTicks"
                     )
+                if clean_name in ("sflowcpdatasource", "sflowfsdatasource"):
+                    ds_base = syntax
+                    ds_seen = set()
+                    while ds_base in tc_by_name and ds_base != "OBJECT IDENTIFIER" and ds_base not in ds_seen:
+                        ds_seen.add(ds_base)
+                        ds_base = tc_by_name[ds_base].get("syntax", "")
+                    # The SNMP key is rendered as dotted text only for an OBJECT IDENTIFIER.
+                    if syntax not in ("SFlowDataSource", "DataSource", "OBJECT IDENTIFIER") or (
+                        ds_base != "OBJECT IDENTIFIER" and syntax in tc_by_name
+                    ):
+                        raise ValueError(
+                            f"sflow_datasource_key_tag_crude_text refused: {attr_name} syntax is {syntax!r}, expected an OBJECT IDENTIFIER data source"
+                        )
+                    snmp_read["key_tag"] = "crude_text"
+                # mac_address_syntax_format: MacAddress is a six-octet address (DISPLAY-HINT "1x:").
+                if meta.get("snmp_key_format"):
+                    snmp_read["key_format"] = meta["snmp_key_format"]
+                if meta.get("mib_syntax") == "MacAddress":
+                    snmp_read["value_format"] = "mac"
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS

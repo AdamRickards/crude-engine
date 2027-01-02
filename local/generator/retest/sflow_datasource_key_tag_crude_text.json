@@ -1,0 +1,74 @@
+[
+  {
+    "feature": "sflow",
+    "method": "get_sflow_poller",
+    "attr": "poller_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_sampler",
+    "attr": "sampler_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "poller_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "sampler_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "poller_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "sampler_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "poller_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "sampler_datasource",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  }
+]
