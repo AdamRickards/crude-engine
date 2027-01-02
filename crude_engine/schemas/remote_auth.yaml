@@ -50,7 +50,7 @@ methods:
     index_key: radius_index
     required: [address]
     defaults:
-      radius_addr_type: 1
+      radius_addr_type: ipv4
       radius_port: 1812
   delete_radius_server:
     type: delete
@@ -62,7 +62,7 @@ methods:
     index_key: ldap_index
     required: [ldap_address]
     defaults:
-      ldap_addr_type: 1
+      ldap_addr_type: ipv4
       ldap_port: 636
   delete_ldap_server:
     type: delete
@@ -73,12 +73,12 @@ methods:
     row_status: tacacs_row_status
     required: [tacacs_address]
     defaults:
-      tacacs_addr_type: 1
+      tacacs_addr_type: ipv4
   delete_tacacs_server:
     type: delete
     row_status: tacacs_row_status
     defaults:
-      tacacs_addr_type: 1
+      tacacs_addr_type: ipv4
 attributes:
   # --- Scalars ---
   radius_enabled:

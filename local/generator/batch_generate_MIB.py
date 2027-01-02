@@ -159,6 +159,15 @@ def build_enum_value_map(syntax, stype, enumerations=None, tc_info=None):
         pairs = list(tc_info["enumerations"])
     if not pairs:
         return None
+    # Signalled error: MIB enum codes are integers and unique within one enum.
+    codes = [v for v, _ in pairs]
+    for v in codes:
+        try:
+            int(v)
+        except ValueError:
+            raise ValueError(f"mib_enum_label_value_map refused: non-integer enum code {v!r} in {s}")
+    if len(codes) != len(set(codes)):
+        raise ValueError(f"mib_enum_label_value_map refused: duplicate enum code in {s}")
     if len(pairs) == 2:
         low = {n.lower() for _, n in pairs}
         if frozenset(low) in TWO_VALUE_ENUM_TO_BOOL_POSITIVE_TRUE:
