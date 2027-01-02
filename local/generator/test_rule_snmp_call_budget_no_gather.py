@@ -31,8 +31,29 @@ def _build_xml():
     return root
 
 
+def _emit(tmp, call_budget):
+    xml_path = os.path.join(tmp, "mib.xml")
+    ET.ElementTree(_build_xml()).write(xml_path, encoding="utf-8")
+    out = os.path.join(tmp, "out")
+    os.mkdir(out)
+    res = subprocess.run(
+        [sys.executable, GENERATOR, "--isolated", "--outdir", out,
+         "--xml", xml_path, "--call-budget", call_budget,
+         "--overrides", os.path.join(tmp, "none.yaml"),
+         "--master", os.path.join(tmp, "none.md")],
+        capture_output=True, text=True,
+    )
+    doc = None
+    path = os.path.join(out, "devmgmt.yaml")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh)
+    return res, doc
+
+
 class TestSnmpCallBudgetNoGather(unittest.TestCase):
     def test_declared_input_has_19_entries_with_method_and_evidence(self):
+        """Claim: the declared call_budget.yaml input names rule snmp_call_budget_no_gather and lists 19 no_gather entries, each with attribute, method and evidence."""
         with open(CALL_BUDGET, "r", encoding="utf-8") as fh:
             data = yaml.safe_load(fh)
         self.assertEqual(data["rule"], "snmp_call_budget_no_gather")
@@ -44,6 +65,7 @@ class TestSnmpCallBudgetNoGather(unittest.TestCase):
             self.assertTrue(item.get("evidence"))
 
     def test_no_gather_moves_snmp_read_to_write_and_keeps_mops(self):
+        """Claim: a declared no_gather attribute emits sources.snmp.write with its OID and no sources.snmp.read, and keeps sources.mops.read."""
         with tempfile.TemporaryDirectory(prefix="call-budget-test-") as tmp:
             xml_path = os.path.join(tmp, "mib.xml")
             ET.ElementTree(_build_xml()).write(xml_path, encoding="utf-8")
@@ -69,6 +91,27 @@ class TestSnmpCallBudgetNoGather(unittest.TestCase):
         normal = doc["attributes"]["hm2ifacenormalleaf"]["sources"]["snmp"]
         self.assertIn("read", normal)
         self.assertNotIn("write", normal)
+
+    def test_non_budgeted_sibling_keeps_snmp_read(self):
+        """Guard: an attribute not listed in call_budget.yaml keeps sources.snmp.read and gets no sources.snmp.write."""
+        with tempfile.TemporaryDirectory(prefix="call-budget-test-") as tmp:
+            res, doc = _emit(tmp, CALL_BUDGET)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        normal = doc["attributes"]["hm2ifacenormalleaf"]["sources"]["snmp"]
+        self.assertIn("read", normal)
+        self.assertNotIn("write", normal)
+
+    def test_ifnt_entry_without_evidence_is_flagged(self):
+        """Ifn't: a declared no_gather entry without evidence is refused; the generator exits non-zero with 'snmp_call_budget_no_gather refused'."""
+        with tempfile.TemporaryDirectory(prefix="call-budget-test-") as tmp:
+            bad = os.path.join(tmp, "bad_budget.yaml")
+            with open(bad, "w", encoding="utf-8") as fh:
+                yaml.safe_dump({"rule": "snmp_call_budget_no_gather", "no_gather": [
+                    {"attribute": "hm2ifacecablecrossing", "method": "get_interfaces"}]},
+                    fh)
+            res, _ = _emit(tmp, bad)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("snmp_call_budget_no_gather refused", res.stderr)
 
 
 if __name__ == "__main__":

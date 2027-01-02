@@ -44,7 +44,14 @@ def load_call_budget():
     if not os.path.exists(call_budget_path): return set()
     with open(call_budget_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
-    return {str(item["attribute"]).strip().lower() for item in (data.get("no_gather") or []) if isinstance(item, dict) and item.get("attribute")}
+    items = data.get("no_gather") or []
+    # Signalled error: every declared no_gather entry must name its attribute, method and evidence.
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or not all(item.get(k) for k in ("attribute", "method", "evidence")):
+            raise ValueError(
+                f"snmp_call_budget_no_gather refused: no_gather entry {i} must declare attribute, method and evidence"
+            )
+    return {str(item["attribute"]).strip().lower() for item in items}
 
 def load_master_meta():
     meta_db = {}
