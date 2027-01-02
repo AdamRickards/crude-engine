@@ -570,9 +570,22 @@ class SNMPDriver(BaseDriver):
                 else:
                     val = walked_value
 
+            except transforms.ConversionError:
+                raise
             except ValueError as e:
-                logger.debug("RFC INDEX skip suffix '%s': %s", suffix, e)
-                continue
+                expected = ", ".join(
+                    f"{f.get('name')}:{f.get('type', 'integer')}"
+                    + (f"[{f.get('size')}]" if f.get("size") is not None else "")
+                    for f in index_fields
+                )
+                raise transforms.ConversionError(
+                    "rfc_index",
+                    "egress",
+                    suffix,
+                    f"OID suffix matching INDEX ({expected})",
+                    field=source.get("oid"),
+                    reason=str(e),
+                ) from e
 
             result[key] = self._apply_pipeline(val, source, tag, value_maps)
 

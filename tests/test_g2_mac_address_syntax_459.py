@@ -118,7 +118,7 @@ def test_compound_walk_formats_mac_component_when_key_field_absent():
 
 
 def test_compound_walk_mac_component_rejects_short_suffix():
-    """Ifn't: a compound suffix too short for its MAC component is not returned as a row."""
+    """Ifn't: a compound suffix too short for its MAC component raises ConversionError naming the OID and INDEX shape."""
     source = {
         "oid": "1.2.3",
         "method": "walk",
@@ -131,8 +131,10 @@ def test_compound_walk_mac_component_rejects_short_suffix():
         "key_format": "mac",
         "value_format": "mac",
     }
-    out = _snmp("a", source, "MacAddress", "string", walks={"1.2.3": {"1.7.100.96": "1"}})
-    assert out["a"] == {}
+    with pytest.raises(ConversionError, match="rfc_index") as exc:
+        _snmp("a", source, "MacAddress", "string", walks={"1.2.3": {"1.7.100.96": "1"}})
+    assert "1.2.3" in str(exc.value)
+    assert "INDEX" in str(exc.value)
 
 
 def _mops_fdb(address, attrs=("dot1dtpfdbaddress", "dot1dtpfdbport")):
