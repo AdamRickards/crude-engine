@@ -41,10 +41,6 @@ attributes:
   config_source:
     wire: hm2dnsclientconfigsource
     source: dns
-    value_map:
-      '1': user
-      '2': mgmt-dhcp
-      '3': provider
   domain_name:
     wire: hm2dnsclientdefaultdomainname
     source: dns

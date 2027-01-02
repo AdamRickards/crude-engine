@@ -29,11 +29,6 @@ attributes:
   active:
     wire: hm2fmprofileactive
     source: filemgmt
-    value_map:
-      '1': true
-      '2': false
-      '[x]': true
-      '[ ]': false
   fingerprint:
     wire: hm2fmprofilefingerprint
     source: filemgmt

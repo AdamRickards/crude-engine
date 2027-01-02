@@ -43,16 +43,9 @@ attributes:
   operation:
     wire: hm2mrprowstatus
     source: l2redundancy
-    value_map:
-      '1': true
-      '2': false
   role:
     wire: hm2mrproleadminstate
     source: l2redundancy
-    value_map:
-      '1': client
-      '2': manager
-      '3': undefined
   vlan:
     wire: hm2mrpvlanid
     source: l2redundancy
@@ -67,34 +60,15 @@ attributes:
   ring_port1_state:
     wire: hm2mrpringport1operstate
     source: l2redundancy
-    value_map:
-      '1': disabled
-      '2': blocked
-      '3': forwarding
-      '4': notConnected
   ring_port2_state:
     wire: hm2mrpringport2operstate
     source: l2redundancy
-    value_map:
-      '1': disabled
-      '2': blocked
-      '3': forwarding
-      '4': notConnected
   ring_state:
     wire: hm2mrpringoperstate
     source: l2redundancy
-    value_map:
-      '1': open
-      '2': closed
-      '3': undefined
   recovery_delay:
     wire: hm2mrprecoverydelay
     source: l2redundancy
-    value_map:
-      '1': 500ms
-      '2': 200ms
-      '3': 30ms
-      '4': 10ms
   advanced_mode:
     wire: hm2mrpfastmrp
     source: l2redundancy

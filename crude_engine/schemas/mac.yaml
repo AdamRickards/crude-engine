@@ -24,9 +24,3 @@ attributes:
   status:
     wire: dot1qtpfdbstatus
     source: q-bridge
-    value_map:
-      '1': other
-      '2': invalid
-      '3': learned
-      '4': self
-      '5': mgmt

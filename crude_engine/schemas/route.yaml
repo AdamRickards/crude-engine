@@ -27,14 +27,6 @@ attributes:
   protocol:
     wire: inetcidrrouteproto
     source: ip-forward
-    value_map:
-      "1": "other"
-      "2": "local"
-      "3": "netmgmt"
-      "4": "icmp"
-      "8": "rip"
-      "13": "ospf"
-      "14": "bgp"
   preference:
     wire: inetcidrroutemetric1
     source: ip-forward

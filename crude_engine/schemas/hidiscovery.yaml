@@ -18,9 +18,6 @@ attributes:
   mode:
     wire: hm2nethidiscoverymode
     source: netconfig
-    value_map:
-      '1': readWrite
-      '2': readOnly
   relay_enabled:
     wire: hm2nethidiscoveryrelay
     source: netconfig

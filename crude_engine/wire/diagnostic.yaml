@@ -1,6 +1,77 @@
 version: 2.6.0
 feature: diagnostic
 value_maps:
+  hm2devsecoperstate_mib:
+    '1': noerror
+    '2': error
+  hm2devsecstatustrapcause_mib:
+    '1': "none"
+    '10': password-change
+    '11': password-min-length
+    '12': password-policy-not-configured
+    '13': password-policy-inactive
+    '14': telnet-enabled
+    '15': http-enabled
+    '16': snmp-unsecure
+    '17': sysmon-enabled
+    '18': ext-nvm-update-enabled
+    '19': no-link
+    '20': hidisc-enabled
+    '21': ext-nvm-config-load-unsecure
+    '22': iec61850-mms-enabled
+    '23': https-certificate-warning
+    '24': modbus-tcp-enabled
+    '25': ethernet-ip-enabled
+    '26': profinet-io-enabled
+    '29': pml-disabled
+    '31': secure-boot-disabled
+    '32': dev-mode-enabled
+  hm2sigconmode_mib:
+    '1': manual
+    '2': monitor
+    '3': deviceState
+    '4': deviceSecurity
+    '5': deviceStateAndSecurity
+  hm2sigconoperstate_mib:
+    '1': open
+    '2': closed
+  hm2devmonoperstate_mib:
+    '1': noerror
+    '2': error
+  hm2devmontrapcause_mib:
+    '1': "none"
+    '2': power-supply
+    '3': link-failure
+    '4': temperature
+    '5': fan-failure
+    '6': module-removal
+    '7': ext-nvm-removal
+    '8': ext-nvm-not-in-sync
+    '9': ring-redundancy
+    '28': humidity
+    '30': stp-port-blocked
+  hm2devsectrapcause_mib:
+    '1': "none"
+    '10': password-change
+    '11': password-min-length
+    '12': password-policy-not-configured
+    '13': password-policy-inactive
+    '14': telnet-enabled
+    '15': http-enabled
+    '16': snmp-unsecure
+    '17': sysmon-enabled
+    '18': ext-nvm-update-enabled
+    '19': no-link
+    '20': hidisc-enabled
+    '21': ext-nvm-config-load-unsecure
+    '22': iec61850-mms-enabled
+    '23': https-certificate-warning
+    '24': modbus-tcp-enabled
+    '25': ethernet-ip-enabled
+    '26': profinet-io-enabled
+    '29': pml-disabled
+    '31': secure-boot-disabled
+    '32': dev-mode-enabled
   # SSH show signal-contact N all Mode → schema mode (#293 Rank1 / archive + 1.17 _SC_CLI_MODE).
   sigcon_cli_mode:
     manual: manual
@@ -498,10 +569,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2devmonoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.2.1.1.5
           method: walk
       mops:
+        value_map: hm2devmonoperstate_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2DevMonCommonEntry
@@ -922,10 +995,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2devmontrapcause_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.2.1.1.3
           method: walk
       mops:
+        value_map: hm2devmontrapcause_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2DevMonCommonEntry
@@ -1012,10 +1087,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2devsecoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.3.1.4
           method: get
       mops:
+        value_map: hm2devsecoperstate_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2DevSecConfigGroup
@@ -1489,10 +1566,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2devsecstatustrapcause_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.3.10.1.3
           method: walk
       mops:
+        value_map: hm2devsecstatustrapcause_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2DevSecStatusEntry
@@ -1542,10 +1621,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2devsectrapcause_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.3.1.2
           method: get
       mops:
+        value_map: hm2devsectrapcause_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2DevSecConfigGroup
@@ -3339,10 +3420,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2sigconmode_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.1.1.1.5
           method: walk
       mops:
+        value_map: hm2sigconmode_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2SigConCommonEntry
@@ -3389,10 +3472,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2sigconoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.22.1.3.1.1.1.6
           method: walk
       mops:
+        value_map: hm2sigconoperstate_mib
         read:
           mib: HM2-DIAGNOSTIC-MIB
           table: hm2SigConCommonEntry

@@ -55,30 +55,15 @@ attributes:
   enabled:
     wire: hm2srmglobaladminstate
     source: l2redundancy
-    value_map:
-      '1': true
-      '2': false
   oper_enabled:
     wire: hm2srmconfigoperstate
     source: l2redundancy
-    value_map:
-      '1': true
-      '2': false
   admin_state:
     wire: hm2srmadminstate
     source: l2redundancy
-    value_map:
-      '1': manager
-      '2': redundantManager
-      '3': singleManager
   oper_state:
     wire: hm2srmoperstate
     source: l2redundancy
-    value_map:
-      '1': manager
-      '2': redundantManager
-      '3': singleManager
-      '4': disabled
   vlan:
     wire: hm2srmvlanid
     source: l2redundancy
@@ -95,24 +80,12 @@ attributes:
   sub_ring_port_state:
     wire: hm2srmsubringportoperstate
     source: l2redundancy
-    value_map:
-      '1': disabled
-      '2': blocked
-      '3': forwarding
-      '4': not-connected
   sub_ring_state:
     wire: hm2srmsubringoperstate
     source: l2redundancy
-    value_map:
-      '1': undefined
-      '2': open
-      '3': closed
   redundancy:
     wire: hm2srmredundancyoperstate
     source: l2redundancy
-    value_map:
-      '1': true
-      '2': false
   srm_status:
     wire: hm2srmrowstatus
     source: l2redundancy

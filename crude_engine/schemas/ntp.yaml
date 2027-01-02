@@ -99,12 +99,6 @@ attributes:
   server_oper_status:
     wire: hm2sntpclientserverstatus
     source: timesync
-    value_map:
-      '1': other
-      '2': success
-      '3': requestTimedOut
-      '4': badDateEncoded
-      '5': versionNotSupported
   server_row_status:
     wire: hm2sntpclientserverrowstatus
     source: timesync
@@ -114,14 +108,6 @@ attributes:
     wire: hm2sntpclientserveraddr
     source: timesync
   synchronized:
-    wire: hm2sntpclientserverstatus
-    source: timesync
-    value_map:
-      '1': false
-      '2': true
-      'other': false
-      'synchronized': true
-      '': false
-      '3': false
-      '4': false
-      '5': false
+    compute:
+      from: [server_oper_status]
+      expr: "server_oper_status in ('success', 'synchronized')"

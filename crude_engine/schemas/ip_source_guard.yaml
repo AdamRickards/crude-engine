@@ -58,8 +58,6 @@ attributes:
   binding_active:
     wire: hm2agentstaticipsgbindingrowstatus
     source: platform-switching
-    value_map:
-      '1': true
   binding_hw_status:
     wire: hm2agentstaticipsgbindinghwstatus
     source: platform-switching

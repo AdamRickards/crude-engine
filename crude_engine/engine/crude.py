@@ -863,14 +863,108 @@ def crude_address(val, ctx=None, encoding=None):
     _reject("crude_address", direction, val, spec["wire_domain"], ctx)
 
 
+
+def value_map_duplicates(vmap):
+    """Return {target_key: [source_keys]} for any non-bijective targets in vmap (excluding 'default')."""
+    seen = {}
+    for k, v in vmap.items():
+        if k == "default":
+            continue
+        hv = tuple(v) if isinstance(v, list) else v
+        tkey = (type(v) is bool, hv)
+        seen.setdefault(tkey, []).append(str(k))
+    return {tkey[1]: keys for tkey, keys in seen.items() if len(keys) > 1}
+
+
+def is_value_map_bijective(vmap):
+    """True iff vmap is a non-empty dict with no 'default' fallback and no duplicate target values."""
+    if not isinstance(vmap, dict) or not vmap or "default" in vmap:
+        return False
+    return not value_map_duplicates(vmap)
+
+
+def _record_value_map(ctx, map_name, direction, field, val, out=None, error=None):
+    trace = (ctx or {}).get("_trace")
+    if trace is None:
+        return
+    ev = {
+        "gate": 2,
+        "check": "value_map",
+        "map": map_name or "inline",
+        "direction": direction,
+        "field": field,
+        "input": "[REDACTED]" if is_secret_field(field) else val,
+        "result": "fail" if error is not None else "pass",
+    }
+    if error is not None:
+        ev["error"] = str(error)
+    else:
+        ev["output"] = "[REDACTED]" if is_secret_field(field) else out
+    trace.append(ev)
+
+
+def apply_value_map(val, vmap, direction="egress", ctx=None, map_name="", strict=True):
+    """Strict bidirectional per-protocol value_map lookup with Gate 2 trace."""
+    conv_name = f"value_map:{map_name}" if map_name else "value_map"
+    field = (ctx or {}).get("_field")
+    if not isinstance(vmap, dict) or not vmap:
+        err = ConversionError(conv_name, direction, val, "non-empty value_map", field=field)
+        _record_value_map(ctx, map_name, direction, field, val, error=err)
+        raise err
+
+    if direction == "ingress":
+        dups = value_map_duplicates(vmap)
+        if dups or "default" in vmap:
+            err = ConversionError(conv_name, direction, val, "bijective value_map", field=field,
+                                  reason="non-bijective value_map cannot be reversed")
+            _record_value_map(ctx, map_name, direction, field, val, error=err)
+            raise err
+        for k, v in vmap.items():
+            if (type(val) is bool) == (type(v) is bool) and val == v:
+                _record_value_map(ctx, map_name, direction, field, val, out=k)
+                return k
+        expected = f"value in {list(vmap.values())}"
+        err = ConversionError(conv_name, direction, val, expected, field=field)
+        _record_value_map(ctx, map_name, direction, field, val, error=err)
+        raise err
+
+    sval = str(val)
+    if sval in vmap and sval != "default":
+        out = vmap[sval]
+        _record_value_map(ctx, map_name, direction, field, val, out=out)
+        return out
+    if isinstance(val, str):
+        stripped = val.strip()
+        if stripped in vmap and stripped != "default":
+            out = vmap[stripped]
+            _record_value_map(ctx, map_name, direction, field, val, out=out)
+            return out
+    if "default" in vmap:
+        out = vmap["default"]
+        _record_value_map(ctx, map_name, direction, field, val, out=out)
+        return out
+    if not strict:
+        _record_value_map(ctx, map_name, direction, field, val, out=val)
+        return val
+    expected = f"wire key in {sorted(k for k in vmap.keys() if k != 'default')}"
+    err = ConversionError(conv_name, direction, val, expected, field=field)
+    _record_value_map(ctx, map_name, direction, field, val, error=err)
+    raise err
+
+
 def crude_enum(val, ctx=None):
     """Strict bidirectional enum: wire key <-> named string via value_map."""
     direction = (ctx or {}).get("_direction", "egress")
     spec = CONVERTER_DOMAINS["crude_enum"]
     hints = ctx or {}
-    map_name = hints.get("map", "")
     vmaps = hints.get("_value_maps", {})
-    vmap = vmaps.get(map_name, {}) if map_name else {}
+    map_spec = hints.get("map") or hints.get("value_map") or ""
+    if isinstance(map_spec, dict):
+        vmap = map_spec
+    elif isinstance(map_spec, str) and map_spec:
+        vmap = vmaps.get(map_spec, {})
+    else:
+        vmap = {}
 
     if isinstance(val, bool) or val is None or isinstance(val, (float, list, dict, bytes, bytearray)):
         expected = spec["user_domain"] if direction == "ingress" else spec["wire_domain"]
@@ -880,6 +974,9 @@ def crude_enum(val, ctx=None):
         if vmap:
             if not isinstance(val, str):
                 _reject("crude_enum", direction, val, f"enum name in {sorted(set(vmap.values()))}", ctx)
+            if not is_value_map_bijective(vmap):
+                _reject("crude_enum", direction, val, "bijective value_map", ctx,
+                        "non-bijective value_map cannot be reversed")
             reverse = {v: k for k, v in vmap.items()}
             if val not in reverse:
                 _reject("crude_enum", direction, val, f"enum name in {sorted(reverse.keys())}", ctx)
@@ -1077,11 +1174,10 @@ def resolve(tag, val, ctx=None, value_maps=None):
         return out
     if value_maps and tag in value_maps:
         vmap = value_maps[tag]
-        key = str(val)
-        if key in vmap:
-            return vmap[key]
-        if "default" in vmap:
-            return vmap["default"]
+        direction = (ctx or {}).get("_direction", "egress")
+        strict = not bool((ctx or {}).get("partial", False))
+        return apply_value_map(val, vmap, direction=direction, ctx=ctx,
+                               map_name=tag, strict=strict)
     return val
 
 

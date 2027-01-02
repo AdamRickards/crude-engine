@@ -49,15 +49,10 @@ attributes:
   mode:
     wire: hm2agentportsecurityoperationmode
     source: platform-portsecurity
-    value_map:
-      '1': mac-based
-      '2': ip-based
   auto_disable_enabled:
     wire: hm2autodisablereasonoperation
     source: devmgmt
     index_filter: mac-based-port-security
-    value_map:
-      '7': mac-based-port-security
   # --- Per-port table (keyed by ifIndex, remapped to port name via key_map) ---
   enabled:
     wire: hm2agentportsecuritymode

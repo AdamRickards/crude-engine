@@ -192,13 +192,13 @@ attributes:
   hm2agentdaiifratelimit:
     sources:
       ssh:
-        read: {command: "show ip arp-inspection interfaces", parser: table, key_column: 0, column: 3, tag: value_map, map: dai_rate_limit_ssh}
+        read: {command: "show ip arp-inspection interfaces", parser: table, key_column: 0, column: 3, tag: value_map, map: dai_rate_limit_ssh, partial: true}
         write: {command: "ip arp-inspection limit {value}", level: config_interface}
 
   hm2agentdaiifburstinterval:
     sources:
       ssh:
-        read: {command: "show ip arp-inspection interfaces", parser: table, key_column: 0, column: 4, tag: value_map, map: dai_burst_interval_ssh}
+        read: {command: "show ip arp-inspection interfaces", parser: table, key_column: 0, column: 4, tag: value_map, map: dai_burst_interval_ssh, partial: true}
 
   # DHCP Snooping: show ip dhcp-snooping global / interfaces
   hm2agentdhcpsnoopingadminmode:
@@ -217,7 +217,7 @@ attributes:
     type: string
     sources:
       ssh:
-        read: {command: "show ip dhcp-snooping global", field: "Bindings Database Location", tag: value_map, map: dhcp_snooping_db_location}
+        read: {command: "show ip dhcp-snooping global", field: "Bindings Database Location", tag: value_map, map: dhcp_snooping_db_location, partial: true}
         write: {command: "ip dhcp-snooping database storage {value}", level: config}
 
   hm2agentdhcpsnoopingiftrustenable:
@@ -273,5 +273,5 @@ attributes:
   hm2agentkeepaliveportlastloopdetectedtime:
     sources:
       ssh:
-        read: {command: "show loop-protection interface", parser: table, key_column: 0, column: -1, tag: value_map, map: keepalive_epoch_zero_ssh}
+        read: {command: "show loop-protection interface", parser: table, key_column: 0, column: -1, tag: value_map, map: keepalive_epoch_zero_ssh, partial: true}
 

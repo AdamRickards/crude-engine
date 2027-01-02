@@ -91,20 +91,9 @@ attributes:
   oper_status:
     wire: ifoperstatus
     source: if
-    value_map:
-      '1': up
-      '2': down
-      '3': testing
-      '4': unknown
-      '5': dormant
-      '6': not_present
-      '7': lower_layer_down
   admin_status:
     wire: ifadminstatus
     source: if
-    value_map:
-      '1': enabled
-      '2': disabled
   alias:
     wire: ifalias
     source: if
@@ -121,15 +110,9 @@ attributes:
   autoneg_enabled:
     wire: ifmauautonegadminstatus
     source: mau
-    value_map:
-      '1': true
-      '2': false
   autoneg_supported:
     wire: ifmauautonegsupported
     source: mau
-    value_map:
-      '1': true
-      '2': false
   media_type:
     wire: ifmaumediaavailable
     source: mau
@@ -140,22 +123,12 @@ attributes:
   cable_crossing:
     wire: hm2ifacecablecrossing
     source: devmgmt
-    value_map:
-      '1': mdi
-      '2': mdix
-      '3': auto
-      '4': unsupported
   power_state:
     wire: hm2ifacepowerstate
     source: devmgmt
   power_save:
     wire: hm2ifaceautopowerdown
     source: devmgmt
-    value_map:
-      '1': disabled
-      '2': no_power_save
-      '3': auto_power_down
-      '4': unsupported
   # HM2-DIAGNOSTIC-MIB — port signaling (blink LED)
   signal:
     wire: hm2ledportsignaling

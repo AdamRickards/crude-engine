@@ -2,6 +2,11 @@ version: "2.6.0"
 feature: q-bridge-ssh
 description: "SSH CLI sources for VLAN — hand-authored"
 
+value_maps:
+  acceptable_frame_types_ssh:
+    'admit all': admitAll
+    vlanonly: admitOnlyVlanTagged
+
 attributes:
   dot1qvlanindex:
     sources:
@@ -27,7 +32,7 @@ attributes:
     type: string
     sources:
       ssh:
-        read: {command: "show vlan port", parser: table, column: 2, key_column: 0}
+        read: {command: "show vlan port", parser: table, column: 2, key_column: 0, value_map: acceptable_frame_types_ssh}
 
   # MAC address table
   dot1qtpfdbaddress:

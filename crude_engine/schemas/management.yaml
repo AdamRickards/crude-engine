@@ -43,10 +43,6 @@ attributes:
   protocol:
     wire: hm2netconfigprotocol
     source: netconfig
-    value_map:
-      '1': static
-      '2': bootp
-      '3': dhcp
   # Management reply priorities (get/set_management_priority)
   dot1p:
     wire: hm2netvlanpriority

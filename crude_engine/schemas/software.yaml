@@ -51,17 +51,9 @@ attributes:
   image_location:
     wire: hm2devmgmtswfilelocation
     source: devmgmt
-    value_map:
-      '1': ram
-      '2': flash
-      '3': sd-card
   image_type:
     wire: hm2devmgmtswfiletype
     source: devmgmt
-    value_map:
-      '1': firmware
-      '2': applet
-      '3': logic
   image_major:
     wire: hm2devmgmtswmajorrelnum
     source: devmgmt

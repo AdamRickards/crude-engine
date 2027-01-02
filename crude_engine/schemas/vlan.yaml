@@ -109,11 +109,6 @@ attributes:
   acceptable_frame_types:
     wire: dot1qportacceptableframetypes
     source: q-bridge
-    value_map:
-      '1': admitAll
-      '2': admitOnlyVlanTagged
-      'admit all': admitAll
-      vlanonly: admitOnlyVlanTagged
   vlan_status:
     wire: dot1qvlanstaticrowstatus
     source: q-bridge
