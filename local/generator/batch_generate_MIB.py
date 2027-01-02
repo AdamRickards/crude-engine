@@ -184,12 +184,19 @@ def build_lookup_tables(root):
                 iv_implied = iv.get('implied', '').lower() == 'true'
                 # Look up syntax of the index column
                 iv_syntax = ''
+                iv_fixed_size = None
                 iv_obj = obj_by_name.get(iv_name)
                 if iv_obj is not None:
                     iv_sn = iv_obj.find('Syntax')
                     if iv_sn is not None:
                         iv_syntax = iv_sn.get('name', '')
-                idx_detail.append({'name': iv_name, 'implied': iv_implied, 'syntax': iv_syntax})
+                        rng = iv_sn.find('Range')
+                        if iv_syntax == 'OCTET STRING' and rng is not None and rng.get('value') and not rng.get('upperValue'):
+                            try:
+                                iv_fixed_size = int(rng.get('value'))
+                            except ValueError:
+                                pass
+                idx_detail.append({'name': iv_name, 'implied': iv_implied, 'syntax': iv_syntax, 'fixed_size': iv_fixed_size})
             if idx_detail:
                 index_meta[entry_name] = idx_detail
 
@@ -231,6 +238,34 @@ def build_lookup_tables(root):
         tc_by_name[name] = info
 
     return obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name
+
+
+def _snmp_index_field_spec(d):
+    syn = d.get('syntax', '')
+    if syn == 'MacAddress':
+        return {"name": d['name'], "type": "fixed_string", "size": 6}
+    if d.get('fixed_size'):
+        return {"name": d['name'], "type": "fixed_string", "size": d['fixed_size']}
+    if syn in ('OCTET STRING', 'InetAddress', 'SnmpAdminString', 'DisplayString', 'OBJECT IDENTIFIER', 'PhysAddress', 'TAddress'):
+        return {"name": d['name'], "type": "octet_string"}
+    return {"name": d['name'], "type": "integer"}
+
+def _find_accessible_sibling(entry_name, obj_by_name):
+    cands = []
+    for oname, o in obj_by_name.items():
+        if o.get('Parent') != entry_name:
+            continue
+        acc = (o.get('access') or '').lower().replace(' ', '-')
+        if acc in ('read-only', 'read-write', 'read-create'):
+            try:
+                oid_num = int(o.get('OID', '999999'))
+            except ValueError:
+                oid_num = 999999
+            cands.append((oid_num, oname))
+    if not cands:
+        return None
+    cands.sort()
+    return cands[0][1]
 
 def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name=None):
     tc_by_name = tc_by_name or {}
@@ -316,6 +351,11 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
                     # Fixed-size OCTET STRING: <Range value="8"/> (not useful for integer validation)
                     pass
         mib_access = target_obj.get('access', 'read-only').lower().replace(' ', '-')
+        found_meta["mib_access"] = mib_access
+        found_meta["parent_entry"] = parent_name
+        if parent_name in index_meta and target_name in [d["name"] for d in index_meta[parent_name]] and mib_access == "not-accessible":
+            found_meta["not_accessible_index"] = True
+            found_meta["snmp_index_fields"] = [_snmp_index_field_spec(d) for d in index_meta[parent_name]]
         if "read-create" in mib_access or "read-write" in mib_access: found_meta["access"] = "ru"
         if found_meta["syntax"] == "RowStatus":
             found_meta["access"] = "crud"
@@ -405,6 +445,16 @@ def process_captured_pages():
                 clean_name = attr_name.lower()
                 feature_data["schemas"][f"read_{mib_id}"]["defaults"][clean_name] = get_default_for_type(stype)
                 snmp_read = {"oid": meta['oid'], "method": "walk" if meta["is_table"] else "get"}
+                if meta.get("not_accessible_index") and meta.get("parent_entry"):
+                    sib_name = _find_accessible_sibling(meta["parent_entry"], obj_by_name)
+                    if sib_name:
+                        sib_meta = resolve_meta(sib_name, master_db, obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
+                        if sib_meta and sib_meta.get("oid") and sib_meta["oid"] != "N/A":
+                            snmp_read["oid"] = sib_meta["oid"]
+                            snmp_read["index_fields"] = meta["snmp_index_fields"]
+                            snmp_read["value_from_index"] = attr_name
+                            if len(meta["snmp_index_fields"]) == 1:
+                                snmp_read["key_field"] = attr_name
                 mops_read = {"mib": meta['mib'], "table": meta['table'], "field": attr_name}
                 if meta["is_table"] and meta["index_field"]:
                     mops_read["index_field"] = meta["index_field"]
