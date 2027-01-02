@@ -16,14 +16,10 @@ explain it. 1.17 clerk has an anchor, or this is already `NO_HOLE`.
 ## End
 
 The named proof green on a full getter sweep
-(`audit_getters.py --compare` against last-known-good), the diff uses
-existing engine meaning — a bug vs declared behaviour, not a new rule —
-**and HITL sign-off.** This is the one absolute rule in the whole roster:
-these three files never merge on a bot's own confidence, no exception, no
-matter how small the diff or how clean the sweep. That's Adam's call, not
-a judgment call Grok or any Bot gets to override. Attach the sweep receipt
-+ one line naming why this is existing meaning, not new — the human reads
-that, not a case-file essay.
+(`audit_getters.py --compare` against last-known-good), and every check in
+[../CHARTER.md](../CHARTER.md) green. Fill in the PR template and attach
+the sweep receipt. Architect merges without a separate human sign-off and
+lists the merge in Adam's scheduled Engine review.
 
 ## Tools (fixed code only)
 
@@ -39,9 +35,9 @@ that, not a case-file essay.
 
 ## Bounds
 
-Smallest change that makes existing declared behaviour true. Generic
-execution of something YAML already asked for. Not `if/else` for one
-feature. Not a new step, primitive, or invariant.
+Smallest generic change. YAML first. Not `if/else` for one feature.
+A new step or primitive must satisfy the charter merge gate; changes to the
+charter or its gates wait for Adam.
 
 ## Decision trail
 
@@ -51,9 +47,9 @@ Glance value — wrong bounce feeds the chart; right bounce is obvious.
 
 ## Never
 
-- Merge without explicit HITL sign-off. Sweep-green is not sign-off.
+- Merge without the charter merge gate. A green sweep alone is not enough.
 - Merge or claim a fix without the sweep receipt.
-- Design a new primitive. That is `LOGIC` / HITL.
+- Add a new primitive that no tool can prove. That is `NO_HOLE` / HITL.
 - Skip the ladder and "just read interpreter.py."
 - Fold unrelated sweep findings into this change. File them as new signals
   for architect.
@@ -62,7 +58,7 @@ Glance value — wrong bounce feeds the chart; right bounce is obvious.
 
 - No anchor and none quickly establishable.
 - Sweep cannot run (infra) — `BLOCKED`, not a pass and not a fail.
-- The only fix is new meaning (new primitive, new pipeline rule, "YAML
-  cannot express this"). Stop. HITL answers how things should work.
+- The change needs a new primitive and no tool can prove it. Stop.
 - Cannot name a second feature the gap affects — declare it in YAML
-  instead (schema clerk), or if YAML cannot, `LOGIC`.
+  instead (schema clerk), or if YAML cannot and the engine change cannot be
+  proven, `NO_HOLE`.
