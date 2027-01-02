@@ -35,6 +35,7 @@ from crude_engine.engine.crude import (
     CONVERTER_DOMAINS,
     CRUDE_MATRIX,
     ConversionError,
+    WireConstraintError,
     DATEANDTIME_YEAR_MAX,
     DATEANDTIME_YEAR_MIN,
     EPOCH_MAX,
@@ -536,6 +537,7 @@ def test_trace_records_pass_and_reject_and_redacts_secrets():
     )
     assert out == 1
     assert trace[-1] == {
+        "gate": 2,
         "step": "convert",
         "converter": "crude_boolean",
         "direction": "ingress",
@@ -598,3 +600,112 @@ def test_invalid_boolean_raises_before_any_wire_write(protocol):
             is_setter=True, validate=False, trace=True,
             enabled="invalid-999",
         )
+
+# ---------------------------------------------------------------------------
+# 6. Canonical gate layout: Gate 2 = matrix convert, Gate 3 = wire range
+# ---------------------------------------------------------------------------
+
+class _FakeSnmp:
+    def __init__(self, val):
+        self.val = val
+        self.sets = []
+
+    def _get_scalars_sync(self, *oids):
+        return {o.lstrip("."): self.val for o in oids}
+
+    def _walk_sync(self, oid):
+        return {}
+
+    def _set_oids_sync(self, *pairs):
+        self.sets.append(pairs)
+        return True
+
+    def __getattr__(self, name):
+        return lambda *a, **k: None
+
+
+def _gate_events(trace):
+    return [e for e in trace if e.get("step") == "convert" or e.get("check") == "wire_value"]
+
+
+def test_trace_gate_numbering_write_convert_is_gate2_wire_value_is_gate3():
+    engine = FeatureEngine()
+    t = _FakeSnmp("5")
+    assert engine.execute("set_session_config", "snmp", t, is_setter=True, trace=True, web_timeout=30) is True
+    trace = engine.last_trace
+    assert {"gate": 3, "check": "wire", "attr": "web_timeout", "result": "pass"} in trace
+    conv = [e for e in trace if e.get("step") == "convert"]
+    wire = [e for e in trace if e.get("check") == "wire_value"]
+    assert conv and all(e["gate"] == 2 for e in conv)
+    assert wire and all(e["gate"] == 3 and e["direction"] == "ingress" for e in wire)
+    assert not any(e.get("gate") == 2 and e.get("check") == "wire" for e in trace)
+
+
+def test_trace_gate_numbering_read_wire_value_before_convert():
+    engine = FeatureEngine()
+    engine.execute("get_session_config", "snmp", _FakeSnmp("5"), trace=True)
+    events = _gate_events(engine.last_trace)
+    web = [e for e in events if e.get("attr") == "hm2webintftimeout" or e.get("field", "").endswith("1.2.8")]
+    assert [e["gate"] for e in web] == [3, 2]
+    assert web[0]["direction"] == "egress" and web[0]["result"] == "pass"
+    assert web[1]["step"] == "convert" and web[1]["direction"] == "egress"
+
+
+def test_gate3_ingress_check_runs_after_encode_and_blocks_write():
+    engine = FeatureEngine()
+    t = _FakeSnmp("5")
+    with pytest.raises(WireConstraintError, match="Gate 3 wire value rejected on write"):
+        engine.execute("set_session_config", "snmp", t, is_setter=True, trace=True, web_timeout=999)
+    assert t.sets == []
+    events = _gate_events(engine.last_trace)
+    assert [e["gate"] for e in events] == [2, 3]
+    assert events[0]["output"] == "999"
+    assert "above maximum 160" in events[1]["error"]
+
+
+@pytest.mark.parametrize("bad", ["-", "", "999"])
+def test_gate3_egress_range_rejects_bad_device_value_before_decode(bad):
+    engine = FeatureEngine()
+    with pytest.raises(WireConstraintError, match="Gate 3 wire value rejected on read"):
+        engine.execute("get_session_config", "snmp", _FakeSnmp(bad), trace=True)
+    fails = [e for e in engine.last_trace if e.get("check") == "wire_value" and e["result"] == "fail"]
+    assert fails and fails[0]["gate"] == 3 and fails[0]["direction"] == "egress"
+    assert not any(e.get("step") == "convert" and e.get("result") == "reject" for e in engine.last_trace)
+
+
+def test_gate3_skipped_when_validate_false_but_gate2_stays_strict():
+    engine = FeatureEngine()
+    t = _FakeSnmp("5")
+    assert engine.execute("set_session_config", "snmp", t, is_setter=True, trace=True,
+                          validate=False, web_timeout=999) is True
+    assert len(t.sets) == 1
+    assert not any(e.get("check") == "wire_value" for e in engine.last_trace)
+    with pytest.raises(ConversionError):
+        engine.execute("get_session_config", "snmp", _FakeSnmp("-"), validate=False)
+
+
+def test_gate3_error_is_distinct_and_carries_context_write():
+    engine = FeatureEngine()
+    with pytest.raises(WireConstraintError) as ei:
+        engine.execute("set_session_config", "snmp", _FakeSnmp("5"), is_setter=True, trace=True, web_timeout=999)
+    err = ei.value
+    assert type(err) is WireConstraintError and isinstance(err, ValueError)
+    assert not isinstance(err, ConversionError)
+    assert err.gate == 3 and err.direction == "ingress"
+    assert err.field == "hm2webintftimeout" and err.wire_attr == "hm2webintftimeout"
+    assert err.constraint == {"max": 160}
+    assert str(err.value) == "999"
+    fail = [e for e in engine.last_trace if e.get("check") == "wire_value" and e["result"] == "fail"]
+    assert fail[0]["constraint"] == {"max": 160}
+
+
+def test_gate3_error_passes_up_unchanged_on_read():
+    engine = FeatureEngine()
+    with pytest.raises(WireConstraintError) as ei:
+        engine.execute("get_session_config", "snmp", _FakeSnmp("-"), trace=True)
+    err = ei.value
+    assert err.gate == 3 and err.direction == "egress"
+    assert err.value == "-"
+    assert err.constraint == {"min": 0, "max": 160, "numeric": True}
+    fail = [e for e in engine.last_trace if e.get("check") == "wire_value" and e["result"] == "fail"]
+    assert fail and fail[0]["gate"] == 3 and fail[0]["constraint"] == err.constraint

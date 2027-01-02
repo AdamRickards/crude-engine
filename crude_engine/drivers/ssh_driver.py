@@ -680,6 +680,7 @@ class SSHGatherDriver(BaseDriver):
 
     def dispatch_batch(self, batch: list, index=None) -> bool:
         """GATE 3 INGRESS: SSH dispatch — per-command (no batching)."""
+        prepared = []
         for wire_name, value, wire_ctx in batch:
             proto_src = wire_ctx.proto_src
             if isinstance(proto_src, dict) and "write" in proto_src:
@@ -689,6 +690,8 @@ class SSHGatherDriver(BaseDriver):
             if not isinstance(proto_src, dict):
                 continue
             encoded = self._crude_encode(wire_name, value, wire_ctx, wire_ctx.value_maps)
+            prepared.append((wire_name, encoded, wire_ctx, proto_src))
+        for wire_name, encoded, wire_ctx, proto_src in prepared:
             source = dict(proto_src)
             tokens = {"value": encoded, wire_name: encoded}
             if index is not None:
@@ -705,6 +708,8 @@ class SSHGatherDriver(BaseDriver):
         cmd_src = rs_source.get("create", {})
         if not isinstance(cmd_src, dict) or not cmd_src.get("command"):
             return False
+        for field_name, value in fields.items():
+            self._gate3_check_write(field_name, value, self._gate3_attrs.get(field_name))
         tokens = dict(kwargs)
         tokens.update(fields)
         tokens["index"] = index

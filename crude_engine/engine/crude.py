@@ -43,6 +43,86 @@ def _redact_if_secret(val, field):
     return "[REDACTED]" if is_secret_field(field) else val
 
 
+class WireConstraintError(ValueError):
+    """Gate 3: a wire value violates the wire attr's declared range/constraints.
+
+    Sibling of ConversionError (Gate 2). Passed up through Gate 2 and Gate 1 unchanged.
+    direction: "ingress" (before send) or "egress" (device reply).
+    """
+
+    gate = 3
+
+    def __init__(self, direction, field, wire_attr, value, constraint, detail):
+        self.direction = direction
+        self.field = field
+        self.wire_attr = wire_attr
+        self.value = _redact_if_secret(value, field) if not isinstance(value, (dict, list, tuple)) else value
+        self.constraint = constraint
+        self.detail = detail
+        super().__init__(
+            f"Gate 3 wire value rejected on {'write' if direction == 'ingress' else 'read'}: {detail}")
+
+
+_NUMERIC_SYNTAXES = ("integer", "unsigned", "gauge", "counter", "timeticks", "vlanindex", "interfaceindex")
+
+
+def _is_numeric_wire(wire_attr):
+    wtype = str(wire_attr.get("type", "")).lower()
+    if wtype:
+        return wtype in ("integer", "int", "float", "number")
+    syn = str(wire_attr.get("syntax", "")).lower()
+    return any(tok in syn for tok in _NUMERIC_SYNTAXES)
+
+
+def wire_constraint_violation(value, wire_attr, name):
+    """Gate 3 range check. Returns (detail, constraint, offending_value) or None."""
+    res = _wire_constraint_violation(value, wire_attr, name)
+    return res
+
+
+def wire_constraint_error(value, wire_attr, name):
+    """Gate 3 range check. Returns an error string or None."""
+    res = _wire_constraint_violation(value, wire_attr, name)
+    return res[0] if res else None
+
+
+def _wire_constraint_violation(value, wire_attr, name):
+    """Gate 3 range check. Returns (detail, constraint, offending_value) or None.
+
+    Numeric wire attrs: value must be numeric and within min/max.
+    Other attrs keep the previous behaviour (non-numeric values are not range-checked).
+    """
+    validation = (wire_attr or {}).get("validation", {}) or {}
+    if not validation or ("min" not in validation and "max" not in validation):
+        return None
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        for v in value.values():
+            err = _wire_constraint_violation(v, wire_attr, name)
+            if err:
+                return err
+        return None
+    if isinstance(value, (list, tuple)):
+        for v in value:
+            err = _wire_constraint_violation(v, wire_attr, name)
+            if err:
+                return err
+        return None
+    try:
+        num_val = float(value) if not isinstance(value, (int, float)) else value
+    except (ValueError, TypeError):
+        if _is_numeric_wire(wire_attr):
+            c = {k: validation[k] for k in ("min", "max") if k in validation}
+            return (f"'{name}': value {value!r} is not numeric for wire range", dict(c, numeric=True), value)
+        return None
+    if "min" in validation and num_val < validation["min"]:
+        return (f"'{name}': value {value} below minimum {validation['min']}", {"min": validation["min"]}, value)
+    if "max" in validation and num_val > validation["max"]:
+        return (f"'{name}': value {value} above maximum {validation['max']}", {"max": validation["max"]}, value)
+    return None
+
+
 class ConversionError(ValueError):
     """Raised when a value lies outside a converter's declared domain."""
 
@@ -956,6 +1036,7 @@ def _record_conversion(ctx, fn_name, direction, field, val, out=None, error=None
     if trace is None and conv_trace is None:
         return
     event = {
+        "gate": 2,
         "step": "convert",
         "converter": fn_name,
         "direction": direction,

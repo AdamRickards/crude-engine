@@ -53,6 +53,8 @@ class BaseDriver(ABC):
         self.attr_syntaxes = attr_syntaxes or {}
         self._trace = None
         self._conversion_trace = None
+        self._validate = True
+        self._gate3_attrs = {}
         self._driver_config = self._load_driver_yaml()
 
     def _load_driver_yaml(self) -> Dict:
@@ -154,6 +156,8 @@ class BaseDriver(ABC):
             if isinstance(proto_src, dict) and "read" in proto_src:
                 proto_src = proto_src["read"]
             proto_src = dict(proto_src)
+            proto_src["_gate3_attr"] = wire_ctx.wire_attr
+            proto_src["_gate3_name"] = wire_name
             for hint_key in ("bit_map", "scale", "offset", "format", "case"):
                 if hint_key in wire_ctx.wire_attr:
                     proto_src[hint_key] = wire_ctx.wire_attr[hint_key]
@@ -173,8 +177,40 @@ class BaseDriver(ABC):
             ctx["_conversion_trace"] = self._conversion_trace
         return ctx
 
+    def _gate3_check(self, name, value, wire_attr, direction):
+        if not self._validate or not wire_attr:
+            return
+        violation = transforms.wire_constraint_violation(value, wire_attr, name)
+        secret = transforms.is_secret_field(name)
+        if self._trace is not None:
+            ev = {"gate": 3, "check": "wire_value", "attr": name, "direction": direction,
+                  "result": "fail" if violation else "pass"}
+            if violation:
+                detail, constraint, bad = violation
+                ev["error"] = "[REDACTED]" if secret else detail
+                ev["constraint"] = constraint
+                ev["value"] = "[REDACTED]" if secret else repr(bad)[:200]
+            else:
+                ev["value"] = "[REDACTED]" if secret else repr(value)[:200]
+            self._trace.append(ev)
+        if violation:
+            detail, constraint, bad = violation
+            if secret:
+                detail = f"'{name}': value [REDACTED] violates wire constraint {constraint}"
+            raise transforms.WireConstraintError(direction, name, name, bad, constraint, detail)
+
+    def _gate3_check_write(self, name, encoded, wire_attr):
+        """Gate 3 ingress: wire range check on the Gate 2 encoded value, before any write."""
+        self._gate3_check(name, encoded, wire_attr, "ingress")
+
+    def _gate3_check_read(self, source, value):
+        """Gate 3 egress: wire range check on the raw device value, before Gate 2 decode."""
+        if not isinstance(source, dict):
+            return
+        self._gate3_check(source.get("_gate3_name", ""), value, source.get("_gate3_attr"), "egress")
+
     def _crude_encode(self, wire_name, value, wire_ctx, value_maps=None):
-        """CRUDE encode a single value for ingress dispatch."""
+        """Gate 2 ingress: CRUDE encode a single value, then Gate 3 wire range check."""
         self.attr_types[wire_name] = wire_ctx.schema_type
         self.attr_syntaxes[wire_name] = wire_ctx.syntax
         resolved_tag = self._resolve_tag("", {}, attr_name=wire_name)
@@ -186,11 +222,21 @@ class BaseDriver(ABC):
             self._attach_trace(ctx, field=wire_name)
             value = transforms.resolve(resolved_tag, value, ctx=ctx,
                                        value_maps=value_maps)
+        self._gate3_check_write(wire_name, value, wire_ctx.wire_attr)
         return value
 
     # ------------------------------------------------------------------
     # Transform helpers — available to all drivers
     # ------------------------------------------------------------------
+
+    def _decode_value(self, tag, val, value_maps, source):
+        """Gate 3 read check on the raw device value, then Gate 2 decode."""
+        self._gate3_check_read(source, val)
+        return self._transform(tag, val, value_maps, source=source)
+
+    def _checked_raw(self, val, source):
+        self._gate3_check_read(source, val)
+        return val
 
     def _transform(self, tag: str, val: Any, value_maps: Dict = None,
                    source: Dict = None) -> Any:
@@ -273,8 +319,12 @@ class BaseDriver(ABC):
         The resolved tag (from _resolve_tag) is passed in — not re-read
         from source, because driver YAML defaults may have provided it.
         """
+        checked = False
         for key in source:
             if key == "tag":
+                if not checked:
+                    self._gate3_check_read(source, val)
+                    checked = True
                 val = self._transform(tag, val, value_maps, source=source)
             elif key == "regex":
                 val = self._apply_regex(val, source)
@@ -284,7 +334,12 @@ class BaseDriver(ABC):
         # apply it — this handles the common case where no explicit tag
         # is in the YAML but wire_type_defaults provides one
         if tag and "tag" not in source:
+            if not checked:
+                self._gate3_check_read(source, val)
+                checked = True
             val = self._transform(tag, val, value_maps, source=source)
+        if not checked:
+            self._gate3_check_read(source, val)
         return val
 
     def _resolve_tag(self, tag: str, source: Dict,

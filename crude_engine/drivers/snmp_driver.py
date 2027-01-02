@@ -141,14 +141,14 @@ class SNMPDriver(BaseDriver):
                 # Both key and value transforms
                 results[name] = {
                     self._transform(key_tag, str(k).lstrip("."), value_maps, source=source):
-                    self._transform(tag, v, value_maps, source=source)
+                    self._decode_value(tag, v, value_maps, source)
                     for k, v in raw.items()
                 }
             elif key_tag:
                 # Transform applied to walk KEY (data in OID index)
                 results[name] = {
-                    str(k).lstrip("."): self._transform(
-                        key_tag, str(k).lstrip("."), value_maps, source=source
+                    str(k).lstrip("."): self._decode_value(
+                        key_tag, str(k).lstrip("."), value_maps, source
                     )
                     for k, v in raw.items()
                 }
@@ -238,7 +238,7 @@ class SNMPDriver(BaseDriver):
                     results[name] = combined
                 else:
                     results[name] = {
-                        suffix: self._transform(tag, row, value_maps)
+                        suffix: self._decode_value(tag, row, value_maps, source)
                         for suffix, row in walks.items()
                     }
             else:
@@ -257,7 +257,7 @@ class SNMPDriver(BaseDriver):
                         val_type = str(type(val).__name__)
                         if "NoSuch" not in val_type and "EndOfMib" not in val_type:
                             combined[oid_name] = val
-                results[name] = self._transform(tag, combined, value_maps)
+                results[name] = self._decode_value(tag, combined, value_maps, source)
 
     # ------------------------------------------------------------------
     # Walk columns (multi-column table walk)
@@ -580,7 +580,7 @@ class SNMPDriver(BaseDriver):
                 if source:
                     result[new_key] = self._apply_pipeline(v, source, tag, value_maps)
                 else:
-                    result[new_key] = self._transform(tag, v, value_maps) if tag else v
+                    result[new_key] = self._decode_value(tag, v, value_maps, source) if tag else self._checked_raw(v, source)
         return result
 
     def _index_group(self, raw, components, tag, value_maps, source=None):
@@ -601,7 +601,7 @@ class SNMPDriver(BaseDriver):
             if inner_comp["tag"]:
                 inner_source = {**(source or {}), **inner_comp}
                 inner_key = self._transform(inner_comp["tag"], inner_key, value_maps, source=inner_source)
-            tv = self._transform(tag, v, value_maps, source=source) if tag else v
+            tv = self._decode_value(tag, v, value_maps, source) if tag else self._checked_raw(v, source)
             grouped.setdefault(group_key, {})[inner_key] = tv
         return grouped
 
@@ -811,6 +811,7 @@ class SNMPDriver(BaseDriver):
                 ctx.update(kwargs)
                 self._attach_trace(ctx, field=field_oid)
                 value = transforms.resolve(resolved_tag, value, ctx=ctx)
+            self._gate3_check_write(field_oid, value, self._gate3_attrs.get(field_oid))
             # Unsigned syntaxes → Unsigned32 (declared in SNMP.yaml)
             syntax = self.attr_syntaxes.get(field_oid, "")
             if syntax in unsigned and isinstance(value, (int, str)):

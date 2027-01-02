@@ -207,14 +207,17 @@ class MOPSDriver(BaseDriver):
                             fmt_vals[fk] = str(fv) if fv is not None else ""
                     val = fmt.format(**fmt_vals)
                 elif base_tag:
-                    val = self._transform(base_tag, combined, value_maps)
+                    val = self._decode_value(base_tag, combined, value_maps, source)
                 else:
                     val = combined
             else:
                 val = row.get(field)
                 if val is not None:
                     if hex_decode_first:
+                        self._gate3_check_read(source, val)
                         val = self._transform("hex_string", val, value_maps)
+                    if hex_decode_first:
+                        source = dict(source, _gate3_attr=None)
                     val = self._apply_pipeline(val, source, base_tag, value_maps)
 
             # Compound index nesting
@@ -464,6 +467,7 @@ class MOPSDriver(BaseDriver):
                 ctx["_direction"] = "ingress"
                 self._attach_trace(ctx, field=field_name)
                 value = transforms.resolve(resolved_tag, value, ctx=ctx)
+            self._gate3_check_write(field_name, value, self._gate3_attrs.get(field_name))
             payload[field_name] = str(value)
         return payload
 
