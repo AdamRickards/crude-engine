@@ -1,0 +1,272 @@
+[
+  {
+    "feature": "sflow",
+    "method": "get_sflow_poller",
+    "attr": "interval",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpinterval"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_poller",
+    "attr": "poller_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_poller",
+    "attr": "poller_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_sampler",
+    "attr": "max_header_size",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsmaximumheadersize"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_sampler",
+    "attr": "sampler_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_sampler",
+    "attr": "sampler_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "get_sflow_sampler",
+    "attr": "sampling_rate",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfspacketsamplingrate"
+  },
+  {
+    "feature": "sflow",
+    "method": "read_sflow",
+    "attr": "sflowcpinstance",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpinstance"
+  },
+  {
+    "feature": "sflow",
+    "method": "read_sflow",
+    "attr": "sflowfsinstance",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsinstance"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "interval",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpinterval"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "max_header_size",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsmaximumheadersize"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "poller_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "poller_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "sampler_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "sampler_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_poller",
+    "attr": "sampling_rate",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfspacketsamplingrate"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "interval",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpinterval"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "max_header_size",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsmaximumheadersize"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "poller_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "poller_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "sampler_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "sampler_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_receiver",
+    "attr": "sampling_rate",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfspacketsamplingrate"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "interval",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpinterval"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "max_header_size",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsmaximumheadersize"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "poller_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "poller_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowcpreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "sampler_datasource",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsdatasource"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "sampler_receiver",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfsreceiver"
+  },
+  {
+    "feature": "sflow",
+    "method": "set_sflow_sampler",
+    "attr": "sampling_rate",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "sflow",
+    "wire": "sflowfspacketsamplingrate"
+  }
+]
