@@ -1607,8 +1607,17 @@ class FeatureEngine:
                     rsrc = psrc.get("read", psrc) if "read" in psrc else psrc
                     imap_spec = (rsrc.get("index_map") if isinstance(rsrc, dict) else None) or psrc.get("index_map")
                     imap = wire_ctx.value_maps.get(imap_spec) if isinstance(imap_spec, str) else imap_spec
+                    if isinstance(imap_spec, str) and not isinstance(imap, dict):
+                        raise transforms.ConversionError(
+                            "index_map", "egress", imap_spec, "declared index_map",
+                            field=wire_name, reason="index_map is not defined")
                     if isinstance(imap, dict):
-                        rev = {v: k for k, v in imap.items()}
+                        rev = {str(v): k for k, v in imap.items()}
+                        if str(idx_filter) not in rev and str(idx_filter) not in {str(k) for k in imap}:
+                            raise transforms.ConversionError(
+                                "index_map", "egress", idx_filter,
+                                "label in " + ", ".join(sorted(str(v) for v in imap.values())),
+                                field=wire_name)
                         idx_filter = rev.get(str(idx_filter), idx_filter)
                     else:
                         vmap = attr_ref.get("value_map")
