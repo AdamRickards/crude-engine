@@ -412,6 +412,8 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
+                if clean_name in ("sflowcpdatasource", "sflowfsdatasource"):
+                    snmp_read["key_tag"] = "crude_text"
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
