@@ -1,0 +1,416 @@
+[
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3collcount",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3collcount"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3collentry",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3collentry"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3collfrequencies",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3collfrequencies"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3colltable",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3colltable"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3controlentry",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3controlentry"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3controlfunctionssupported",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3controlfunctionssupported"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3controlinunknownopcodes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3controlinunknownopcodes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3controltable",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3controltable"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hccontrolinunknownopcodes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hccontrolinunknownopcodes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcinpauseframes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcinpauseframes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcoutpauseframes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcoutpauseframes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatsalignmenterrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatsalignmenterrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatsentry",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatsentry"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatsfcserrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatsfcserrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatsframetoolongs",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatsframetoolongs"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatsinternalmacreceiveerrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatsinternalmacreceiveerrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatsinternalmactransmiterrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatsinternalmactransmiterrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatssymbolerrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatssymbolerrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3hcstatstable",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3hcstatstable"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3inpauseframes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3inpauseframes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3outpauseframes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3outpauseframes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3pauseadminmode",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3pauseadminmode"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3pauseentry",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3pauseentry"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3pauseopermode",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3pauseopermode"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3pausetable",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3pausetable"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsalignmenterrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsalignmenterrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statscarriersenseerrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statscarriersenseerrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsdeferredtransmissions",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsdeferredtransmissions"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsduplexstatus",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsduplexstatus"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsentry",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsentry"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsetherchipset",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsetherchipset"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsexcessivecollisions",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsexcessivecollisions"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsfcserrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsfcserrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsframetoolongs",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsframetoolongs"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsindex",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsindex"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsinternalmacreceiveerrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsinternalmacreceiveerrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsinternalmactransmiterrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsinternalmactransmiterrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsmultiplecollisionframes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsmultiplecollisionframes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsratecontrolability",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsratecontrolability"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statsratecontrolstatus",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statsratecontrolstatus"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statssinglecollisionframes",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statssinglecollisionframes"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statssqetesterrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statssqetesterrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statssymbolerrors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statssymbolerrors"
+  },
+  {
+    "feature": "etherlike",
+    "method": "read_etherlike",
+    "attr": "dot3statstable",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statstable"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "late_collisions",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statslatecollisions"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "late_collisions",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "etherlike",
+    "wire": "dot3statslatecollisions"
+  }
+]

@@ -51,27 +51,71 @@
           "diff_lines_now": 14
         }
       }
+    },
+    {
+      "cause": "Declared MIB source added (extra_mib_source_input)",
+      "rule": "extra_mib_source_input",
+      "change": "Previously missing etherlike.yaml is now emitted from RFC 3635. Differences in a missing file were not counted before; all 45 MIB objects are now emitted and differences from live wire are recorded as wire_leftover.",
+      "before": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 59,
+        "differing_files": 58,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 1786,
+        "total_semantic_diffs": 996
+      },
+      "after": {
+        "emit_files": 119,
+        "live_files": 118,
+        "common_files": 118,
+        "identical_files": 59,
+        "differing_files": 59,
+        "missing_in_emit_count": 0,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 2247,
+        "total_semantic_diffs": 1270
+      },
+      "files": {
+        "etherlike.yaml": {
+          "diff_lines": [
+            0,
+            461
+          ],
+          "semantic_diffs": [
+            0,
+            274
+          ]
+        }
+      },
+      "evidence": "EtherLike-MIB, RFC 3635 https://www.rfc-editor.org/rfc/rfc3635.txt; declared input local/generator/inputs/ietf/EtherLike-MIB/EtherLike-MIB.mib (sha256 83f100356f48f8a536e359dccd153bd11c7aa3390e54954f51455eba840f0586); #264/#267.",
+      "corrections": 274
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
   "summary": {
-    "emit_files": 118,
+    "emit_files": 119,
     "live_files": 118,
-    "common_files": 117,
+    "common_files": 118,
     "identical_files": 59,
-    "differing_files": 58,
-    "missing_in_emit_count": 1,
+    "differing_files": 59,
+    "missing_in_emit_count": 0,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1786,
-    "total_semantic_diffs": 996
+    "total_diff_lines": 2247,
+    "total_semantic_diffs": 1270
   },
-  "missing_in_emit": [
-    "etherlike.yaml"
-  ],
+  "missing_in_emit": [],
   "extra_in_emit": [
     "context-sources.yaml"
   ],
   "top_10_by_diff_lines": [
+    {
+      "file": "etherlike.yaml",
+      "diff_lines": 461,
+      "semantic_diffs": 274
+    },
     {
       "file": "diagnostic.yaml",
       "diff_lines": 192,
@@ -116,11 +160,6 @@
       "file": "ieee8021-bridge.yaml",
       "diff_lines": 61,
       "semantic_diffs": 27
-    },
-    {
-      "file": "ip-forward.yaml",
-      "diff_lines": 60,
-      "semantic_diffs": 20
     }
   ],
   "files": {
@@ -173,6 +212,11 @@
       "status": "diff",
       "diff_lines": 1,
       "semantic_diffs": 1
+    },
+    "etherlike.yaml": {
+      "status": "diff",
+      "diff_lines": 461,
+      "semantic_diffs": 274
     },
     "fan.yaml": {
       "status": "diff",

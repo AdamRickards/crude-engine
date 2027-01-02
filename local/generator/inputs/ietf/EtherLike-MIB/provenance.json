@@ -1,0 +1,24 @@
+{
+  "module": "EtherLike-MIB",
+  "file": "EtherLike-MIB.mib",
+  "url": "https://www.rfc-editor.org/rfc/rfc3635.txt",
+  "rfc": 3635,
+  "sha256": "83f100356f48f8a536e359dccd153bd11c7aa3390e54954f51455eba840f0586",
+  "fetch_date": "2027-01-02",
+  "source_rfc_sha256": "a863d05343336da19b3a533c8c24794bbb35bc333d0c75af0869b50a8f97650b",
+  "extraction": "Extracted the MIB module from the RFC text and removed RFC page footers and headers; removed common leading indentation.",
+  "imports": [
+    "IF-MIB",
+    "SNMPv2-CONF",
+    "SNMPv2-SMI",
+    "SNMPv2-TC"
+  ],
+  "reason": "Wire file etherlike.yaml and interface schema reference an EtherLike-MIB object absent from the vendor pack.",
+  "cross_check": {
+    "source": "net-snmp",
+    "url": "https://raw.githubusercontent.com/net-snmp/net-snmp/master/mibs/EtherLike-MIB.txt",
+    "sha256": "5873ed55dd3fa77fd26d4d22997290fe3a76769afe79489e4a44b63df5cfdfc3",
+    "comparison": "whitespace-separated tokens",
+    "result": "identical"
+  }
+}

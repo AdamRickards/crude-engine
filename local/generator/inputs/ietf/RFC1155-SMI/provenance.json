@@ -1,0 +1,19 @@
+{
+  "module": "RFC1155-SMI",
+  "file": "RFC1155-SMI.mib",
+  "url": "https://www.rfc-editor.org/rfc/rfc1155.txt",
+  "rfc": 1155,
+  "sha256": "37e31b74eb0548ded840502084fffc1b705c70f01a3187f9d6d00a38623edf01",
+  "fetch_date": "2027-01-02",
+  "source_rfc_sha256": "f38eead109607f99301b3608e189a6dcf3e0fbdc77f55b6e282dda4264698717",
+  "extraction": "Extracted the MIB module from the RFC text and removed RFC page footers and headers; removed common leading indentation.",
+  "imports": [],
+  "reason": "Defines NetworkAddress, the syntax of live rfc1213.yaml atNetAddress; no local definition of NetworkAddress.",
+  "cross_check": {
+    "source": "net-snmp",
+    "url": "https://raw.githubusercontent.com/net-snmp/net-snmp/master/mibs/RFC1155-SMI.txt",
+    "sha256": "070e8c1cbcb015132d900cfd4f4c946bc14a873c9433483caf2f4ecfa007f72d",
+    "comparison": "whitespace-separated tokens",
+    "result": "identical"
+  }
+}

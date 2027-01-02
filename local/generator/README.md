@@ -87,3 +87,13 @@ python3 local/generator/batch_generate_MIB.py --isolated --outdir /tmp/crude-mib
 `overrides.yaml` is data for the leftover MIB generator, not live law.
 
 See [WIRE_SPEC.md](../../docs/WIRE_SPEC.md) for live wire format.
+
+## Declared standards MIB inputs
+
+Sourced IETF MIBs live in local/generator/inputs/ietf/<MODULE-NAME>/<MODULE-NAME>.mib,
+with provenance.json alongside (source URL, RFC number, SHA-256 and fetch date).
+This tree is separate from the unchanged vendor MIB pack in local/reference/MIBs/.
+The isolated MIB generator verifies provenance before loading these modules,
+keeps the primary MOPS XML authoritative, and stamps affected emits with each
+sourced MIB's SHA-256 under meta.mib_sources. Use --mib-inputs <dir> to select
+another standards input directory.
