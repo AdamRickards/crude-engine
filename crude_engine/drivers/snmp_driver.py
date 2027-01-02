@@ -533,6 +533,10 @@ class SNMPDriver(BaseDriver):
                     raw_val = decomposed.get(value_from, "")
                     if value_format:
                         val = self._format_index_value(raw_val, value_format)
+                    elif isinstance(raw_val, list) and self.attr_syntaxes.get(attr_name) == "OBJECT IDENTIFIER":
+                        val = ".".join(str(o) for o in raw_val)
+                    elif isinstance(raw_val, list):
+                        val = " ".join(f"{o:02x}" for o in raw_val)
                     else:
                         val = raw_val  # pass typed value through
                 else:
