@@ -144,7 +144,7 @@ attributes:
       max: 32
   vacmaccesssecuritylevel:
     syntax: SnmpSecurityLevel
-    type: string
+    type: integer
     access: r
     sources:
       snmp:
@@ -161,7 +161,7 @@ attributes:
           key_tag: to_hex_decode
   vacmaccesssecuritymodel:
     syntax: SnmpSecurityModel
-    type: string
+    type: integer
     access: r
     sources:
       snmp:
@@ -317,7 +317,7 @@ attributes:
       max: 32
   vacmsecuritymodel:
     syntax: SnmpSecurityModel
-    type: string
+    type: integer
     access: r
     sources:
       snmp:

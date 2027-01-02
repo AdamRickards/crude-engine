@@ -111,6 +111,10 @@ def syntax_to_type(syntax, enumerations=None, tc_info=None):
     if s == "Timeout":
         return "string"
     if s == "INTEGER" or any(x in s for x in ("Counter", "Gauge", "Integer", "Unsigned", "RowStatus", "Index", "Percent", "TimeTicks", "Number", "StorageType", "TimeStamp", "TimeInterval", "TimeFilter", "InetPortNumber", "Timeout", "Metric", "DesignatedRouterPriority", "SFlowReceiver")): return "integer"
+    # #422: SNMP framework INTEGER TCs typed by base type (INTEGER -> integer).
+    # Named only: a blanket INTEGER-base rule would retype ~130 live string attrs.
+    if s in ("SnmpSecurityModel", "SnmpSecurityLevel"):
+        return "integer"
     # Literal BITS / PortList stay list + bit_map (live already keeps those).
     if any(x in s for x in ("BITS", "PortList")): return "list"
     # TC-BITS (textual-convention whose base syntax is BITS) → string; caller drops

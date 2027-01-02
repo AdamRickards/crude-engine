@@ -285,7 +285,7 @@ attributes:
     index_type: implied_string
   snmptargetparamssecuritylevel:
     syntax: SnmpSecurityLevel
-    type: string
+    type: integer
     access: ru
     sources:
       snmp:
@@ -303,7 +303,7 @@ attributes:
           key_tag: to_hex_decode
   snmptargetparamssecuritymodel:
     syntax: SnmpSecurityModel
-    type: string
+    type: integer
     access: ru
     sources:
       snmp:
