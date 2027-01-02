@@ -74,15 +74,6 @@ attributes:
   level:
     wire: hm2useraccessrole
     source: usermgmt
-    value_map:
-      '0': unauthorized
-      '1': guest
-      '2': auditor
-      '5': custom1
-      '6': custom2
-      '7': custom3
-      '13': operator
-      '15': administrator
   locked:
     wire: hm2userlockoutstatus
     source: usermgmt
@@ -92,18 +83,9 @@ attributes:
   snmp_auth:
     wire: hm2usersnmpauthtype
     source: usermgmt
-    value_map:
-      '0': ''
-      '1': md5
-      '2': sha
   snmp_enc:
     wire: hm2usersnmpenctype
     source: usermgmt
-    value_map:
-      '0': none
-      '1': des
-      '2': aes128
-      '3': aes256
   password:
     wire: hm2userpassword
     source: usermgmt

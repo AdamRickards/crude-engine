@@ -114,7 +114,7 @@ attributes:
   hm2autodisableintferrorreason:
     sources:
       ssh:
-        read: {command: "show auto-disable brief", parser: paired_rows, lines_per_record: 2, column_overflow: strict, line: 0, column: 1, tag: value_map, map: autodisable_reason_cli}
+        read: {command: "show auto-disable brief", parser: paired_rows, lines_per_record: 2, column_overflow: strict, line: 0, column: 1, tag: value_map, map: autodisable_reason_cli, partial: true}
 
   hm2autodisableintfremainingtime:
     sources:

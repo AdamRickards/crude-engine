@@ -1,6 +1,27 @@
 version: 2.6.0
 feature: platform-switching
 value_maps:
+  hm2agentswitchgmrpunknownmulticastfiltermode_mib:
+    '0': flood
+    '1': discard
+  hm2agentstaticipsgbindingrowstatus_mib:
+    '1': true
+  hm2agentkeepaliveportstate_mib:
+    '1': true
+    '2': false
+  hm2agentkeepaliveportmode_mib:
+    '1': active
+    '2': passive
+  hm2agentkeepaliveportrxaction_mib:
+    '10': trap
+    '11': auto-disable
+    '12': all
+  hm2agentkeepaliveportloopdetected_mib:
+    '1': true
+    '2': false
+  hm2agentswitchkeepalivestate_mib:
+    '1': enabled
+    '2': disabled
   # SSH Location local/tftp-loc; RemoteFileName empty when local (#44).
   dhcp_snooping_db_location:
     local: ''
@@ -2439,10 +2460,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2agentkeepaliveportloopdetected_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.31.1.2
           method: walk
       mops:
+        value_map: hm2agentkeepaliveportloopdetected_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentKeepalivePortEntry
@@ -2458,10 +2481,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2agentkeepaliveportmode_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.31.1.248
           method: walk
       mops:
+        value_map: hm2agentkeepaliveportmode_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentKeepalivePortEntry
@@ -2477,10 +2502,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2agentkeepaliveportrxaction_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.31.1.5
           method: walk
       mops:
+        value_map: hm2agentkeepaliveportrxaction_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentKeepalivePortEntry
@@ -2512,10 +2539,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2agentkeepaliveportstate_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.31.1.1
           method: walk
       mops:
+        value_map: hm2agentkeepaliveportstate_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentKeepalivePortEntry
@@ -4613,10 +4642,12 @@ attributes:
     access: crud
     sources:
       snmp:
+        value_map: hm2agentstaticipsgbindingrowstatus_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.8.23.8.1.5
           method: walk
       mops:
+        value_map: hm2agentstaticipsgbindingrowstatus_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentStaticIpsgBindingEntry
@@ -6442,10 +6473,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2agentswitchgmrpunknownmulticastfiltermode_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.8.249.1
           method: get
       mops:
+        value_map: hm2agentswitchgmrpunknownmulticastfiltermode_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentSwitchGARPGroup
@@ -6530,10 +6563,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2agentswitchkeepalivestate_mib
         read:
           oid: 1.3.6.1.4.1.248.12.1.2.8.43.1
           method: get
       mops:
+        value_map: hm2agentswitchkeepalivestate_mib
         read:
           mib: HM2-PLATFORM-SWITCHING-MIB
           table: hm2AgentSwitchKeepaliveGroup

@@ -1,5 +1,10 @@
 version: 2.6.0
 feature: dns
+value_maps:
+  hm2dnsclientconfigsource_mib:
+    '1': user
+    '2': mgmt-dhcp
+    '3': provider
 schemas:
   read_dns:
     type: dict
@@ -124,10 +129,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2dnsclientconfigsource_mib
         read:
           oid: 1.3.6.1.4.1.248.11.90.1.1.2
           method: get
       mops:
+        value_map: hm2dnsclientconfigsource_mib
         read:
           mib: HM2-DNS-MIB
           table: hm2DnsClientGroup

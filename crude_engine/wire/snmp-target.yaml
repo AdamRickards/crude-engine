@@ -1,5 +1,10 @@
 version: 2.6.0
 feature: snmp-target
+value_maps:
+  snmptargetparamssecuritylevel_mib:
+    '1': no-auth
+    '2': auth-no-priv
+    '3': auth-priv
 schemas:
   read_snmp-target:
     type: dict
@@ -284,10 +289,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: snmptargetparamssecuritylevel_mib
         read:
           oid: 1.3.6.1.6.3.12.1.3.1.5
           method: walk
       mops:
+        value_map: snmptargetparamssecuritylevel_mib
         read:
           mib: SNMP-TARGET-MIB
           table: snmpTargetParamsEntry

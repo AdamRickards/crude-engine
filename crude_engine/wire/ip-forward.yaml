@@ -1,5 +1,14 @@
 version: 2.6.0
 feature: ip-forward
+value_maps:
+  inetcidrrouteproto_mib:
+    '1': other
+    '2': local
+    '3': netmgmt
+    '4': icmp
+    '8': rip
+    '13': ospf
+    '14': bgp
 schemas:
   read_ip-forward:
     type: dict
@@ -381,10 +390,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: inetcidrrouteproto_mib
         read:
           oid: 1.3.6.1.2.1.4.24.7.1.9
           method: walk
       mops:
+        value_map: inetcidrrouteproto_mib
         read:
           mib: IP-FORWARD-MIB
           table: inetCidrRouteEntry

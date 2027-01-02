@@ -277,28 +277,33 @@ def test_matrix_value_roundtrips_across_protocols():
 # ---------------------------------------------------------------------------
 
 def test_exhaust_schema_value_maps_and_row_status():
-    engine = FeatureEngine()
     schemas = load_all_schemas()
-    checked = 0
     for fn, sdef in schemas.items():
-        attrs = sdef.get("attributes") or {}
-        for aname, adef in attrs.items():
+        for aname, adef in (sdef.get("attributes") or {}).items():
+            if isinstance(adef, dict) and isinstance(adef.get("value_map"), dict):
+                raise AssertionError(f"{fn}:{aname} still declares a schema-level dict value_map")
+
+    wires = load_all_wire_files()
+    checked = 0
+    for fn, wdef in wires.items():
+        vmaps = wdef.get("value_maps") or {}
+        for aname, adef in (wdef.get("attributes") or {}).items():
             if not isinstance(adef, dict):
                 continue
-            vmap = adef.get("value_map")
-            if not isinstance(vmap, dict) or not vmap:
-                continue
-            seen_vals = {}
-            for wire_k, human_v in vmap.items():
-                assert engine.step_value_map(wire_k, vmap, "egress", {}) == human_v, f"{fn}:{aname} egress {wire_k}"
-                if human_v not in seen_vals:
-                    seen_vals[human_v] = wire_k
-                checked += 1
-            for human_v in seen_vals:
-                mapped_back = engine.step_value_map(human_v, vmap, "ingress", {})
-                assert str(mapped_back) in {str(k) for k, v in vmap.items() if v == human_v}, (
-                    f"{fn}:{aname} ingress {human_v} -> {mapped_back}"
-                )
+            for proto, psrc in (adef.get("sources") or {}).items():
+                if not isinstance(psrc, dict):
+                    continue
+                for branch in (psrc, psrc.get("read"), psrc.get("write")):
+                    if not isinstance(branch, dict) or "value_map" not in branch:
+                        continue
+                    spec = branch["value_map"]
+                    vmap = vmaps.get(spec) if isinstance(spec, str) else spec
+                    assert isinstance(vmap, dict) and vmap, f"{fn}:{aname}:{proto} unresolved value_map {spec!r}"
+                    assert crude.is_value_map_bijective(vmap), f"{fn}:{aname}:{proto} non-bijective value_map {spec!r}"
+                    for wire_k, human_v in vmap.items():
+                        assert crude.apply_value_map(wire_k, vmap, direction="egress") == human_v
+                        assert crude.apply_value_map(human_v, vmap, direction="ingress") == wire_k
+                        checked += 1
     assert checked > 50
 
     for rs in (1, 2, 3, 4, 5, 6):

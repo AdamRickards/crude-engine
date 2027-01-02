@@ -1,5 +1,17 @@
 version: 2.6.0
 feature: vrrp
+value_maps:
+  vrrpoperadminstate_mib:
+    '1': up
+    '2': down
+  vrrpoperauthtype_mib:
+    '1': "none"
+    '2': simple
+    '3': ip_ah
+  vrrpoperstate_mib:
+    '1': initialize
+    '2': backup
+    '3': master
 schemas:
   read_vrrp:
     type: dict
@@ -184,10 +196,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: vrrpoperadminstate_mib
         read:
           oid: 1.3.6.1.2.1.68.1.3.1.4
           method: walk
       mops:
+        value_map: vrrpoperadminstate_mib
         read:
           mib: VRRP-MIB
           table: vrrpOperEntry
@@ -238,10 +252,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: vrrpoperauthtype_mib
         read:
           oid: 1.3.6.1.2.1.68.1.3.1.9
           method: walk
       mops:
+        value_map: vrrpoperauthtype_mib
         read:
           mib: VRRP-MIB
           table: vrrpOperEntry
@@ -392,10 +408,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: vrrpoperstate_mib
         read:
           oid: 1.3.6.1.2.1.68.1.3.1.3
           method: walk
       mops:
+        value_map: vrrpoperstate_mib
         read:
           mib: VRRP-MIB
           table: vrrpOperEntry

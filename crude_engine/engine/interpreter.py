@@ -920,19 +920,12 @@ class FeatureEngine:
                     return _map_val(value, rev)
             return value
 
-        # Dict value_map
+        # Dict value_map (strict, bijective)
         if isinstance(config, dict):
-            if direction == "egress":
-                # Wire→human: "1" → "enabled"
-                if isinstance(value, dict):
-                    return {k: config.get(str(v), v) for k, v in value.items()}
-                return config.get(str(value), value)
-            else:
-                # Human→wire: "enabled" → "1"
-                rev = {str(v): k for k, v in config.items()}
-                if isinstance(value, dict):
-                    return {k: rev.get(str(v), v) for k, v in value.items()}
-                return rev.get(str(value), value)
+            if isinstance(value, dict):
+                return {k: transforms.apply_value_map(v, config, direction=direction, strict=True)
+                        for k, v in value.items()}
+            return transforms.apply_value_map(value, config, direction=direction, strict=True)
 
         return value
 
@@ -1610,10 +1603,18 @@ class FeatureEngine:
                     hints["index_field"] = lookup["index_field"]
                 idx_filter = attr_ref.get("index_filter")
                 if idx_filter is not None:
-                    vmap = attr_ref.get("value_map")
-                    if isinstance(vmap, dict):
-                        rev = {v: k for k, v in vmap.items()}
+                    psrc = wire_ctx.proto_src if isinstance(wire_ctx.proto_src, dict) else {}
+                    rsrc = psrc.get("read", psrc) if "read" in psrc else psrc
+                    imap_spec = (rsrc.get("index_map") if isinstance(rsrc, dict) else None) or psrc.get("index_map")
+                    imap = wire_ctx.value_maps.get(imap_spec) if isinstance(imap_spec, str) else imap_spec
+                    if isinstance(imap, dict):
+                        rev = {v: k for k, v in imap.items()}
                         idx_filter = rev.get(str(idx_filter), idx_filter)
+                    else:
+                        vmap = attr_ref.get("value_map")
+                        if isinstance(vmap, dict):
+                            rev = {v: k for k, v in vmap.items()}
+                            idx_filter = rev.get(str(idx_filter), idx_filter)
                     hints["_index_filter"] = idx_filter
                 if hints:
                     merged_extra_hints[wire_name] = hints
@@ -1937,9 +1938,18 @@ class FeatureEngine:
                 validate and protocol in ("mops", "snmp"))
             value = self._translate(kwarg_name, attr_ref, "ingress", value,
                                     self.context, trace=trace)
-            proto_src = wire_ctx.proto_src
-            if isinstance(proto_src, dict) and "read" in proto_src:
-                proto_src = proto_src["read"]
+            raw_proto_src = wire_ctx.proto_src if isinstance(wire_ctx.proto_src, dict) else {}
+            wsrc = raw_proto_src.get("write") or raw_proto_src.get("create") or raw_proto_src
+            vm_spec = (wsrc.get("value_map") if isinstance(wsrc, dict) else None) or raw_proto_src.get("value_map")
+            vmap = wire_ctx.value_maps.get(vm_spec) if isinstance(vm_spec, str) else (vm_spec if isinstance(vm_spec, dict) else None)
+            if vmap is not None:
+                vm_ctx = {"_direction": "ingress", "_field": wire_ctx.wire_name}
+                if trace is not None:
+                    vm_ctx["_trace"] = trace
+                value = transforms.apply_value_map(
+                    value, vmap, direction="ingress", ctx=vm_ctx,
+                    map_name=vm_spec if isinstance(vm_spec, str) else "", strict=True)
+            proto_src = raw_proto_src["read"] if "read" in raw_proto_src else raw_proto_src
             field_name = (proto_src.get("oid") or proto_src.get("field") or wire_ctx.wire_name) if isinstance(proto_src, dict) else wire_ctx.wire_name
             fields[field_name] = value
             attr_types[field_name] = wire_ctx.schema_type
@@ -2221,6 +2231,9 @@ class FeatureEngine:
                 if os.path.exists(overlay_path):
                     with open(overlay_path, "r") as f:
                         override = yaml.safe_load(f)
+                    # Merge protocol-specific value_maps if declared in overlay
+                    if override.get("value_maps"):
+                        data.setdefault("value_maps", {}).update(override["value_maps"])
                     # Merge: add protocol sources to base attributes
                     for attr_name, attr_def in override.get("attributes", {}).items():
                         if attr_name in data.get("attributes", {}):
@@ -2234,6 +2247,18 @@ class FeatureEngine:
                                 if key != "sources":
                                     base_attr[key] = val
 
+        # Propagate protocol-level value_map / index_map into read/write branches
+        for _attr in (data.get("attributes") or {}).values():
+            if not isinstance(_attr, dict):
+                continue
+            for _psrc in (_attr.get("sources") or {}).values():
+                if not isinstance(_psrc, dict):
+                    continue
+                for _key in ("value_map", "index_map"):
+                    if _key in _psrc:
+                        for _branch in ("read", "write", "create"):
+                            if isinstance(_psrc.get(_branch), dict) and _key not in _psrc[_branch]:
+                                _psrc[_branch][_key] = _psrc[_key]
         self.wire_cache[cache_key] = data
         return data
 

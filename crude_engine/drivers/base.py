@@ -209,13 +209,50 @@ class BaseDriver(ABC):
             return
         self._gate3_check(source.get("_gate3_name", ""), value, source.get("_gate3_attr"), "egress")
 
+    @staticmethod
+    def _resolve_protocol_value_map(source, value_maps):
+        """Return (vmap_dict, map_name) for a protocol source's value_map, or (None, '')."""
+        if not isinstance(source, dict):
+            return None, ""
+        spec = source.get("value_map")
+        if isinstance(spec, dict):
+            return spec, ""
+        if isinstance(spec, str) and value_maps and spec in value_maps:
+            return value_maps[spec], spec
+        return None, ""
+
+    def _apply_source_value_map(self, val, source, direction, value_maps, field=None, tag=""):
+        """Apply per-protocol source value_map unless crude_enum already handled it."""
+        if tag == "crude_enum" or (isinstance(tag, tuple) and tag[0] == "crude_enum"):
+            return val
+        vmap, map_name = self._resolve_protocol_value_map(source, value_maps)
+        if vmap is None:
+            return val
+        ctx = dict(self.context) if self.context else {}
+        ctx["_direction"] = direction
+        self._attach_trace(ctx, field=field or (source.get("field") or source.get("oid") or source.get("key") or source.get("column") if isinstance(source, dict) else None))
+        strict = True if direction == "ingress" else not bool(source.get("partial", False))
+        return transforms.apply_value_map(val, vmap, direction=direction, ctx=ctx,
+                                          map_name=map_name, strict=strict)
+
     def _crude_encode(self, wire_name, value, wire_ctx, value_maps=None):
-        """Gate 2 ingress: CRUDE encode a single value, then Gate 3 wire range check."""
+        """Gate 2 ingress: protocol value_map + CRUDE encode, then Gate 3 wire range check."""
         self.attr_types[wire_name] = wire_ctx.schema_type
         self.attr_syntaxes[wire_name] = wire_ctx.syntax
-        resolved_tag = self._resolve_tag("", {}, attr_name=wire_name)
+        proto_src = wire_ctx.proto_src if isinstance(wire_ctx.proto_src, dict) else {}
+        write_src = proto_src.get("write", proto_src) if "write" in proto_src else proto_src
+        if not isinstance(write_src, dict):
+            write_src = {}
+        vm_src = write_src if "value_map" in write_src else proto_src
+        resolved_tag = self._resolve_tag(write_src.get("tag", ""), write_src, attr_name=wire_name)
+        value = self._apply_source_value_map(
+            value, vm_src, "ingress", value_maps, field=wire_name, tag=resolved_tag)
         if resolved_tag:
             ctx = dict(self.context) if self.context else {}
+            if vm_src and "value_map" in vm_src:
+                ctx["value_map"] = vm_src["value_map"]
+            if write_src:
+                ctx.update(write_src)
             ctx["_direction"] = "ingress"
             if value_maps:
                 ctx["_value_maps"] = value_maps
@@ -230,9 +267,10 @@ class BaseDriver(ABC):
     # ------------------------------------------------------------------
 
     def _decode_value(self, tag, val, value_maps, source):
-        """Gate 3 read check on the raw device value, then Gate 2 decode."""
+        """Gate 3 read check on the raw device value, then Gate 2 decode + protocol value_map."""
         self._gate3_check_read(source, val)
-        return self._transform(tag, val, value_maps, source=source)
+        val = self._transform(tag, val, value_maps, source=source)
+        return self._apply_source_value_map(val, source, "egress", value_maps, tag=tag)
 
     def _checked_raw(self, val, source):
         self._gate3_check_read(source, val)
@@ -340,6 +378,7 @@ class BaseDriver(ABC):
             val = self._transform(tag, val, value_maps, source=source)
         if not checked:
             self._gate3_check_read(source, val)
+        val = self._apply_source_value_map(val, source, "egress", value_maps, tag=tag)
         return val
 
     def _resolve_tag(self, tag: str, source: Dict,

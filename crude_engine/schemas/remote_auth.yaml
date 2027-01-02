@@ -93,9 +93,6 @@ attributes:
   tacacs_accounting:
     wire: hm2agenttacacscmdaccountingmode
     source: platform-tacacsclient
-    value_map:
-      '1': none
-      '2': stop-only
   tacacs_timeout:
     wire: hm2agenttacacstimeout
     source: platform-tacacsclient

@@ -34,18 +34,9 @@ attributes:
   mode:
     wire: hm2sigconmode
     source: diagnostic
-    value_map:
-      '1': manual
-      '2': monitor
-      '3': deviceState
-      '4': deviceSecurity
-      '5': deviceStateAndSecurity
   state:
     wire: hm2sigconoperstate
     source: diagnostic
-    value_map:
-      '1': open
-      '2': closed
   trap_enabled:
     wire: hm2sigcontrapenable
     source: diagnostic

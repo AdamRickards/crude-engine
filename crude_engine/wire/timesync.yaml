@@ -1,5 +1,12 @@
 version: 2.6.0
 feature: timesync
+value_maps:
+  hm2sntpclientserverstatus_mib:
+    '1': other
+    '2': success
+    '3': requestTimedOut
+    '4': badDateEncoded
+    '5': versionNotSupported
 schemas:
   read_timesync:
     type: dict
@@ -2284,10 +2291,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2sntpclientserverstatus_mib
         read:
           oid: 1.3.6.1.4.1.248.11.50.1.2.3.10.1.6
           method: walk
       mops:
+        value_map: hm2sntpclientserverstatus_mib
         read:
           mib: HM2-TIMESYNC-MIB
           table: hm2SntpClientServerAddrEntry

@@ -1,6 +1,24 @@
 version: 2.6.0
 feature: usermgmt
 value_maps:
+  hm2useraccessrole_mib:
+    '0': unauthorized
+    '1': guest
+    '2': auditor
+    '5': custom1
+    '6': custom2
+    '7': custom3
+    '13': operator
+    '15': administrator
+  hm2usersnmpauthtype_mib:
+    '0': ''
+    '1': md5
+    '2': sha
+  hm2usersnmpenctype_mib:
+    '0': "none"
+    '1': des
+    '2': aes128
+    '3': aes256
   # SSH show users Access Mode / Authentication / Encryption CLI strings
   # → schema canonical tokens (#297; same light maps as napalm-hios 1.17).
   ssh_user_access_role:
@@ -291,10 +309,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2useraccessrole_mib
         read:
           oid: 1.3.6.1.4.1.248.11.24.1.1.1.1.3
           method: walk
       mops:
+        value_map: hm2useraccessrole_mib
         read:
           mib: HM2-USERMGMT-MIB
           table: hm2UserConfigEntry
@@ -1062,10 +1082,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2usersnmpauthtype_mib
         read:
           oid: 1.3.6.1.4.1.248.11.24.1.1.1.1.7
           method: walk
       mops:
+        value_map: hm2usersnmpauthtype_mib
         read:
           mib: HM2-USERMGMT-MIB
           table: hm2UserConfigEntry
@@ -1101,10 +1123,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2usersnmpenctype_mib
         read:
           oid: 1.3.6.1.4.1.248.11.24.1.1.1.1.8
           method: walk
       mops:
+        value_map: hm2usersnmpenctype_mib
         read:
           mib: HM2-USERMGMT-MIB
           table: hm2UserConfigEntry

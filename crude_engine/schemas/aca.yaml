@@ -38,36 +38,16 @@ attributes:
   selected_memory:
     wire: hm2extnvmchooseactive
     source: devmgmt
-    value_map:
-      '0': none
-      '1': sd
-      '2': usb
-      '3': serial
   envm_state:
     wire: hm2fmenvmstate
     source: filemgmt
-    value_map:
-      '1': ok
-      '2': outOfSync
-      '3': absent
   # --- Per-slot table (indexed by Hm2DeviceExtNVMType: 1=sd, 2=usb) ---
   slot_type:
     wire: hm2extnvmtableindex
     source: devmgmt
-    value_map:
-      '0': none
-      '1': sd
-      '2': usb
-      '3': serial
   slot_status:
     wire: hm2extnvmstatus
     source: devmgmt
-    value_map:
-      '1': notPresent
-      '2': removed
-      '3': ok
-      '4': outOfMemory
-      '5': genericErr
   slot_writable:
     wire: hm2extnvmwritable
     source: devmgmt
@@ -80,10 +60,6 @@ attributes:
   config_load_priority:
     wire: hm2extnvmconfigloadpriority
     source: devmgmt
-    value_map:
-      '0': disabled
-      '1': low
-      '2': high
   config_save:
     wire: hm2extnvmconfigsave
     source: devmgmt

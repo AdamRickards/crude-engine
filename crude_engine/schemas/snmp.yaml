@@ -121,10 +121,6 @@ attributes:
   security_level:
     wire: snmptargetparamssecuritylevel
     source: snmp-target
-    value_map:
-      '1': no-auth
-      '2': auth-no-priv
-      '3': auth-priv
   params_row_status:
     wire: snmptargetparamsrowstatus
     source: snmp-target

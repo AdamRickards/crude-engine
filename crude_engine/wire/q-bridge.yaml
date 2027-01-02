@@ -1,5 +1,15 @@
 version: 2.6.0
 feature: q-bridge
+value_maps:
+  dot1qtpfdbstatus_mib:
+    '1': other
+    '2': invalid
+    '3': learned
+    '4': self
+    '5': mgmt
+  dot1qportacceptableframetypes_mib:
+    '1': admitAll
+    '2': admitOnlyVlanTagged
 schemas:
   read_q-bridge:
     type: dict
@@ -540,10 +550,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: dot1qportacceptableframetypes_mib
         read:
           oid: 1.3.6.1.2.1.17.7.1.4.5.1.2
           method: walk
       mops:
+        value_map: dot1qportacceptableframetypes_mib
         read:
           mib: Q-BRIDGE-MIB
           table: dot1qPortVlanEntry
@@ -997,6 +1009,7 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: dot1qtpfdbstatus_mib
         read:
           oid: 1.3.6.1.2.1.17.7.1.2.2.1.3
           method: walk
@@ -1004,6 +1017,7 @@ attributes:
           key_field: dot1qTpFdbAddress
           key_format: mac
       mops:
+        value_map: dot1qtpfdbstatus_mib
         read:
           mib: Q-BRIDGE-MIB
           table: dot1qTpFdbEntry

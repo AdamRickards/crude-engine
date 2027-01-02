@@ -6,6 +6,11 @@ description: "SSH CLI sources for profile management — hand-authored"
 # Line 1: [x]  Fingerprint  FP-verified
 # Line 2: Encrypted  Key-verified
 
+value_maps:
+  profile_active_ssh:
+    '[x]': true
+    '[ ]': false
+
 attributes:
   hm2fmprofileindex:
     sources:
@@ -41,7 +46,7 @@ attributes:
     type: boolean
     sources:
       ssh:
-        read: {command: "show config profiles nvm", parser: paired_rows, lines_per_record: 3, line: 1, column: 0}
+        read: {command: "show config profiles nvm", parser: paired_rows, lines_per_record: 3, line: 1, column: 0, tag: value_map, map: profile_active_ssh}
         write: {command: "config profile select nvm {_row_index}", level: config, cmd_verify: false}
 
   hm2fmprofilefingerprint:

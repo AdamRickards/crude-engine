@@ -21,10 +21,6 @@ methods:
 attributes:
   # Compound INDEX — not getter defaults.
   type:
-    value_map:
-      '1': interface
-      '2': ping
-      '3': logical
   id: {}
   name:
     wire: hm2trackname
@@ -35,10 +31,6 @@ attributes:
   operstate:
     wire: hm2trackoperstate
     source: tracking
-    value_map:
-      '1': up
-      '2': down
-      '3': notReady
   changes:
     wire: hm2tracknumberofchanges
     source: tracking

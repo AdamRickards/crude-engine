@@ -37,6 +37,7 @@ RowStatus:
   float: {function: crude_numeric, args: {type: float}}
 INTEGER:
   integer: crude_numeric
+  boolean: crude_boolean
   float: {function: crude_numeric, args: {type: float}}
 InetAddressPrefixLength:
   integer: crude_numeric

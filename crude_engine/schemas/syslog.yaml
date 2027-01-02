@@ -30,8 +30,8 @@ methods:
     defaults:
       addr_type: 1
       port: 514
-      severity: 6
-      transport: 1
+      severity: informational
+      transport: udp
       log_type: 1
   delete_syslog_server:
     type: delete
@@ -59,21 +59,9 @@ attributes:
   severity:
     wire: hm2logsyslogserverlevelupto
     source: logging
-    value_map:
-      '0': emergency
-      '1': alert
-      '2': critical
-      '3': error
-      '4': warning
-      '5': notice
-      '6': informational
-      '7': debug
   transport:
     wire: hm2logsyslogservertransporttype
     source: logging
-    value_map:
-      '1': udp
-      '2': tls
   log_type:
     wire: hm2logsyslogserverlogtype
     source: logging

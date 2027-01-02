@@ -1,5 +1,17 @@
 version: 2.6.0
 feature: if
+value_maps:
+  ifoperstatus_mib:
+    '1': up
+    '2': down
+    '3': testing
+    '4': unknown
+    '5': dormant
+    '6': not_present
+    '7': lower_layer_down
+  ifadminstatus_mib:
+    '1': enabled
+    '2': disabled
 schemas:
   read_if:
     type: dict
@@ -76,10 +88,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: ifadminstatus_mib
         read:
           oid: 1.3.6.1.2.1.2.2.1.7
           method: walk
       mops:
+        value_map: ifadminstatus_mib
         read:
           mib: IF-MIB
           table: ifEntry
@@ -513,10 +527,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: ifoperstatus_mib
         read:
           oid: 1.3.6.1.2.1.2.2.1.8
           method: walk
       mops:
+        value_map: ifoperstatus_mib
         read:
           mib: IF-MIB
           table: ifEntry

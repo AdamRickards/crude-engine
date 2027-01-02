@@ -65,9 +65,6 @@ attributes:
   state:
     wire: hm2devsecoperstate
     source: diagnostic
-    value_map:
-      '1': noerror
-      '2': error
   # Global trap enable
   trap_enabled:
     wire: hm2devsectrapenable
@@ -138,28 +135,6 @@ attributes:
   cause:
     wire: hm2devsecstatustrapcause
     source: diagnostic
-    value_map:
-      '1': none
-      '10': password-change
-      '11': password-min-length
-      '12': password-policy-not-configured
-      '13': password-policy-inactive
-      '14': telnet-enabled
-      '15': http-enabled
-      '16': snmp-unsecure
-      '17': sysmon-enabled
-      '18': ext-nvm-update-enabled
-      '19': no-link
-      '20': hidisc-enabled
-      '21': ext-nvm-config-load-unsecure
-      '22': iec61850-mms-enabled
-      '23': https-certificate-warning
-      '24': modbus-tcp-enabled
-      '25': ethernet-ip-enabled
-      '26': profinet-io-enabled
-      '29': pml-disabled
-      '31': secure-boot-disabled
-      '32': dev-mode-enabled
   timestamp:
     wire: hm2devsecstatustimestamp
     source: diagnostic

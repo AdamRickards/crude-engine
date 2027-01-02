@@ -1,5 +1,56 @@
 version: 2.6.0
 feature: l2redundancy
+value_maps:
+  hm2mrprowstatus_mib:
+    '1': true
+    '2': false
+  hm2mrproleadminstate_mib:
+    '1': client
+    '2': manager
+    '3': undefined
+  hm2mrpringport1operstate_mib:
+    '1': disabled
+    '2': blocked
+    '3': forwarding
+    '4': notConnected
+  hm2mrpringport2operstate_mib:
+    '1': disabled
+    '2': blocked
+    '3': forwarding
+    '4': notConnected
+  hm2mrpringoperstate_mib:
+    '1': open
+    '2': closed
+    '3': undefined
+  hm2mrprecoverydelay_mib:
+    '1': 500ms
+    '2': 200ms
+    '3': 30ms
+    '4': 10ms
+  hm2srmconfigoperstate_mib:
+    '1': true
+    '2': false
+  hm2srmadminstate_mib:
+    '1': manager
+    '2': redundantManager
+    '3': singleManager
+  hm2srmoperstate_mib:
+    '1': manager
+    '2': redundantManager
+    '3': singleManager
+    '4': disabled
+  hm2srmsubringportoperstate_mib:
+    '1': disabled
+    '2': blocked
+    '3': forwarding
+    '4': not-connected
+  hm2srmsubringoperstate_mib:
+    '1': undefined
+    '2': open
+    '3': closed
+  hm2srmredundancyoperstate_mib:
+    '1': true
+    '2': false
 schemas:
   read_l2redundancy:
     type: dict
@@ -343,10 +394,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2mrprecoverydelay_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.1.1.1.11
           method: walk
       mops:
+        value_map: hm2mrprecoverydelay_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2MrpEntry
@@ -405,10 +458,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2mrpringoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.1.1.1.23
           method: walk
       mops:
+        value_map: hm2mrpringoperstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2MrpEntry
@@ -458,10 +513,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2mrpringport1operstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.1.1.1.5
           method: walk
       mops:
+        value_map: hm2mrpringport1operstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2MrpEntry
@@ -532,10 +589,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2mrpringport2operstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.1.1.1.8
           method: walk
       mops:
+        value_map: hm2mrpringport2operstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2MrpEntry
@@ -554,10 +613,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2mrproleadminstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.1.1.1.9
           method: walk
       mops:
+        value_map: hm2mrproleadminstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2MrpEntry
@@ -595,10 +656,12 @@ attributes:
     access: crud
     sources:
       snmp:
+        value_map: hm2mrprowstatus_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.1.1.1.26
           method: walk
       mops:
+        value_map: hm2mrprowstatus_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2MrpEntry
@@ -1310,10 +1373,12 @@ attributes:
     access: ru
     sources:
       snmp:
+        value_map: hm2srmadminstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.4.3.1.2
           method: walk
       mops:
+        value_map: hm2srmadminstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2SrmEntry
@@ -1330,10 +1395,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2srmconfigoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.4.3.1.13
           method: walk
       mops:
+        value_map: hm2srmconfigoperstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2SrmEntry
@@ -1417,10 +1484,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2srmoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.4.3.1.3
           method: walk
       mops:
+        value_map: hm2srmoperstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2SrmEntry
@@ -1453,10 +1522,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2srmredundancyoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.4.3.1.12
           method: walk
       mops:
+        value_map: hm2srmredundancyoperstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2SrmEntry
@@ -1518,10 +1589,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2srmsubringoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.4.3.1.11
           method: walk
       mops:
+        value_map: hm2srmsubringoperstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2SrmEntry
@@ -1553,10 +1626,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2srmsubringportoperstate_mib
         read:
           oid: 1.3.6.1.4.1.248.11.40.1.4.3.1.10
           method: walk
       mops:
+        value_map: hm2srmsubringportoperstate_mib
         read:
           mib: HM2-L2REDUNDANCY-MIB
           table: hm2SrmEntry

@@ -29,9 +29,6 @@ attributes:
   unknown_multicast:
     wire: hm2agentswitchgmrpunknownmulticastfiltermode
     source: platform-switching
-    value_map:
-      '0': flood
-      '1': discard
   port_enabled:
     wire: dot1dportgmrpstatus
     source: p-bridge

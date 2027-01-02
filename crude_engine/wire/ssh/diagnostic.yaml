@@ -24,7 +24,7 @@ attributes:
   hm2devmontrapcause:
     sources:
       ssh:
-        read: {command: "show device-status all", field: "Trap Cause", tag: value_map, map: devmon_cause_cli}
+        read: {command: "show device-status all", field: "Trap Cause", tag: value_map, map: devmon_cause_cli, partial: true}
 
   # get_devsec (#323 Rank1): state = hm2devsecoperstate — missing SSH source.
   # 1.17 get_devsec_status + archive: show security-status all field OperState
@@ -45,7 +45,7 @@ attributes:
   hm2devsectrapcause:
     sources:
       ssh:
-        read: {command: "show security-status all", field: "Trap Cause", tag: value_map, map: devsec_cause_cli}
+        read: {command: "show security-status all", field: "Trap Cause", tag: value_map, map: devsec_cause_cli, partial: true}
 
   # get_devsec_history (#363 Rank1): no-cli — history wires undeclared on SSH.
   # CLI.json: show security-status events; archive uses show security-status all
@@ -69,7 +69,7 @@ attributes:
   hm2devsecstatustrapcause:
     sources:
       ssh:
-        read: {command: "show security-status all", parser: table, section: "last", key_column: 2, column: 1, tag: value_map, map: devsec_cause_cli}
+        read: {command: "show security-status all", parser: table, section: "last", key_column: 2, column: 1, tag: value_map, map: devsec_cause_cli, partial: true}
 
   # Security status monitors: show security-status monitor
   hm2devsecsensehttpenabled:

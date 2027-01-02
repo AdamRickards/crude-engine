@@ -43,23 +43,12 @@ attributes:
   nvm:
     wire: hm2fmnvmstate
     source: filemgmt
-    value_map:
-      '1': ok
-      '2': outOfSync
-      '3': busy
   aca:
     wire: hm2fmenvmstate
     source: filemgmt
-    value_map:
-      '1': ok
-      '2': outOfSync
-      '3': absent
   boot:
     wire: hm2fmbootparamstate
     source: filemgmt
-    value_map:
-      '1': ok
-      '2': outOfSync
   saved:
     compute:
       from: [nvm]

@@ -94,9 +94,6 @@ attributes:
   admin_state:
     wire: vrrpoperadminstate
     source: vrrp
-    value_map:
-      "1": "up"
-      "2": "down"
   priority:
     wire: hm2agentvrrpextcfgpriority
     source: platform-routing
@@ -118,10 +115,6 @@ attributes:
   auth_type:
     wire: vrrpoperauthtype
     source: vrrp
-    value_map:
-      "1": "none"
-      "2": "simple"
-      "3": "ip_ah"
   auth_key:
     wire: vrrpoperauthkey
     source: vrrp
@@ -135,10 +128,6 @@ attributes:
   state:
     wire: vrrpoperstate
     source: vrrp
-    value_map:
-      "1": "initialize"
-      "2": "backup"
-      "3": "master"
   master_ip:
     wire: vrrpopermasteripaddr
     source: vrrp
@@ -168,9 +157,6 @@ attributes:
   oper_status:
     wire: hm2agentvrrptrackoperstatus
     source: platform-routing
-    value_map:
-      "1": "up"
-      "2": "down"
   track_row_status:
     wire: hm2agentvrrptrackrowstatus
     source: platform-routing

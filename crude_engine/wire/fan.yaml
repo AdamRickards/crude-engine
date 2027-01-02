@@ -1,5 +1,10 @@
 version: 2.6.0
 feature: fan
+value_maps:
+  hm2fanmgmtstatus_mib:
+    '1': normal
+    '2': defective
+    '3': not-present
 schemas:
   read_fan:
     type: dict
@@ -83,10 +88,12 @@ attributes:
     access: r
     sources:
       snmp:
+        value_map: hm2fanmgmtstatus_mib
         read:
           oid: 1.3.6.1.4.1.248.11.13.1.1.3.1.2
           method: walk
       mops:
+        value_map: hm2fanmgmtstatus_mib
         read:
           mib: HM2-FAN-MIB
           table: hm2FanMgmtEntry
