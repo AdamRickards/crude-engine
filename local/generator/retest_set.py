@@ -35,14 +35,37 @@ def load_yaml(path):
         return yaml.load(fh, Loader=LOADER) or {}
 
 
+def check_emit_shape(doc, path):
+    """Signal ValueError when an emitted file has a malformed attributes, sources or value_maps block."""
+    for key in ("attributes", "value_maps"):
+        block = doc.get(key)
+        if block is not None and not isinstance(block, dict):
+            raise ValueError(f"Malformed emit {path}: {key} must be a mapping")
+    for wire, attr in (doc.get("attributes") or {}).items():
+        if not isinstance(attr, dict):
+            raise ValueError(f"Malformed emit {path}: attribute {wire} must be a mapping")
+        sources = attr.get("sources")
+        if sources is None:
+            continue
+        if not isinstance(sources, dict):
+            raise ValueError(f"Malformed emit {path}: sources of {wire} must be a mapping")
+        for proto, source in sources.items():
+            if source is not None and not isinstance(source, dict):
+                raise ValueError(f"Malformed emit {path}: sources.{proto} of {wire} must be a mapping")
+
+
 def load_emit(directory):
     if not os.path.isdir(directory):
         raise ValueError(f"Emit directory does not exist: {directory}")
     docs = {}
     for path in sorted(glob.glob(os.path.join(directory, "*.yaml"))):
-        d = load_yaml(path)
+        try:
+            d = load_yaml(path)
+        except yaml.YAMLError as exc:
+            raise ValueError(f"Malformed YAML in {path}: {exc}") from exc
         if not isinstance(d, dict):
             raise ValueError(f"Expected a mapping in {path}")
+        check_emit_shape(d, path)
         docs[os.path.basename(path)[:-5]] = d
     if not docs:
         raise ValueError(f"No emitted YAML files in {directory}")
