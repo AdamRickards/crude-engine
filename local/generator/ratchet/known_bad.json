@@ -1,0 +1,197 @@
+{
+  "schema_version": 2,
+  "baseline_commit": "3d782bb",
+  "note": "Only the differences introduced by the LldpSystemCapabilitiesMap rule. Combine with #433 known_bad.json when both land. #433 lists lldpremsyscapenabled.type and lldpremsyscapsupported.type as parked #205 TC-BITS leftovers; those two type differences are resolved by this rule.",
+  "classification_law": {
+    "generator_rule": "emit differs from live and a deterministic input (MIB, CLI reference JSON, schema declaration, or a declared input file) can produce the correct value.",
+    "wire_leftover": "emit is right-shaped; live hand wire is stale or wrong. Do not teach the generator.",
+    "exception": "no deterministic input at all."
+  },
+  "summary": {
+    "total_entries": 10,
+    "by_class": {
+      "wire_leftover": 10
+    }
+  },
+  "entries": [
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapenabled",
+      "field": "type",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": "list",
+      "live_value": "string",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live is wrong: a BITS TC is a set of named bits. Emit list; live string does not decode the capabilities.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapenabled",
+      "field": "bit_map",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live has no bit_map; emit carries the eight named bits from LLDP-MIB.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapsupported",
+      "field": "type",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": "list",
+      "live_value": "string",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live is wrong: a BITS TC is a set of named bits. Emit list; live string does not decode the capabilities.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapsupported",
+      "field": "bit_map",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Live has no bit_map; emit carries the eight named bits from LLDP-MIB.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldpremsyscapenabled",
+      "field": "bit_map",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
+      "live_value": "lldp_capabilities",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Both are list. Emit uses inline MIB labels; live references value_maps.lldp_capabilities, where bit 3 is wlan-access-point (MIB wlanAccessPoint) and bit 7 is station (MIB stationOnly). The generator honours the MIB labels.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldpremsyscapsupported",
+      "field": "bit_map",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": {
+        "0": "other",
+        "1": "repeater",
+        "2": "bridge",
+        "3": "wlanAccessPoint",
+        "4": "router",
+        "5": "telephone",
+        "6": "docsisCableDevice",
+        "7": "stationOnly"
+      },
+      "live_value": "lldp_capabilities",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "Both are list. Emit uses inline MIB labels; live references value_maps.lldp_capabilities, where bit 3 is wlan-access-point (MIB wlanAccessPoint) and bit 7 is station (MIB stationOnly). The generator honours the MIB labels.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapenabled",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldplocsyscapsupported",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldpremsyscapenabled",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    },
+    {
+      "file": "lldp.yaml",
+      "attribute": "lldpremsyscapsupported",
+      "field": "defaults",
+      "syntax": "LldpSystemCapabilitiesMap",
+      "emit_value": [],
+      "live_value": "",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "lldp_system_capabilities_map_bits_list",
+      "retype_classification": "correction of a wrong live value",
+      "why": "List attribute default is []; live empty string default is a string placeholder.",
+      "evidence": "LLDP-MIB LldpSystemCapabilitiesMap BITS named bits; RFC 2578 section 7.1.4; see baseline.json recorded_rises"
+    }
+  ],
+  "engine_asks": [
+    "Engine ask: fix the empty BITS round trip for (LldpSystemCapabilitiesMap, list) / crude_bits. In the #431 conformance floor, an empty BITS value '' decodes to [] and encodes back as '00', a one-octet value. Encode an empty list of BITS labels as the empty octet string '' so that '' -> [] -> ''. Keep non-empty BITS encoding and decoding of the eight LLDP-MIB labels unchanged. This must pass tests/test_snmp_standards_conformance.py::test_floor_generator_matrix_transport[LldpSystemCapabilitiesMap], which remains a strict xfail until then. Out of Schema scope; no engine files changed."
+  ]
+}
