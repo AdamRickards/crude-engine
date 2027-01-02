@@ -515,6 +515,11 @@ def main():
         total_errors += len(errors)
         total_warnings += len(warnings)
 
+    from wire_requires import check_wire_tree
+    wire_results = check_wire_tree(WIRE_DIR)
+    results.update(wire_results)
+    total_errors += sum(len(r['errors']) for r in wire_results.values())
+
     if args.json:
         print(json.dumps(results, indent=2))
         sys.exit(1 if total_errors else 0)

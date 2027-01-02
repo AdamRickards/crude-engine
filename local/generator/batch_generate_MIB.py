@@ -13,6 +13,7 @@
 #   Hm2AgentSwitchAddressAgingTimeoutEntry stays integer (product Entry/Table — do not teach).
 #   No blanket integer→string. No LacpKey/VlanId/AreaID/RouterID re-teach.
 import os
+import sys
 import argparse
 import xml.etree.ElementTree as ET
 import json
@@ -577,6 +578,10 @@ def _cli(argv=None):
     parser.add_argument("--master", default=master_schema_path)
     parser.add_argument("--schemas", default=None,
                         help="Declared schema inputs; defaults to crude_engine/schemas for the default MOPS XML.")
+    parser.add_argument("--catalog", nargs="?", const=os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "hirschmann_hios.json"),
+                        help="After the emit, annotate the TEMP outdir with pack scope (_scope.yaml) and requires: on attributes that deviate from it, using this MIB release catalog.")
+    parser.add_argument("--requires-input", default=None,
+                        help="Declared sw_level/hw_type input (default local/generator/inputs/requires.yaml); only with --catalog.")
     args = parser.parse_args(argv)
     if args.schemas is not None:
         if not os.path.isdir(args.schemas):
@@ -594,6 +599,13 @@ def _cli(argv=None):
     output_dir = args.outdir
     _refuse_live_wire(output_dir)
     process_captured_pages()
+    if args.catalog:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import wire_requires
+        kw = {"requires_path": args.requires_input} if args.requires_input else {}
+        rep = wire_requires.annotate_dir(output_dir, args.catalog, **kw)
+        print("requires: tagged {tagged} of {attributes} attributes (later since {tagged_later_since}, "
+              "dropped {tagged_until}, gaps {tagged_absent_between}); not in catalog {not_in_catalog}".format(**rep))
 
 if __name__ == "__main__":
     _cli()
