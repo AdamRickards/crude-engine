@@ -196,10 +196,7 @@ def _tc_values(name):
 
 
 def _tc_transport_param(name):
-    marks = []
-    if std.tc_kind(name) == "oid":
-        marks.append(pytest.mark.xfail(strict=True, reason=OID_TC_REASON))
-    return pytest.param(name, marks=marks, id=name)
+    return pytest.param(name, id=name)
 
 
 @pytest.mark.parametrize("name", [_tc_transport_param(n) for n in TC_NAMES])
@@ -333,24 +330,7 @@ for _syn in sorted(set(BASE) | set(TCS)):
 
 
 def _matrix_marks(syn, t):
-    marks = []
-    if syn == "IpAddress":
-        marks.append(pytest.mark.xfail(strict=True, reason=IPADDRESS_REASON))
-    elif syn == "OBJECT IDENTIFIER":
-        marks.append(pytest.mark.xfail(strict=True, reason=OID_ROW_REASON))
-    elif syn in ("DisplayString", "SnmpAdminString"):
-        marks.append(pytest.mark.xfail(strict=True, reason=DISPLAY_NUL_REASON + " " + DISPLAY_UTF8_REASON))
-    elif syn == "PortList":
-        marks.append(pytest.mark.xfail(strict=True, reason=PORTLIST_REASON))
-    elif syn == "LldpSystemCapabilitiesMap":
-        marks.append(pytest.mark.xfail(strict=True, reason=(
-            "Empty BITS octet string decodes to [] and encodes back as '00', not ''. "
-            "Suggest an issue: preserve the empty wire form.")))
-    elif syn == "DateAndTime":
-        marks.append(pytest.mark.xfail(strict=True, reason=DATEANDTIME_REASON))
-    elif syn == "InterfaceIndexOrZero":
-        marks.append(pytest.mark.xfail(strict=True, reason=IFZERO_REASON))
-    return marks
+    return []
 
 
 @pytest.mark.parametrize("syn,t", [pytest.param(s, t, marks=_matrix_marks(s, t), id=f"{s}/{t}")
@@ -410,6 +390,223 @@ def test_hypothesis_mac_row_roundtrip(raw):
         user, back = _roundtrip(syn, "string", wire)
         assert back == wire
 
+
+@given(arcs=st.lists(st.integers(min_value=0, max_value=2 ** 32 - 1), min_size=2, max_size=32))
+def test_hypothesis_oid_rows_roundtrip(arcs):
+    wire = ".".join(str(a) for a in arcs)
+    for syn in ("OBJECT IDENTIFIER", "AutonomousType", "DataSource",
+                "InstancePointer", "RowPointer", "TDomain", "VariablePointer"):
+        user, back = _roundtrip(syn, "string", wire)
+        assert user == wire and back == wire
+
+
+@given(raw=st.binary(min_size=8, max_size=8))
+def test_hypothesis_ipv4z_row_roundtrip(raw):
+    wire = hex_spaced(raw)
+    user, back = _roundtrip("InetAddressIPv4z", "string", wire)
+    assert "%" in user and back == wire
+
+
+@given(raw=st.binary(min_size=20, max_size=20))
+def test_hypothesis_ipv6z_row_roundtrip(raw):
+    wire = hex_spaced(raw)
+    user, back = _roundtrip("InetAddressIPv6z", "string", wire)
+    assert "%" in user and back == wire
+
+
+@given(raw=st.binary(min_size=4, max_size=4))
+def test_hypothesis_ospf_ip_rows_roundtrip(raw):
+    wire = hex_spaced(raw)
+    for syn in ("AreaID", "RouterID"):
+        user, back = _roundtrip(syn, "string", wire)
+        assert back == wire
+
+
+@given(
+    b2=st.binary(min_size=2, max_size=2),
+    b10=st.binary(min_size=10, max_size=10),
+    b14=st.binary(min_size=14, max_size=14),
+    bvar=st.binary(min_size=0, max_size=32),
+)
+def test_hypothesis_new_octet_rows_roundtrip(b2, b10, b14, bvar):
+    assert _roundtrip("RouteTag", "string", hex_spaced(b2))[1] == hex_spaced(b2)
+    assert _roundtrip("IEEE8021STPTPtimeValue", "string", hex_spaced(b10))[1] == hex_spaced(b10)
+    assert _roundtrip("IEEE8021PbbTeEsp", "string", hex_spaced(b14))[1] == hex_spaced(b14)
+    assert _roundtrip("IEEE8021TeipsSmpid", "string", hex_spaced(b14))[1] == hex_spaced(b14)
+    wvar = hex_spaced(bvar)
+    for syn in ("Opaque", "SnmpEngineID", "LldpManAddress", "Ipv6AddressIfIdentifierTC"):
+        assert _roundtrip(syn, "string", wvar)[1] == wvar
+
+
+def test_new_matrix_rows_reject_garbage_both_directions():
+    oid_bad = [None, "", "1", ".1.3.6", "1.3.6.", "1..3", "1.03.6", "1.-1.3", "1.3.x", "1.4294967296", 123, True]
+    for val in oid_bad:
+        for direction in ("egress", "ingress"):
+            with pytest.raises(STRICT):
+                resolve("crude_oid", val, {"_direction": direction})
+
+    for enc, bad_wire, bad_user in (
+        ("ipv4z", ["", "c0 00 02 01", "zz zz zz zz 00 00 00 00", None],
+                  ["", "192.0.2.1", "256.0.2.1%0", "192.0.2.1%-1", "192.0.2.1%4294967296", "192.0.2.1%01", None]),
+        ("ipv6z", ["", "c0 00 02 01", "00 " * 18 + "00", None],
+                  ["", "2001:db8::1", "192.0.2.1%0", "2001:db8::1%-1", "2001:db8::1%4294967296", None]),
+    ):
+        tag = ("crude_address", {"encoding": enc})
+        for val in bad_wire:
+            with pytest.raises(STRICT):
+                resolve(tag, val, {"_direction": "egress"})
+        for val in bad_user:
+            with pytest.raises(STRICT):
+                resolve(tag, val, {"_direction": "ingress"})
+
+    for elen, bad_len in ((2, "00"), (2, "00 01 02"), (10, "00 01"), (14, "00 01")):
+        tag = ("crude_octet", {"expected_len": elen})
+        for direction in ("egress", "ingress"):
+            with pytest.raises(STRICT):
+                resolve(tag, bad_len, {"_direction": direction})
+
+
+def test_transport_oid_classification_uses_asn1_tag_not_class_name():
+    class CustomOidTC(univ.ObjectIdentifier):
+        pass
+
+    assert N(CustomOidTC("0.0")) == "0.0"
+    assert N(CustomOidTC("1.3.6.1.4.1.8072.3.2.10")) == "1.3.6.1.4.1.8072.3.2.10"
+
+    FakeNamedOid = type("ObjectIdentifier", (rfc1902.OctetString,), {})
+    assert N(FakeNamedOid(b"1.3.6")) == hex_spaced(b"1.3.6")
+
+
+
+
+@given(raw=st.binary(min_size=4, max_size=4))
+def test_hypothesis_ipaddress_dotted_encode_is_four_hex_bytes(raw):
+    wire = hex_spaced(raw)
+    user, back = _roundtrip("IpAddress", "string", wire)
+    assert back == wire
+    assert resolve(CRUDE_MATRIX[("IpAddress", "string")], user, {"_direction": "ingress"}) == wire
+
+
+@given(
+    year=st.integers(min_value=1970, max_value=9999),
+    month=st.integers(min_value=1, max_value=12),
+    day=st.integers(min_value=1, max_value=28),
+    hour=st.integers(min_value=0, max_value=23),
+    minute=st.integers(min_value=0, max_value=59),
+    second=st.integers(min_value=0, max_value=59),
+    deci=st.integers(min_value=0, max_value=9),
+    sign=st.sampled_from([0x2B, 0x2D]),
+    oh=st.integers(min_value=0, max_value=13),
+    om=st.integers(min_value=0, max_value=59),
+    eleven=st.booleans(),
+)
+def test_hypothesis_dateandtime_roundtrip(year, month, day, hour, minute, second, deci, sign, oh, om, eleven):
+    raw = bytes([(year >> 8) & 0xFF, year & 0xFF, month, day, hour, minute, second, deci])
+    if eleven:
+        raw += bytes([sign, oh, om])
+    wire = hex_spaced(raw)
+    user, back = _roundtrip("DateAndTime", "string", wire)
+    assert back == wire
+
+
+@given(raw=st.binary(min_size=0, max_size=64))
+def test_hypothesis_text_rows_keep_exact_octets(raw):
+    wire = hex_spaced(raw)
+    for syn in ("DisplayString", "SnmpAdminString", "OwnerString", "InetAddressDNS"):
+        user, back = _roundtrip(syn, "string", wire)
+        assert back == wire
+        assert user.encode("utf-8", errors="surrogateescape") == raw
+
+
+@given(raw=st.binary(min_size=0, max_size=16))
+def test_hypothesis_portlist_and_bits_keep_wire_length(raw):
+    wire = hex_spaced(raw)
+    for syn, tt in (("PortList", "list"), ("LldpPortList", "list")):
+        user, back = _roundtrip(syn, tt, wire)
+        assert back == wire
+    # Named BITS reject undeclared bit positions, so only declared bits are generated.
+    for syn in ("LldpSystemCapabilitiesMap", "IEEE8021PbbIngressEgress"):
+        bits = TCS[syn]["bits"] or [0]
+        masked = bytearray(raw)
+        allowed = 0
+        for bit in bits:
+            if bit // 8 < len(masked):
+                masked[bit // 8] &= ~(0x80 >> (bit % 8))
+        # rebuild from allowed bits only
+        out = bytearray(len(raw))
+        for i, byte in enumerate(raw):
+            for bit in bits:
+                if bit // 8 == i and byte & (0x80 >> (bit % 8)):
+                    out[i] |= 0x80 >> (bit % 8)
+        w2 = hex_spaced(bytes(out))
+        user, back = _roundtrip(syn, "list", w2)
+        assert back == w2
+
+
+@given(n=st.integers(min_value=0, max_value=64))
+def test_hypothesis_interface_index_or_zero_roundtrip(n):
+    user, back = _roundtrip("InterfaceIndexOrZero", "integer", str(n))
+    assert str(back) == str(n)
+    if n == 0:
+        assert user == 0
+
+
+@given(raw=st.one_of(st.binary(min_size=0, max_size=0), st.binary(min_size=6, max_size=6), st.binary(min_size=1, max_size=8)))
+def test_hypothesis_physaddress_roundtrip(raw):
+    wire = hex_spaced(raw)
+    user, back = _roundtrip("PhysAddress", "string", wire)
+    assert back == wire
+
+
+def test_fixed_converter_garbage_raises():
+    dotted = CRUDE_MATRIX[("IpAddress", "string")]
+    for bad in (None, "", "256.0.2.1", "192.0.2", "zz zz zz zz", True, [], {}):
+        with pytest.raises(STRICT):
+            resolve(dotted, bad, {"_direction": "ingress"})
+    for bad in (None, "", "zz", "c0 00 02", True, [], {}):
+        with pytest.raises(STRICT):
+            resolve(dotted, bad, {"_direction": "egress"})
+
+    dt = CRUDE_MATRIX[("DateAndTime", "string")]
+    for bad in (None, "", "07 ea 01", "07 ea 01 02 03 04 05 00 2b", "zz " * 8, "not-a-date", True, [], {}):
+        with pytest.raises(STRICT):
+            resolve(dt, bad, {"_direction": "egress"})
+    for bad in (None, "", "invalid-999", "2026-02-30 00:00:00", True, [], {}):
+        with pytest.raises(STRICT):
+            resolve(dt, bad, {"_direction": "ingress"})
+
+    for syn in ("DisplayString", "SnmpAdminString", "OwnerString", "InetAddressDNS"):
+        tag = CRUDE_MATRIX[(syn, "string")]
+        for bad in (None, True, 123, [], {}):
+            for direction in ("egress", "ingress"):
+                with pytest.raises(STRICT):
+                    resolve(tag, bad, {"_direction": direction})
+
+    for syn, tt in (("PortList", "list"), ("LldpPortList", "list"),
+                    ("LldpSystemCapabilitiesMap", "list"), ("IEEE8021PbbIngressEgress", "list")):
+        tag = CRUDE_MATRIX[(syn, tt)]
+        for bad in (None, "zz", "invalid-999", 123, True, {}):
+            with pytest.raises(STRICT):
+                resolve(tag, bad, {"_direction": "egress"})
+        for bad in (None, "1", [0], [-1], [True], 123, True, {}):
+            with pytest.raises(STRICT):
+                resolve(tag, bad, {"_direction": "ingress"})
+
+    iz = CRUDE_MATRIX[("InterfaceIndexOrZero", "integer")]
+    ctx_e = {"_direction": "egress", "ifindex_map": {str(i): f"1/{i}" for i in range(1, 65)}}
+    ctx_i = {"_direction": "ingress", "ifindex_map": {str(i): f"1/{i}" for i in range(1, 65)}}
+    for bad in (None, "", "abc", True, [], {}):
+        with pytest.raises(STRICT):
+            resolve(iz, bad, ctx_e)
+    for bad in (None, "", "9/9", True, [], {}):
+        with pytest.raises(STRICT):
+            resolve(iz, bad, ctx_i)
+
+    phys = CRUDE_MATRIX[("PhysAddress", "string")]
+    for bad in (None, "zz", "invalid-999", 123, True, [], {}):
+        for direction in ("egress", "ingress"):
+            with pytest.raises(STRICT):
+                resolve(phys, bad, {"_direction": direction})
 
 # ---------------------------------------------------------------------------
 # (c) coverage report

@@ -246,20 +246,38 @@ def test_matrix_value_roundtrips_across_protocols():
                 assert ssh_enc == py_val
                 assert crude.resolve(("crude_text", {"decode": False}), ssh_enc, ctx={"_direction": "egress"}) == py_val
             elif fn_name == "crude_octet":
-                py_val, hex_val = samples["crude_octet"][0]
+                elen = args.get("expected_len")
+                if elen:
+                    octs = [f"{(0xaa + i) & 0xff:02x}" for i in range(elen)]
+                    py_val, hex_val = ":".join(octs), " ".join(octs)
+                else:
+                    py_val, hex_val = samples["crude_octet"][0]
                 enc = crude.resolve(tag, py_val, ctx={"_direction": "ingress"})
                 assert enc == hex_val
                 dec = crude.resolve(tag, enc, ctx={"_direction": "egress"})
                 assert dec.lower() == py_val
             elif fn_name == "crude_address":
-                py_val, hex_val = samples["crude_address"][0]
+                enc_mode = args.get("encoding")
+                if enc_mode == "ipv4z":
+                    py_val, hex_val = "192.0.2.22%1", "c0 00 02 16 00 00 00 01"
+                elif enc_mode == "ipv6z":
+                    py_val = "2001:db8::1%2"
+                    hex_val = "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 02"
+                else:
+                    py_val, hex_val = samples["crude_address"][0]
                 enc = crude.resolve(tag, py_val, ctx={"_direction": "ingress"})
-                if args.get("encoding") == "dotted":
+                if enc_mode == "dotted":
                     assert enc == py_val
                 else:
                     assert enc == hex_val
                 dec = crude.resolve(tag, enc, ctx={"_direction": "egress"})
                 assert dec == py_val
+            elif fn_name == "crude_oid":
+                oid_val = "1.3.6.1.2.1.1.1.0"
+                enc = crude.resolve(tag, oid_val, ctx={"_direction": "ingress"})
+                assert enc == oid_val
+                dec = crude.resolve(tag, enc, ctx={"_direction": "egress"})
+                assert dec == oid_val
             elif fn_name == "crude_taddress":
                 py_val, hex_val = samples["crude_taddress"][0]
                 enc = crude.resolve(tag, py_val, ctx={"_direction": "ingress", "port": 162})
