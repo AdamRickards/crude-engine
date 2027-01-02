@@ -374,11 +374,12 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             found_meta["tc"] = tc
 
     # Named rule: fdb_index_fields
-    # Q-BRIDGE-MIB dot1qTpFdbEntry: decompose the INDEX for readable columns.
+    # Q-BRIDGE-MIB dot1qTpFdbEntry: decompose the INDEX for readable columns;
+    # the same INDEX selects key_field for the not-accessible index column (#236).
     if (found_meta["mib"] == "Q-BRIDGE-MIB" and target_obj is not None
             and target_obj.get("Parent") == "dot1qTpFdbEntry"
             and (target_obj.get("access") or "").lower().replace(" ", "-")
-                in ("read-only", "read-write", "read-create")):
+                in ("read-only", "read-write", "read-create", "not-accessible")):
         tcs = {tc.get("name"): tc.find("Syntax") for tc in root.findall(".//TextualConvention")
                if tc.find("Syntax") is not None}
         specs = []
@@ -409,6 +410,15 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
                 specs.append({"name": name, "type": "octet_string"})
             else:
                 raise ValueError(f"Unsupported FDB index syntax {name}: {original}")
+        if (target_obj.get("access") or "").lower().replace(" ", "-") == "not-accessible":
+            names = [spec["name"] for spec in specs]
+            if target_obj.get("name") not in names:
+                raise ValueError(
+                    f"fdb_index_fields refused: not-accessible column {target_obj.get('name')} "
+                    f"is not an INDEX column of dot1qTpFdbEntry {names}"
+                )
+            found_meta["fdb_index_key_field"] = names[-1]
+            specs = []
         if specs:
             found_meta["fdb_index_fields"] = specs
 
@@ -455,6 +465,9 @@ def process_captured_pages():
                     snmp_read["index_fields"] = meta["fdb_index_fields"]
                     # Same selected index as the generator's MOPS index_field.
                     snmp_read["key_field"] = meta["fdb_index_fields"][-1]["name"]
+                if meta.get("fdb_index_key_field"):
+                    # index_fields and the sibling OID for this column come from not_accessible_index_walk_sibling_oid.
+                    snmp_read["key_field"] = meta["fdb_index_key_field"]
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS

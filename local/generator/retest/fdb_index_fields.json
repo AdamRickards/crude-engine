@@ -11,6 +11,15 @@
   {
     "feature": "mac",
     "method": "get_mac_address_table",
+    "attr": "mac",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "q-bridge",
+    "wire": "dot1qtpfdbaddress"
+  },
+  {
+    "feature": "mac",
+    "method": "get_mac_address_table",
     "attr": "status",
     "protocol": "snmp",
     "change": "shape",

@@ -53,10 +53,11 @@ def emit(index=("dot1qFdbId", "dot1qTpFdbAddress"), module="Q-BRIDGE-MIB", corru
                  "--overrides", os.path.join(tmp, "none.yaml"),
                  "--master", os.path.join(tmp, "none.md")],
                 capture_output=True, text=True)
-        subprocess.run([sys.executable, GENERATOR, "--isolated", "--outdir", out, "--xml", xml,
+        proc = subprocess.run([sys.executable, GENERATOR, "--isolated", "--outdir", out, "--xml", xml,
                         "--overrides", os.path.join(tmp, "none.yaml"),
                         "--master", os.path.join(tmp, "none.md")],
-                       check=True, capture_output=True, text=True)
+                       capture_output=True, text=True)
+        require_generator_success(proc)
         name = module.replace("HM2-", "").replace("-MIB", "").lower() + ".yaml"
         with open(os.path.join(out, name), encoding="utf-8") as f:
             return yaml.safe_load(f)["attributes"]
@@ -97,6 +98,27 @@ class TestFdbIndexFields(unittest.TestCase):
         unsupported = emit(corrupt="TruthValue")
         with self.assertRaisesRegex(ValueError, re.escape("Unsupported FDB index syntax dot1qTpFdbAddress: TruthValue")):
             require_generator_success(unsupported)
+
+    def test_not_accessible_fdb_address_key_field_matches_live(self):
+        """The not-accessible FDB address emits the same INDEX-derived SNMP key_field as live wire."""
+        with open(os.path.join(HERE, "..", "..", "crude_engine", "wire", "q-bridge.yaml"), encoding="utf-8") as f:
+            live = yaml.safe_load(f)["attributes"]["dot1qtpfdbaddress"]["sources"]["snmp"]["read"]
+        read = emit()["dot1qtpfdbaddress"]["sources"]["snmp"]["read"]
+        self.assertEqual(live["key_field"], "dot1qTpFdbAddress")
+        self.assertEqual(read.get("key_field"), live["key_field"])
+        self.assertTrue(read["oid"].endswith(".1"))
+        other = emit()["othercolumn"]["sources"]["snmp"]["read"]
+        self.assertNotIn("key_field", other)
+        reversed_read = emit(index=("dot1qTpFdbAddress", "dot1qFdbId"))["dot1qtpfdbaddress"]["sources"]["snmp"]["read"]
+        self.assertEqual(reversed_read.get("key_field"), "dot1qFdbId")
+
+    def test_ifnt_not_accessible_fdb_column_outside_index_signals_error(self):
+        """Ifn't: a not-accessible FDB column that is not in the MIB INDEX stops generation with a signalled error."""
+        with self.assertRaisesRegex(
+            ValueError,
+            re.escape("fdb_index_fields refused: not-accessible column dot1qTpFdbAddress is not an INDEX column"),
+        ):
+            emit(index=("dot1qFdbId",))
 
 if __name__ == "__main__":
     unittest.main()

@@ -22,15 +22,15 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 659,
+    "total_entries": 658,
     "by_class": {
-      "generator_rule": 300,
+      "generator_rule": 299,
       "wire_leftover": 359
     },
     "generator_rule_candidates": {
       "mib_enum_label_value_map": 110,
       "snmp_call_budget_no_gather": 38,
-      "not_accessible_index_walk_sibling_oid": 34,
+      "not_accessible_index_walk_sibling_oid": 33,
       "binary_octet_index_crude_octet": 27,
       "value_maps_block_from_mib_enum_and_cli_reference": 24,
       "two_value_enum_to_bool": 14,
@@ -6816,18 +6816,6 @@
           "size": 6
         }
       ],
-      "class": "generator_rule",
-      "proposed_rule": "not_accessible_index_walk_sibling_oid",
-      "why": "Structured SNMP index suffix extraction for not-accessible INDEX column (derivable from parent Entry INDEX declaration + accessible sibling column).",
-      "evidence": "b2613ae (#236)"
-    },
-    {
-      "file": "q-bridge.yaml",
-      "attribute": "dot1qtpfdbaddress",
-      "field": "sources.snmp.read.key_field",
-      "syntax": "MacAddress",
-      "emit_value": "__MISSING__",
-      "live_value": "dot1qTpFdbAddress",
       "class": "generator_rule",
       "proposed_rule": "not_accessible_index_walk_sibling_oid",
       "why": "Structured SNMP index suffix extraction for not-accessible INDEX column (derivable from parent Entry INDEX declaration + accessible sibling column).",

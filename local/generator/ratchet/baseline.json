@@ -91,8 +91,8 @@
     "differing_files": 58,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1796,
-    "total_semantic_diffs": 992
+    "total_diff_lines": 1795,
+    "total_semantic_diffs": 991
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -143,8 +143,8 @@
     },
     {
       "file": "q-bridge.yaml",
-      "diff_lines": 69,
-      "semantic_diffs": 28
+      "diff_lines": 68,
+      "semantic_diffs": 27
     },
     {
       "file": "ieee8021-bridge.yaml",
@@ -605,8 +605,8 @@
     },
     "q-bridge.yaml": {
       "status": "diff",
-      "diff_lines": 69,
-      "semantic_diffs": 28
+      "diff_lines": 68,
+      "semantic_diffs": 27
     },
     "radius-acc-client.yaml": {
       "status": "identical",
