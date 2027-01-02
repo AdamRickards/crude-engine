@@ -50,9 +50,9 @@ trees sit next to that clerk as `flow.md`. Update the chart when a real
 object does not fit. Then regenerate the Bot instructions from the chart —
 do not patch prose and leave the mermaid lying.
 
-## Two HITL gates
+## Routing and the merge gate
 
-**Fits a hole (schema/wire/docs, no human):** something does not work against a contract that
+**Fits a hole (schema/wire/engine/docs, no human):** something does not work against a contract that
 already exists.
 
 ```
@@ -65,19 +65,20 @@ for live-device proof. Grok Bot reaches live devices only through the sidecar on
 (WireGuard, firewalled). If the sidecar cannot run the proof, that is
 `NO_HOLE` (mesh missing), not a prompt to guess.
 
-**HITL (`NO_HOLE` / `LOGIC`):** the object needs logic that is not already
-in the system — a new primitive, a new invariant, a behaviour change, or a
-new test tool so this shape can be proven. That is the work the human wants:
-better testing logic, and decisions that change how things work.
+**HITL (`NO_HOLE`):** no tool can prove the change, or the action is one
+that [`CHARTER.md`](CHARTER.md) reserves for Adam. A new primitive or
+behaviour change that can be proven goes through the same merge gate.
 
-New meaning is one gate. Engine files are a second, separate, absolute one:
-`interpreter.py`, `crude.py`, `drivers/base.py` never merge without a human
-looking, full stop — a proven bugfix against existing declared behaviour
-still needs a HITL glance before it ships. No exception, no matter how
-small the diff or how clean the sweep. This is Adam's rule, not something
-a Bot (Grok included) reasons its way past. Kept cheap on purpose: the
-sign-off is a receipt (sweep result + one line naming why this is existing
-meaning, not new), not a case-file essay.
+### Merge on proof
+
+All PRs, including `interpreter.py`, `crude.py` and `drivers/base.py`, follow
+[`CHARTER.md`](CHARTER.md) and `.github/pull_request_template.md`.
+Architect merges when offline CI and converter conformance are green, ATLAS
+replays forwards and backwards with no new fails versus main, and any bug fix
+has a known-bad fixture and regression test
+(`tests/fixtures/known_bad/README.md`). No engine file needs human sign-off
+merely because it is an engine file. Bug fixes get a fresh capture after
+merge and follow the charter's promotion rule.
 
 Every `NO_HOLE` also names the missing hole or missing tool. Otherwise the
 same `d` recurs forever.
@@ -122,14 +123,14 @@ proven/possible on [`docs/FLOORS_BOARD.md`](../docs/FLOORS_BOARD.md), loop in
 
 ## Roster
 
-Six holes. Do not add a seventh until a real object collides two of these.
+Six holes. Adding a seventh needs Adam's own words.
 
 | Clerk | Hole | Flow | Ships when |
 |---|---|---|---|
 | **Architect** | Route. Does not fix. | [`diagrams/base-flow.md`](diagrams/base-flow.md) | N/A |
-| **Schema clerk** | `schemas/*.yaml` and, for now, `wire/**` | base flow + diagnostic ladder steps 1–6 | named proof green, no new primitive |
-| **Engine clerk** | `engine/interpreter.py`, `engine/crude.py`, `drivers/base.py` | [`engine-clerk/flow.md`](engine-clerk/flow.md) | named proof green, diff uses existing meaning, **and HITL sign-off — always, no exception** |
-| **Docs clerk** | regen generated docs; catch stale hand-written claims | (none yet — add only after a real branch) | docs-only, generators current |
+| **Schema clerk** | `schemas/*.yaml` and, for now, `wire/**` | base flow + diagnostic ladder steps 1–6 | named proof and charter merge gate green |
+| **Engine clerk** | `engine/interpreter.py`, `engine/crude.py`, `drivers/base.py` | [`engine-clerk/flow.md`](engine-clerk/flow.md) | named proof and charter merge gate green |
+| **Docs clerk** | regen generated docs; catch stale hand-written claims | (none yet — add only after a real branch) | docs-only, generators current, charter merge gate green |
 | **Test bot** | Run the named proof. Never authors. | [`test-bot/flow.md`](test-bot/flow.md) | receipt (pass/fail/blocked), not a merge |
 | **1.17 clerk** | Does a known-good anchor exist, and what does it say? | (three answers only) | an anchor or a plain no |
 

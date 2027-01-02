@@ -1,7 +1,7 @@
 # HITL / Engine park list
 
-Architect-owned. When a leftover needs **Engine HITL**, a **new primitive**,
-or Schema/Docs `NO_HOLE` that only Engine can fill: **auto-park here** and
+Architect-owned. When Engine work **cannot be proven**, the charter reserves
+it for Adam, or Schema/Docs have a `NO_HOLE` that Engine cannot fill: **auto-park here** and
 keep soft Schema/Docs/Test proveable hops moving. Do **not** widget-wait
 HITL (2026-09-13).
 
@@ -47,7 +47,7 @@ lands or HITL kills the need.
 
 ## Rules
 
-1. Engine merge still needs HITL sign-off when it invents meaning / new primitive.
+1. Engine merges, including new primitives, follow [../CHARTER.md](../CHARTER.md).
 2. Soft changes (YAML overlay, floors, docs, harness prove) keep the poke loop.
 3. One row per park reason; consumers link in, do not duplicate umbrellas.
 4. No lab identity on this page.
