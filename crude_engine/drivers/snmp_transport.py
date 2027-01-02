@@ -28,6 +28,7 @@ try:
     from pysnmp.proto.secmod.rfc3414.localkey import hash_passphrase_md5
 except ImportError:
     from pysnmp.proto.secmod.rfc3414.localkey import hashPassphraseMD5 as hash_passphrase_md5
+from pyasn1.type.univ import Integer
 from pysnmp.proto.rfc1902 import Integer32, Unsigned32, OctetString, IpAddress
 from napalm.base.exceptions import ConnectionException
 
@@ -161,9 +162,11 @@ class SNMPHIOS:
         if 'NoSuch' in type_name or 'EndOfMib' in type_name:
             return None
 
-        # Integer types (Integer32, Counter32, Gauge32, TimeTicks, Counter64)
+        # Integer types (Integer32, Counter32, Gauge32, TimeTicks, Counter64) and
+        # INTEGER-based textual conventions (SnmpSecurityModel, RowStatus, ...),
+        # whose class name is the TC name. bytes() of a TC instance is not its value.
         if type_name in ('Integer', 'Integer32', 'Counter32', 'Counter64',
-                         'Gauge32', 'TimeTicks', 'Unsigned32'):
+                         'Gauge32', 'TimeTicks', 'Unsigned32') or isinstance(val, Integer):
             return str(int(val))
 
         # ObjectIdentifier → dotted string (not bytes — OIDs are structural, not content)

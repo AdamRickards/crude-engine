@@ -174,8 +174,10 @@ Hm2FanModuleStatus:
 IANAipRouteProtocol:
   string: crude_enum
 SnmpSecurityLevel:
+  integer: crude_numeric
   string: crude_enum
 SnmpSecurityModel:
+  integer: crude_numeric
   string: crude_enum
 
 # --- Special cases ---
