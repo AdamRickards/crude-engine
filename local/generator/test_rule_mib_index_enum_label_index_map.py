@@ -1,5 +1,6 @@
 """Unit tests for mib_index_enum_label_index_map. Offline TEMP emits only."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -65,6 +66,12 @@ def emit(labels=(("link-flap", "1"), ("arp-rate", "5")),
         return p, doc
 
 
+def require_generator_success(process):
+    """Raise the diagnostic emitted by a generator process that failed."""
+    if process.returncode:
+        raise ValueError(process.stderr.strip())
+
+
 class TestMibIndexEnumLabelIndexMap(unittest.TestCase):
     def test_emits_mib_index_labels_for_snmp_and_mops(self):
         """A schema-filtered attribute maps both SNMP and MOPS keys using the MIB index enum, not the column's own enum."""
@@ -85,14 +92,14 @@ class TestMibIndexEnumLabelIndexMap(unittest.TestCase):
     def test_ifnt_filter_is_mib_label_signals_error(self):
         """If a schema index filter is not a label of the MIB index enum, generation stops and signals the invalid filter."""
         p, _ = emit(filter_value="unknown-reason")
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("filter 'unknown-reason' is not a label of MIB index reasonIndex", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("filter 'unknown-reason' is not a label of MIB index reasonIndex")):
+            require_generator_success(p)
 
     def test_ifnt_single_enum_index_signals_error(self):
         """If a schema label filter refers to a compound index, generation stops and signals that one MIB index is required."""
         p, _ = emit(indexes=("reasonIndex", "otherIndex"))
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("must have one MIB index for label filters", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("must have one MIB index for label filters")):
+            require_generator_success(p)
 
 
 if __name__ == "__main__":
