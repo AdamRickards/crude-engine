@@ -28,6 +28,8 @@ master_schema_path = os.path.join(_REPO_ROOT, 'docs/napalm-hios-2-6-schema.md')
 # Default output stays off live wire; --isolated --outdir overrides.
 output_dir = os.path.join(_REPO_ROOT, 'local/reference/webUI')
 overrides_path = os.path.join(_REPO_ROOT, 'local/generator/overrides.yaml')
+default_schemas_dir = os.path.join(_REPO_ROOT, 'crude_engine/schemas')
+schemas_dir = default_schemas_dir
 
 def _refuse_live_wire(path):
     ap = os.path.abspath(path).replace("\\", "/")
@@ -375,12 +377,80 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
 
     return found_meta
 
+# Named rule: mib_index_enum_label_index_map
+def load_schema_index_label_filters(directory):
+    """Collect schema attribute index filters that refer to symbolic labels."""
+    import glob
+    filters = {}
+    if not directory or not os.path.isdir(directory):
+        return filters
+
+    def walk(obj, feature):
+        if isinstance(obj, dict):
+            f = obj.get("index_filter")
+            wire = obj.get("wire")
+            if isinstance(f, str) and isinstance(wire, str):
+                # Anchored regular expressions and numeric keys are not enum labels.
+                if not f.startswith("^") and not f.isdigit() and not f.startswith("_"):
+                    source = obj.get("source") or feature
+                    if isinstance(source, str):
+                        filters.setdefault((source, wire), []).append(f)
+            for value in obj.values():
+                walk(value, feature)
+        elif isinstance(obj, list):
+            for value in obj:
+                walk(value, feature)
+
+    for path in sorted(glob.glob(os.path.join(directory, "*.yaml"))):
+        with open(path, encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh) or {}
+        if isinstance(doc, dict):
+            walk(doc, doc.get("feature") or os.path.basename(path)[:-5])
+    return filters
+
+
+def mib_index_enum_label_index_map(target_name, target_obj, filters, obj_by_name, index_fields, root):
+    if target_obj is None or not filters:
+        return None
+    parent = target_obj.get("Parent", "")
+    indexes = index_fields.get(parent, [])
+    if len(indexes) != 1:
+        raise ValueError(
+            f"mib_index_enum_label_index_map: {target_name} must have one MIB index for label filters")
+    index_name = indexes[0]
+    index_obj = obj_by_name.get(index_name)
+    syn = index_obj.find("Syntax") if index_obj is not None else None
+    tcs = {tc.get("name"): tc.find("Syntax") for tc in root.findall(".//TextualConvention")}
+    seen = set()
+    while syn is not None and not syn.findall("Enumeration"):
+        name = syn.get("name")
+        if name not in tcs or name in seen:
+            break
+        seen.add(name)
+        syn = tcs[name]
+    if syn is None or syn.get("name") not in ("INTEGER", "Integer32", "Unsigned32") or not syn.findall("Enumeration"):
+        raise ValueError(
+            f"mib_index_enum_label_index_map: {target_name} index {index_name} has no MIB enum")
+    mapping = {}
+    for enum in syn.findall("Enumeration"):
+        value, label = enum.get("value"), enum.get("name")
+        if value is None or label is None:
+            raise ValueError(f"mib_index_enum_label_index_map: {index_name} has an incomplete enum")
+        mapping[str(value)] = label
+    for f in filters:
+        if f not in mapping.values():
+            raise ValueError(
+                f"mib_index_enum_label_index_map: {target_name} filter {f!r} is not a label of MIB index {index_name}")
+    return f"{index_name.lower()}_mib", mapping
+
+
 def process_captured_pages():
     _refuse_live_wire(output_dir)
     if not os.path.exists(output_dir): os.makedirs(output_dir)
     tree = ET.parse(xml_schema_path); root = tree.getroot()
     master_db = load_master_meta()
     overrides = load_overrides()
+    schema_index_filters = load_schema_index_label_filters(schemas_dir)
     obj_by_name, node_by_name, table_for_entry, obj_to_mib, index_fields, index_meta, tc_by_name = build_lookup_tables(root)
 
     mib_features = {}
@@ -394,6 +464,7 @@ def process_captured_pages():
     all_mib_features = sorted(mib_features.keys())
     for mib_id in all_mib_features:
         attrs_found = {attr: True for attr in mib_features[mib_id]}
+        feature_index_maps = {}
         feature_data = {"version": "2.6.0", "feature": mib_id, 
                         "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}}, "attributes": {}}
         for attr_name in sorted(attrs_found.keys()):
@@ -442,7 +513,23 @@ def process_captured_pages():
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
+                filters = schema_index_filters.get((mib_id, clean_name))
+                if filters:
+                    index_map_name, index_map_values = mib_index_enum_label_index_map(
+                        attr_name, obj_by_name.get(attr_name), filters, obj_by_name, index_fields, root)
+                    feature_index_maps[index_map_name] = index_map_values
+                    for protocol in ("snmp", "mops"):
+                        attr_entry["sources"][protocol] = {
+                            "index_map": index_map_name, **attr_entry["sources"][protocol]}
                 feature_data["attributes"][clean_name] = attr_entry
+        if feature_index_maps:
+            feature_data = {
+                "version": feature_data["version"],
+                "feature": feature_data["feature"],
+                "value_maps": feature_index_maps,
+                "schemas": feature_data["schemas"],
+                "attributes": feature_data["attributes"],
+            }
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
         count += 1
@@ -476,7 +563,7 @@ def process_captured_pages():
     print(f"Generated {count} + 1 context-sources v2.6 Wire YAMLs using MIB-based naming.")
 
 def _cli(argv=None):
-    global xml_schema_path, overrides_path, master_schema_path, output_dir
+    global xml_schema_path, overrides_path, master_schema_path, output_dir, schemas_dir
     parser = argparse.ArgumentParser(
         description="Leftover MIB→wire generator. Not live law. Temp outdir only."
     )
@@ -488,7 +575,17 @@ def _cli(argv=None):
                         help="mops_hios.xml path (in-tree local/reference/MOPS/)")
     parser.add_argument("--overrides", default=overrides_path)
     parser.add_argument("--master", default=master_schema_path)
+    parser.add_argument("--schemas", default=None,
+                        help="Declared schema inputs; defaults to crude_engine/schemas for the default MOPS XML.")
     args = parser.parse_args(argv)
+    if args.schemas is not None:
+        if not os.path.isdir(args.schemas):
+            raise SystemExit(f"schema directory does not exist: {args.schemas}")
+        schemas_dir = args.schemas
+    elif os.path.abspath(args.xml) == os.path.abspath(xml_schema_path):
+        schemas_dir = default_schemas_dir
+    else:
+        schemas_dir = None
     if not args.isolated:
         raise SystemExit("leftover batch_generate_MIB is not live law; pass --isolated --outdir /tmp/...")
     xml_schema_path = args.xml
