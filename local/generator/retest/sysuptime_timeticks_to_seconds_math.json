@@ -1,0 +1,56 @@
+[
+  {
+    "feature": "system",
+    "method": "get_facts",
+    "attr": "uptime",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmpv2",
+    "wire": "sysuptime"
+  },
+  {
+    "feature": "system",
+    "method": "get_facts",
+    "attr": "uptime",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmpv2",
+    "wire": "sysuptime"
+  },
+  {
+    "feature": "system",
+    "method": "get_system_info",
+    "attr": "uptime",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmpv2",
+    "wire": "sysuptime"
+  },
+  {
+    "feature": "system",
+    "method": "get_system_info",
+    "attr": "uptime",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmpv2",
+    "wire": "sysuptime"
+  },
+  {
+    "feature": "system",
+    "method": "set_system_info",
+    "attr": "uptime",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmpv2",
+    "wire": "sysuptime"
+  },
+  {
+    "feature": "system",
+    "method": "set_system_info",
+    "attr": "uptime",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmpv2",
+    "wire": "sysuptime"
+  }
+]
