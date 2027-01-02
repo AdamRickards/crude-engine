@@ -1,0 +1,20 @@
+[
+  {
+    "feature": "system",
+    "method": "get_facts",
+    "attr": "os_version",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtswversion"
+  },
+  {
+    "feature": "system",
+    "method": "set_system_info",
+    "attr": "os_version",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtswversion"
+  }
+]

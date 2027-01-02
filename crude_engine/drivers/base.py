@@ -163,6 +163,16 @@ class BaseDriver(ABC):
                     proto_src[hint_key] = wire_ctx.wire_attr[hint_key]
             if extra_hints and wire_name in extra_hints:
                 proto_src.update(extra_hints[wire_name])
+            idx_field = proto_src.get("index_field")
+            if idx_field and "_index_syntax" not in proto_src:
+                for other in (wire_ctx.wire_def.get("attributes") or {}).values():
+                    if not isinstance(other, dict):
+                        continue
+                    mops = (other.get("sources") or {}).get("mops") or {}
+                    read = mops.get("read") if isinstance(mops, dict) and isinstance(mops.get("read"), dict) else mops
+                    if isinstance(read, dict) and read.get("field") == idx_field:
+                        proto_src["_index_syntax"] = other.get("syntax")
+                        break
             sources.append((wire_name, proto_src))
         if not sources:
             return {}

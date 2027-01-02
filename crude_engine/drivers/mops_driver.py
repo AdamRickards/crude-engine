@@ -38,6 +38,14 @@ class MOPSDriver(BaseDriver):
         # Phase 1: Build merged query
         mops_queries = {}  # (mib, table) → set of field names
         for name, source in sources:
+            if "mib" not in source or "table" not in source:
+                continue
+            container = self._conceptual_container(name, source)
+            if container:
+                raise transforms.ConversionError(
+                    "mops_container", "egress", container,
+                    "readable MOPS column", field=container,
+                    reason="not-accessible Entry/Table container is not a readable MOPS object")
             mib, table = source["mib"], source["table"]
             key = (mib, table)
             if key not in mops_queries:
@@ -53,6 +61,10 @@ class MOPSDriver(BaseDriver):
                 idx = source.get(idx_key)
                 if idx and idx != "_enumerate":
                     mops_queries[key].add(idx)
+            if source.get("key_tag") == "crude_octet":
+                for idx in source.get("index_fields") or []:
+                    if isinstance(idx, str) and idx != "_enumerate":
+                        mops_queries[key].add(idx)
             # Filter fields
             ff = source.get("filter_field")
             if ff:
@@ -122,6 +134,48 @@ class MOPSDriver(BaseDriver):
     # List→dict conversion (the core MOPS table handler)
     # ------------------------------------------------------------------
 
+
+
+    def _conceptual_container(self, name, source):
+        field = source.get("field")
+        if not isinstance(field, str):
+            return None
+        syntax = self.attr_syntaxes.get(name) or ""
+        gate = source.get("_gate3_attr")
+        if not syntax and isinstance(gate, dict):
+            syntax = gate.get("syntax") or ""
+        if not isinstance(syntax, str) or not syntax.endswith("Entry"):
+            return None
+        table_name = syntax[:-len("Entry")] + "Table"
+        if field.lower() == syntax.lower() or field.lower() == table_name.lower():
+            return field
+        return None
+
+    def _mops_compound_octet_key(self, row, source, value_maps):
+        """Build a dotted key from every INDEX column when key_tag crude_octet
+        is declared but the selected index_field is not the binary column."""
+        fields = source.get("index_fields") or []
+        if not isinstance(fields, list) or len(fields) < 2:
+            return None
+        index_field = source.get("index_field")
+        selected = str(row.get(index_field, "")) if index_field else ""
+        if " " in selected:
+            return None
+        parts = []
+        for fname in fields:
+            if not isinstance(fname, str) or fname not in row:
+                raise transforms.ConversionError(
+                    "crude_octet", "egress", fname,
+                    "every INDEX column present in the MOPS row",
+                    field=source.get("field"),
+                    reason="compound binary index column missing",
+                )
+            raw = str(row.get(fname, ""))
+            if " " in raw:
+                raw = self._transform("crude_octet", raw, value_maps, source=source)
+            parts.append(raw)
+        return ".".join(parts)
+
     def _list_to_dict(self, source: Dict, tag: str,
                       value_maps: Dict, rows: list = None) -> Dict:
         """Convert MOPS List[Dict] table response to {index: value} dict.
@@ -174,6 +228,7 @@ class MOPSDriver(BaseDriver):
         fmt = source.get("format")
 
         result = {}
+        compound_keys = False
         exclude_fields = set()
         if index_field and index_field != "_enumerate":
             exclude_fields.add(index_field)
@@ -187,6 +242,12 @@ class MOPSDriver(BaseDriver):
                 key = str(i)
             elif index_field:
                 key = str(row.get(index_field, i))
+                if source.get("key_tag") == "crude_octet":
+                    compound = self._mops_compound_octet_key(row, source, value_maps)
+                    if compound is not None:
+                        key = compound
+                        # Compound key is already formatted; do not re-decode it.
+                        compound_keys = True
             else:
                 idx_key = next((k for k in row if k.startswith("_idx_")), None)
                 key = str(row.get(idx_key, i)) if idx_key else str(i)
@@ -246,9 +307,14 @@ class MOPSDriver(BaseDriver):
 
         # Apply key_tag
         key_tag = source.get("key_tag")
-        if key_tag:
+        if key_tag and not compound_keys:
             result = {
                 self._transform(key_tag, k, value_maps, source=source): v
+                for k, v in result.items()
+            }
+        elif source.get("_index_syntax") == "MacAddress":
+            result = {
+                self._transform(("crude_octet", {"expected_len": 6}), k, value_maps, source=source): v
                 for k, v in result.items()
             }
 

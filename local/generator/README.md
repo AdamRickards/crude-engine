@@ -87,3 +87,14 @@ python3 local/generator/batch_generate_MIB.py --isolated --outdir /tmp/crude-mib
 `overrides.yaml` is data for the leftover MIB generator, not live law.
 
 See [WIRE_SPEC.md](../../docs/WIRE_SPEC.md) for live wire format.
+
+## MIB release catalog and requires: (TEMP emit only)
+
+```bash
+python3 local/generator/mib_catalog.py --source /path/to/MIBs.zip --summary
+python3 local/generator/batch_generate_MIB.py --isolated --outdir /tmp/crude-mib-emit --catalog
+python3 local/generator/wire_requires.py --emit-dir /tmp/crude-mib-emit --report /tmp/requires-report.json
+python3 -m pytest -q local/generator/test_mib_catalog.py
+```
+
+See docs/WIRE_SPEC.md §7. Live `crude_engine/wire` is not annotated by this PR.
