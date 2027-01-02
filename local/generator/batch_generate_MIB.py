@@ -304,6 +304,14 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
         found_meta["oid"] = full_oid
         syntax_node = target_obj.find('Syntax')
         found_meta["syntax"] = syntax_node.get('name') if syntax_node is not None else "Unknown"
+        # Named rule: mac_address_syntax_format. Use the MIB itself, not master metadata.
+        found_meta["mib_syntax"] = found_meta["syntax"]
+        if found_meta["is_table"] and found_meta["index_field"]:
+            key_obj = obj_by_name.get(found_meta["index_field"])
+            if key_obj is not None:
+                key_syntax = key_obj.find('Syntax')
+                if key_syntax is not None and key_syntax.get('name') == "MacAddress":
+                    found_meta["snmp_key_format"] = "mac"
         # Extract real <Range> from MIB XML (e.g. <Range value="1" upperValue="4"/>)
         if syntax_node is not None:
             range_node = syntax_node.find('Range')
@@ -412,6 +420,11 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
+                # mac_address_syntax_format: MacAddress is a six-octet address (DISPLAY-HINT "1x:").
+                if meta.get("snmp_key_format"):
+                    snmp_read["key_format"] = meta["snmp_key_format"]
+                if meta.get("mib_syntax") == "MacAddress":
+                    snmp_read["value_format"] = "mac"
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
