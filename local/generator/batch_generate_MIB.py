@@ -246,7 +246,10 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
             found_meta["is_table"] = True
             idx_cols = index_fields.get(parent_name, [])
             if idx_cols:
-                found_meta["index_field"] = idx_cols[-1]
+                if parent_name in ("sFlowFsEntry", "sFlowCpEntry"):
+                    found_meta["index_field"] = idx_cols[0]
+                else:
+                    found_meta["index_field"] = idx_cols[-1]
                 if len(idx_cols) > 1:
                     found_meta["index_fields"] = idx_cols
             # Check if index needs hex decode for MOPS (implied string indices)
