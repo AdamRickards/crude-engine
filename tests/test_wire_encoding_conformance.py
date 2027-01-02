@@ -217,7 +217,7 @@ def test_matrix_value_roundtrips_across_protocols():
     }
 
     for syntax, type_map in raw_matrix.items():
-        if not isinstance(type_map, dict):
+        if syntax == "polarity_vocabularies" or not isinstance(type_map, dict):
             continue
         for schema_type, entry in type_map.items():
             fn_name = entry["function"] if isinstance(entry, dict) else entry

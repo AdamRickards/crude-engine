@@ -76,85 +76,85 @@ attributes:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "HTTP server active"}
-        write: {command: "security-status monitor http-enabled", level: config}
+        write: {command: "security-status monitor http-enabled", level: config, negate: true}
 
   hm2devsecsensetelnetenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Telnet server active"}
-        write: {command: "security-status monitor telnet-enabled", level: config}
+        write: {command: "security-status monitor telnet-enabled", level: config, negate: true}
 
   hm2devsecsensehidiscoveryenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Access with HiDiscovery is possible"}
-        write: {command: "security-status monitor hidisc-enabled", level: config}
+        write: {command: "security-status monitor hidisc-enabled", level: config, negate: true}
 
   hm2devsecsensesnmpunsecure:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "SNMP unencrypted"}
-        write: {command: "security-status monitor snmp-unsecure", level: config}
+        write: {command: "security-status monitor snmp-unsecure", level: config, negate: true}
 
   hm2devsecsensesysmonenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Access to System Monitor possible"}
-        write: {command: "security-status monitor sysmon-enabled", level: config}
+        write: {command: "security-status monitor sysmon-enabled", level: config, negate: true}
 
   hm2devsecsensepasswordchange:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Password default settings unchanged"}
-        write: {command: "security-status monitor pwd-change", level: config}
+        write: {command: "security-status monitor pwd-change", level: config, negate: true}
 
   hm2devsecsensepasswordminlength:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Minimum password length less than 8"}
-        write: {command: "security-status monitor pwd-min-length", level: config}
+        write: {command: "security-status monitor pwd-min-length", level: config, negate: true}
 
   hm2devsecsensepasswordstrengthnotconfigured:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Password policy settings deactivated"}
-        write: {command: "security-status monitor pwd-str-not-config", level: config}
+        write: {command: "security-status monitor pwd-str-not-config", level: config, negate: true}
 
   hm2devsecsensenolinkenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Link interrupted on enabled device ports"}
-        write: {command: "security-status monitor no-link-enabled", level: config}
+        write: {command: "security-status monitor no-link-enabled", level: config, negate: true}
 
   hm2devsecsenseextnvmupdateenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Saving the config on the ENVM possible"}
-        write: {command: "security-status monitor extnvm-upd-enabled", level: config}
+        write: {command: "security-status monitor extnvm-upd-enabled", level: config, negate: true}
 
   hm2devsecsenseextnvmconfigloadunsecure:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Loading unencrypted configuration from ENVM"}
-        write: {command: "security-status monitor extnvm-load-unsecure", level: config}
+        write: {command: "security-status monitor extnvm-load-unsecure", level: config, negate: true}
 
   hm2devsecsensehttpscertificatewarning:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Auto generated HTTPS certificate in use"}
-        write: {command: "security-status monitor https-cert-warning", level: config}
+        write: {command: "security-status monitor https-certificate", level: config, negate: true}
 
   hm2devsecsensedevmodeenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Support Mode is active"}
-        write: {command: "security-status monitor support-mode-enabled", level: config}
+        write: {command: "security-status monitor support-mode-enabled", level: config, negate: true}
 
   hm2devsecsensesecurebootdisabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Secure Boot is inactive"}
-        write: {command: "security-status monitor secure-boot-disabled", level: config}
+        write: {command: "security-status monitor secure-boot-disabled", level: config, negate: true}
 
   # get_devsec (#323 Rank1): pml_disabled was write-only — add read from same
   # show security-status monitor as sibling senses. Field from 1.17
@@ -164,31 +164,31 @@ attributes:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "PML LLDP Protocol is disabled", tag: value_map, map: sigcon_sense_ssh}
-        write: {command: "security-status monitor pml-disabled", level: config}
+        write: {command: "security-status monitor pml-disabled", level: config, negate: true}
 
   hm2devsecsensemodbustcpenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "Modbus TCP/IP server active"}
-        write: {command: "security-status monitor modbus-tcp-enabled", level: config}
+        write: {command: "security-status monitor modbus-tcp-enabled", level: config, negate: true}
 
   hm2devsecsenseethernetipenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "EtherNet/IP protocol active"}
-        write: {command: "security-status monitor ethernet-ip-enabled", level: config}
+        write: {command: "security-status monitor ethernet-ip-enabled", level: config, negate: true}
 
   hm2devsecsenseprofinetioenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "PROFINET protocol active"}
-        write: {command: "security-status monitor profinet-io-enabled", level: config}
+        write: {command: "security-status monitor profinet-io-enabled", level: config, negate: true}
 
   hm2devsecsenseiec61850mmsenabled:
     sources:
       ssh:
         read: {command: "show security-status monitor", field: "IEC 61850 MMS is enabled"}
-        write: {command: "security-status monitor iec61850-mms-enabled", level: config}
+        write: {command: "security-status monitor iec61850-mms-enabled", level: config, negate: true}
 
   # get_signal_contact (#293 Rank1): show signal-contact {1|2} all — fanout=2.
   # Prefer archive signal_contact.yaml + napalm-hios 1.17 (ssh_hios get_signal_contact).

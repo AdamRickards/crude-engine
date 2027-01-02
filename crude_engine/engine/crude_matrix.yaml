@@ -181,3 +181,21 @@ SnmpSecurityModel:
 # --- Special cases ---
 Hm2UserAccessRoles:
   integer: crude_numeric
+
+# --- Polarity Vocabularies (SSH inverse value forms, #420) ---
+polarity_vocabularies:
+  enable_disable:
+    "true": enable
+    "false": disable
+  enabled_disabled:
+    "true": enabled
+    "false": disabled
+  on_off:
+    "true": "on"
+    "false": "off"
+  true_false:
+    "true": "true"
+    "false": "false"
+  yes_no:
+    "true": "yes"
+    "false": "no"

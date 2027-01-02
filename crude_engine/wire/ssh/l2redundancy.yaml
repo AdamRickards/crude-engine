@@ -21,7 +21,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show mrp", field: "Operation"}
-        write: {command: "mrp domain modify operation {value}", level: config}
+        write: {command: "mrp domain modify operation {value}", level: config, polarity: enable_disable}
         create: {command: "mrp domain add default-domain", level: config}
         delete: {command: "mrp domain delete {domain_id}", level: config}
 

@@ -7,7 +7,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show dns client info", field: "client status"}
-        write: {command: "{'' if value else 'no '}dns client adminstate"}
+        write: {command: "dns client adminstate", negate: true}
 
   hm2dnsclientconfigsource:
     type: string
@@ -38,7 +38,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show dns client info", field: "cache status"}
-        write: {command: "{'' if value else 'no '}dns client cache adminstate"}
+        write: {command: "dns client cache adminstate", negate: true}
 
   hm2dnsclientserveraddress:
     sources:

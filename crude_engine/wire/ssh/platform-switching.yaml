@@ -64,7 +64,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show spanning-tree global", field: "Spanning Tree Mode"}
-        write: {command: "spanning-tree operation", level: config}
+        write: {command: "spanning-tree operation", level: config, negate: true}
 
   hm2agentstpcstbridgepriority:
     sources:
@@ -94,20 +94,20 @@ attributes:
     sources:
       ssh:
         read: {command: "show spanning-tree global", field: "BPDU-Guard mode"}
-        write: {command: "spanning-tree bpdu-guard", level: config}
+        write: {command: "spanning-tree bpdu-guard", level: config, negate: true}
 
   # RSTP per-port: show spanning-tree port {port}
   hm2agentstpportstate:
     sources:
       ssh:
         read: {command: "show spanning-tree port {index}", field: "Port mode"}
-        write: {command: "spanning-tree mode", level: config_interface}
+        write: {command: "spanning-tree mode", level: config_interface, negate: true}
 
   hm2agentstpcstportedge:
     sources:
       ssh:
         read: {command: "show spanning-tree port {index}", field: "Edge Port"}
-        write: {command: "spanning-tree edge-port", level: config_interface}
+        write: {command: "spanning-tree edge-port", level: config_interface, negate: true}
 
   hm2agentstpcstportpriority:
     sources:
@@ -132,19 +132,19 @@ attributes:
     sources:
       ssh:
         read: {command: "show ip arp-inspection global", field: "Source MAC Verification", tag: value_map, map: dai_global_verify_ssh}
-        write: {command: "ip arp-inspection verify src-mac", level: config}
+        write: {command: "ip arp-inspection verify src-mac", level: config, negate: true}
 
   hm2agentdaidstmacvalidate:
     sources:
       ssh:
         read: {command: "show ip arp-inspection global", field: "Destination MAC Verification", tag: value_map, map: dai_global_verify_ssh}
-        write: {command: "ip arp-inspection verify dst-mac", level: config}
+        write: {command: "ip arp-inspection verify dst-mac", level: config, negate: true}
 
   hm2agentdaiipvalidate:
     sources:
       ssh:
         read: {command: "show ip arp-inspection global", field: "IP Address Verification", tag: value_map, map: dai_global_verify_ssh}
-        write: {command: "ip arp-inspection verify ip", level: config}
+        write: {command: "ip arp-inspection verify ip", level: config, negate: true}
 
   hm2agentdaivlanindex:
     sources:
@@ -155,7 +155,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show ip arp-inspection vlan", parser: table, key_column: 0, column: 1, tag: value_map, map: dai_on_ssh}
-        write: {command: "ip arp-inspection", level: vlan_config}
+        write: {command: "ip arp-inspection mode {_row_index}", level: vlan_config, negate: true}
 
   hm2agentdaivlanloggingenable:
     sources:
@@ -181,13 +181,13 @@ attributes:
     sources:
       ssh:
         read: {command: "show ip arp-inspection interfaces", parser: table, key_column: 0, column: 1, tag: value_map, map: dai_on_ssh}
-        write: {command: "ip arp-inspection trust", level: config_interface}
+        write: {command: "ip arp-inspection trust", level: config_interface, negate: true}
 
   hm2agentdaiifautodisable:
     sources:
       ssh:
         read: {command: "show ip arp-inspection interfaces", parser: table, key_column: 0, column: 2, tag: value_map, map: dai_on_ssh}
-        write: {command: "ip arp-inspection auto-disable", level: config_interface}
+        write: {command: "ip arp-inspection auto-disable", level: config_interface, negate: true}
 
   hm2agentdaiifratelimit:
     sources:
@@ -205,13 +205,13 @@ attributes:
     sources:
       ssh:
         read: {command: "show ip dhcp-snooping global", field: "DHCP Snooping Mode"}
-        write: {command: "ip dhcp-snooping mode", level: config}
+        write: {command: "ip dhcp-snooping mode", level: config, negate: true}
 
   hm2agentdhcpsnoopingverifymac:
     sources:
       ssh:
         read: {command: "show ip dhcp-snooping global", field: "Source MAC Verification"}
-        write: {command: "ip dhcp-snooping verify-mac", level: config}
+        write: {command: "ip dhcp-snooping verify-mac", level: config, negate: true}
 
   hm2agentdhcpsnoopingremotefilename:
     type: string

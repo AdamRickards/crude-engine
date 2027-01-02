@@ -33,7 +33,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show network hidiscovery", field: "Operating status"}
-        write: {command: "network hidiscovery operation {value}", level: priv}
+        write: {command: "network hidiscovery operation {value}", level: priv, polarity: enable_disable}
 
   hm2nethidiscoverymode:
     type: string
@@ -46,13 +46,13 @@ attributes:
     sources:
       ssh:
         read: {command: "show network hidiscovery", field: "Blinking status"}
-        write: {command: "network hidiscovery blinking", level: priv}
+        write: {command: "network hidiscovery blinking", level: priv, negate: true}
 
   hm2nethidiscoveryrelay:
     sources:
       ssh:
         read: {command: "show network hidiscovery", field: "Relay status"}
-        write: {command: "network hidiscovery relay", level: priv}
+        write: {command: "network hidiscovery relay", level: priv, negate: true}
 
   # Management reply priorities (get/set_management_priority) — archive
   # management.yaml + show_network_parms.txt field labels. Same show as

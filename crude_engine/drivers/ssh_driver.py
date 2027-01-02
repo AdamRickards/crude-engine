@@ -682,18 +682,39 @@ class SSHGatherDriver(BaseDriver):
         """GATE 3 INGRESS: SSH dispatch — per-command (no batching)."""
         prepared = []
         for wire_name, value, wire_ctx in batch:
-            proto_src = wire_ctx.proto_src
-            if isinstance(proto_src, dict) and "write" in proto_src:
-                proto_src = proto_src["write"]
-            elif isinstance(proto_src, dict) and "read" in proto_src:
-                proto_src = proto_src["read"]
-            if not isinstance(proto_src, dict):
-                continue
+            raw_src = wire_ctx.proto_src
+            if not isinstance(raw_src, dict):
+                raise ValueError(f"SSH write not declared for '{wire_name}'")
+            if "write" in raw_src:
+                proto_src = raw_src["write"]
+            elif "read" in raw_src:
+                raise ValueError(f"SSH write not declared for '{wire_name}' (read-only)")
+            else:
+                proto_src = raw_src
+            if not isinstance(proto_src, dict) or not (proto_src.get("command") or proto_src.get("sets")):
+                raise ValueError(f"SSH write command missing for '{wire_name}'")
             encoded = self._crude_encode(wire_name, value, wire_ctx, wire_ctx.value_maps)
-            prepared.append((wire_name, encoded, wire_ctx, proto_src))
-        for wire_name, encoded, wire_ctx, proto_src in prepared:
-            source = dict(proto_src)
             tokens = {"value": encoded, wire_name: encoded}
+            if index is not None:
+                tokens["_row_index"] = index
+                if isinstance(index, dict):
+                    tokens.update(index)
+            is_bool_write = (
+                wire_ctx.schema_type == "boolean"
+                or bool(proto_src.get("negate"))
+                or bool(proto_src.get("polarity"))
+                or isinstance(encoded, bool)
+            )
+            source = dict(proto_src)
+            if is_bool_write and "command" in source:
+                trace_ctx = {}
+                self._attach_trace(trace_ctx, field=wire_name)
+                rendered = transforms.render_ssh_boolean_command(
+                    source, encoded, tokens, field=wire_name, ctx=trace_ctx,
+                    apply_tokens_fn=self._apply_tokens)
+                source["command"] = rendered
+            prepared.append((wire_name, encoded, wire_ctx, source, tokens))
+        for wire_name, encoded, wire_ctx, source, tokens in prepared:
             if index is not None:
                 source["_row_index"] = index
             self.set_values(source, tokens, wire_ctx.value_maps)

@@ -8,7 +8,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show ip global", field: "Routing mode"}
-        write: {command: "ip routing", level: config_interface}
+        write: {command: "ip routing", level: config_interface, negate: true}
 
   # Per-port table: show ip interface
   # get_router.ports (#228 Rank1): sub_table pk port_ifindex had no SSH read → ports {}.
@@ -36,17 +36,17 @@ attributes:
   hm2agentswitchipinterfaceroutingmode:
     sources:
       ssh:
-        write: {command: "ip routing", level: config_interface}
+        write: {command: "ip routing", level: config_interface, negate: true}
 
   hm2agentswitchipinterfaceproxyarpmode:
     sources:
       ssh:
-        write: {command: "ip proxy-arp operation", level: config_interface}
+        write: {command: "ip proxy-arp operation", level: config_interface, negate: true}
 
   hm2agentswitchipinterfacenetdirectedbcmode:
     sources:
       ssh:
-        write: {command: "ip netdirbcast", level: config_interface}
+        write: {command: "ip netdirbcast", level: config_interface, negate: true}
 
   hm2agentswitchipinterfacemtuvalue:
     sources:
@@ -56,31 +56,31 @@ attributes:
   hm2agentswitchipinterfaceicmpunreachables:
     sources:
       ssh:
-        write: {command: "ip icmp unreachables", level: config_interface}
+        write: {command: "ip icmp unreachables", level: config_interface, negate: true}
 
   hm2agentswitchipinterfaceicmpredirects:
     sources:
       ssh:
-        write: {command: "ip icmp redirects", level: config}
+        write: {command: "ip icmp redirects", level: config, negate: true}
 
   # VRRP global: show ip vrrp global
   hm2agentroutervrrpadminstate:
     sources:
       ssh:
         read: {command: "show ip vrrp global", field: "VRRP Admin State"}
-        write: {command: "ip vrrp operation", level: config}
+        write: {command: "ip vrrp operation", level: config, negate: true}
 
   hm2agentsnmpvrrpauthfailuretrapflag:
     sources:
       ssh:
         read: {command: "show ip vrrp global", field: "Authentication Failure Trap"}
-        write: {command: "ip vrrp trap auth-failure", level: config}
+        write: {command: "ip vrrp trap auth-failure", level: config, negate: true}
 
   hm2agentsnmpvrrpnewmastertrapflag:
     sources:
       ssh:
         read: {command: "show ip vrrp global", field: "New Master Trap"}
-        write: {command: "ip vrrp trap new-master", level: config}
+        write: {command: "ip vrrp trap new-master", level: config, negate: true}
 
   # VRRP per-instance (platform-routing wire): show ip vrrp interface table
   hm2agentvrrpextcfgpriority:
