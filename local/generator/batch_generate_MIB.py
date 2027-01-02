@@ -446,34 +446,7 @@ def process_captured_pages():
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
         count += 1
-    # Always output context-sources.yaml — engine infrastructure
-    # These are RFC standard MIB objects needed for ifindex_map and bridge_port_map
-    context_data = {
-        "version": "2.6.0",
-        "feature": "context-sources",
-        "description": "Standard MIB attributes for engine context building",
-        "attributes": {
-            "ifname": {
-                "syntax": "DisplayString", "type": "string", "access": "r",
-                "sources": {
-                    "snmp": {"read": {"oid": "1.3.6.1.2.1.31.1.1.1.1", "method": "walk"}},
-                    "mops": {"read": {"mib": "IF-MIB", "table": "ifXEntry", "field": "ifName"}}
-                }
-            },
-            "dot1dbaseportifindex": {
-                "syntax": "Integer32", "type": "integer", "access": "r",
-                "sources": {
-                    "snmp": {"read": {"oid": "1.3.6.1.2.1.17.1.4.1.2", "method": "walk"}},
-                    "mops": {"read": {"mib": "BRIDGE-MIB", "table": "dot1dBasePortEntry",
-                                       "field": "dot1dBasePortIfIndex"}}
-                }
-            }
-        }
-    }
-    with open(os.path.join(output_dir, "context-sources.yaml"), 'w') as f:
-        yaml.dump(context_data, f, sort_keys=False, default_flow_style=False)
-
-    print(f"Generated {count} + 1 context-sources v2.6 Wire YAMLs using MIB-based naming.")
+    print(f"Generated {count} v2.6 Wire YAMLs using MIB-based naming.")
 
 def _cli(argv=None):
     global xml_schema_path, overrides_path, master_schema_path, output_dir
