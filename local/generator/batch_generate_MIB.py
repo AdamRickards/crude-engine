@@ -125,6 +125,19 @@ def syntax_to_type(syntax, enumerations=None, tc_info=None):
     # docsisCableDevice(6), stationOnly(7)}; a BITS value is a set of named bits.
     # Exact match only; other TC-BITS stay string. The caller keeps tc bit_map for list.
     if s == "LldpSystemCapabilitiesMap":
+        # Signalled error: LLDP-MIB defines LldpSystemCapabilitiesMap as BITS with named bits.
+        # A definition with another base syntax, or BITS with no named bits, is refused
+        # instead of typed list.
+        if tc_info:
+            base = tc_info.get("syntax")
+            if base and base != "BITS":
+                raise ValueError(
+                    f"LldpSystemCapabilitiesMap rule refused: TC base syntax is {base!r}, LLDP-MIB defines BITS"
+                )
+            if base == "BITS" and not tc_info.get("bit_map"):
+                raise ValueError(
+                    "LldpSystemCapabilitiesMap rule refused: BITS definition has no named bits"
+                )
         return "list"
     if tc_info and tc_info.get("syntax") == "BITS":
         return "string"

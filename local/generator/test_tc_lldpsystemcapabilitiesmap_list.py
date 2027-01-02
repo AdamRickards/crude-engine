@@ -110,7 +110,7 @@ class TestLldpSystemCapabilitiesMap(unittest.TestCase):
         self.assertEqual(attr["bit_map"], {0: "firstLabel", 2: "otherLabel"})
 
     def test_other_tc_bits_unchanged(self):
-        """Ifn't: the rule does not fire on other TC-BITS (LldpLinkAggStatusMap, IEEE8021PbbIngressEgress, a name extending LldpSystemCapabilitiesMap); they stay string without bit_map."""
+        """Guard: the rule does not fire on other TC-BITS (LldpLinkAggStatusMap, IEEE8021PbbIngressEgress, a name extending LldpSystemCapabilitiesMap); they stay string without bit_map."""
         tc = {"syntax": "BITS", "bit_map": {0: "aggCapable"}}
         for syntax in ("LldpLinkAggStatusMap", "IEEE8021PbbIngressEgress",
                        "LldpSystemCapabilitiesMapExtended"):
@@ -147,6 +147,20 @@ class TestLldpSystemCapabilitiesMap(unittest.TestCase):
             self.assertEqual(len(e), 1, name)
             self.assertEqual(e[0]["class"], "wire_leftover")
             self.assertEqual((e[0]["live_value"], e[0]["emit_value"]), ("string", "list"))
+
+    def test_ifnt_malformed_lldp_capabilities_tc_is_flagged(self):
+        """Ifn't: LldpSystemCapabilitiesMap defined with a non-BITS base, or as BITS with no named bits, is refused with a signalled ValueError."""
+        with self.assertRaises(ValueError) as ctx:
+            gen.syntax_to_type("LldpSystemCapabilitiesMap", tc_info={"syntax": "OCTET STRING"})
+        self.assertIn("LldpSystemCapabilitiesMap rule refused", str(ctx.exception))
+        with self.assertRaises(ValueError) as ctx:
+            gen.syntax_to_type("LldpSystemCapabilitiesMap", tc_info={"syntax": "BITS"})
+        self.assertIn("no named bits", str(ctx.exception))
+
+    def test_wellformed_lldp_capabilities_tc_is_accepted(self):
+        """Claim: LldpSystemCapabilitiesMap defined as BITS with its LLDP-MIB named bits is typed list, not refused."""
+        tc = {"syntax": "BITS", "bit_map": dict(MIB_BITS)}
+        self.assertEqual(gen.syntax_to_type("LldpSystemCapabilitiesMap", tc_info=tc), "list")
 
 
 if __name__ == "__main__":
