@@ -52,6 +52,33 @@ def build_xml():
     return root
 
 
+
+def _run_retrofit(root, overrides=None):
+    with tempfile.TemporaryDirectory(prefix="retrofit-twin-") as tmp:
+        xml_path = os.path.join(tmp, "mib.xml")
+        ET.ElementTree(root).write(xml_path, encoding="utf-8")
+        out = os.path.join(tmp, "out")
+        ov = os.path.join(tmp, "none.yaml")
+        if isinstance(overrides, dict):
+            ov = os.path.join(tmp, "ov.yaml")
+            with open(ov, "w", encoding="utf-8") as fh:
+                yaml.safe_dump(overrides, fh)
+        elif isinstance(overrides, str):
+            ov = overrides
+        res = subprocess.run(
+            [sys.executable, GENERATOR, "--isolated", "--outdir", out,
+             "--xml", xml_path, "--overrides", ov,
+             "--master", os.path.join(tmp, "none.md")],
+            capture_output=True, text=True,
+        )
+        attrs = {}
+        if os.path.isdir(out):
+            for fn in os.listdir(out):
+                if fn.endswith(".yaml") and fn != "context-sources.yaml":
+                    with open(os.path.join(out, fn), encoding="utf-8") as fh:
+                        attrs.update((yaml.safe_load(fh) or {}).get("attributes") or {})
+        return res, attrs
+
 class TestMacAddressSyntaxFormat(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -71,6 +98,7 @@ class TestMacAddressSyntaxFormat(unittest.TestCase):
         return self.attrs[name]["sources"]["snmp"]["read"]
 
     def test_every_macaddress_value_including_scalar(self):
+        """Claim: every object whose MIB syntax is MacAddress, including a scalar, emits SNMP value_format mac, and no other object does."""
         mac = {name for name, a in self.attrs.items() if a["syntax"] == "MacAddress"}
         self.assertEqual(mac, {"fdbaddress", "otheraddress", "basebridgeaddress"})
         for name, a in self.attrs.items():
@@ -81,15 +109,42 @@ class TestMacAddressSyntaxFormat(unittest.TestCase):
                 self.assertNotIn("value_format", read, name)
 
     def test_mac_index_formats_keys_for_all_columns_and_augmented_table(self):
+        """Claim: when the selected INDEX column is a MacAddress, every column of the table and of an augmenting table emits SNMP key_format mac."""
         for name in ("fdbaddress", "fdbport", "fdbid", "extvalue"):
             self.assertEqual(self.snmp(name).get("key_format"), "mac", name)
         self.assertNotIn("value_format", self.snmp("fdbport"))
 
     def test_non_mac_selected_index_is_not_formatted_as_mac(self):
+        """Guard: a table whose selected INDEX column is not MacAddress gets no key_format mac, and OCTET STRING or PhysAddress objects get no value_format mac."""
         for name in ("otheraddress", "otherid", "othermaclikename", "otherphys", "basebridgeaddress"):
             self.assertNotIn("key_format", self.snmp(name), name)
         for name in ("othermaclikename", "otherphys"):
             self.assertNotIn("value_format", self.snmp(name), name)
+
+
+class TestRetrofitTwins(unittest.TestCase):
+    def test_ifnt_malformed_macaddress_tc_is_flagged(self):
+        """Ifn't: a MacAddress textual convention that is not OCTET STRING (SIZE (6)) is refused; the generator exits non-zero with 'mac_address_syntax_format refused'."""
+        for base, size in (("Integer32", None), ("OCTET STRING", "8")):
+            with self.subTest(base=base, size=size):
+                root = build_xml()
+                tc = ET.SubElement(root.find("MIB/Definition"), "TextualConvention", name="MacAddress")
+                syn = ET.SubElement(tc, "Syntax", name=base)
+                if size:
+                    ET.SubElement(syn, "Range", value=size)
+                res, _ = _run_retrofit(root)
+                self.assertNotEqual(res.returncode, 0)
+                self.assertIn("mac_address_syntax_format refused", res.stderr)
+
+    def test_six_octet_macaddress_tc_is_accepted(self):
+        """Claim: a MacAddress textual convention defined as OCTET STRING (SIZE (6)) is accepted and emits SNMP value_format mac."""
+        root = build_xml()
+        tc = ET.SubElement(root.find("MIB/Definition"), "TextualConvention", name="MacAddress")
+        syn = ET.SubElement(tc, "Syntax", name="OCTET STRING")
+        ET.SubElement(syn, "Range", value="6")
+        res, attrs = _run_retrofit(root)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(attrs["fdbaddress"]["sources"]["snmp"]["read"]["value_format"], "mac")
 
 
 if __name__ == "__main__":

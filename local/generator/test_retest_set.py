@@ -45,6 +45,7 @@ class TestRetestSet(unittest.TestCase):
             yaml.safe_dump(data, fh, sort_keys=False)
 
     def test_maps_consumers_and_classifies_protocol_changes(self):
+        """Claim: a changed wire attribute is listed once per consuming schema feature.method.attr and protocol, classified as correction/format/shape."""
         b = attr()
         a = attr(oid="1.2.4")
         a["sources"]["snmp"]["read"]["value_format"] = "mac"
@@ -69,6 +70,7 @@ class TestRetestSet(unittest.TestCase):
         self.assertEqual(retest_set.attribute_count(rows), 1)
 
     def test_unbound_added_removed_and_shared_changes(self):
+        """Claim: added, removed and changed wire attributes with no schema consumer are listed under read_<file> for both snmp and mops."""
         self.write(self.before, "bridge.yaml", {"attributes": {
             "removed": attr(), "changed": attr(type="string"),
         }})
@@ -83,6 +85,7 @@ class TestRetestSet(unittest.TestCase):
         self.assertTrue(all(r["feature"] == "bridge" and r["method"] == "read_bridge" for r in rows))
 
     def test_changed_value_map_definition_affects_referencing_attributes(self):
+        """Claim: changing a value_maps definition lists the attributes that reference it, for the protocol that references it."""
         a = attr()
         a["sources"]["snmp"]["value_map"] = "m"
         self.write(self.before, "bridge.yaml", {"value_maps": {"m": {"1": 1}}, "attributes": {"address": a}})
@@ -91,6 +94,7 @@ class TestRetestSet(unittest.TestCase):
         self.assertEqual([(r["wire"], r["protocol"], r["change"]) for r in rows], [("address", "snmp", "format")])
 
     def test_identical_emits_and_missing_directory(self):
+        """Ifn't: identical emits give an empty retest set, and a missing emit directory raises ValueError."""
         for d in (self.before, self.after):
             self.write(d, "bridge.yaml", {"attributes": {"address": attr()}})
         self.assertEqual(retest_set.compute(self.before, self.after, self.schemas), [])

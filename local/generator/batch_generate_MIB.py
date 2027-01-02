@@ -220,6 +220,16 @@ def build_lookup_tables(root):
         syn = tc.find('Syntax')
         if not name or syn is None:
             continue
+        if name == "MacAddress":
+            rng = syn.find('Range')
+            size_ok = rng is None or (
+                rng.get('value') == "6" and rng.get('upperValue') in (None, "", "6")
+            )
+            if syn.get("name", "") != "OCTET STRING" or not size_ok:
+                raise ValueError(
+                    "mac_address_syntax_format refused: MacAddress TC must be OCTET STRING (SIZE (6)), "
+                    f"got {syn.get('name', '')!r}" + (f" size {rng.attrib}" if rng is not None else "")
+                )
         info = {"syntax": syn.get("name", ""), "bit_map": {}}
         for enum in syn.findall('Enumeration'):
             try:
