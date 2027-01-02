@@ -420,6 +420,20 @@ def process_captured_pages():
                     raise ValueError(
                         f"sysuptime_timeticks_to_seconds_math refused: sysUpTime syntax is {syntax!r}, MIB defines TimeTicks"
                     )
+                if clean_name in ("sflowcpdatasource", "sflowfsdatasource"):
+                    ds_base = syntax
+                    ds_seen = set()
+                    while ds_base in tc_by_name and ds_base != "OBJECT IDENTIFIER" and ds_base not in ds_seen:
+                        ds_seen.add(ds_base)
+                        ds_base = tc_by_name[ds_base].get("syntax", "")
+                    # The SNMP key is rendered as dotted text only for an OBJECT IDENTIFIER.
+                    if syntax not in ("SFlowDataSource", "DataSource", "OBJECT IDENTIFIER") or (
+                        ds_base != "OBJECT IDENTIFIER" and syntax in tc_by_name
+                    ):
+                        raise ValueError(
+                            f"sflow_datasource_key_tag_crude_text refused: {attr_name} syntax is {syntax!r}, expected an OBJECT IDENTIFIER data source"
+                        )
+                    snmp_read["key_tag"] = "crude_text"
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
