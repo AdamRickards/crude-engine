@@ -30,4 +30,4 @@ attributes:
   hm2trafficmgmtifflowcontrol:
     sources:
       ssh:
-        write: {command: "storm-control flow-control", level: config_interface}
+        write: {command: "storm-control flow-control", level: config_interface, negate: true}

@@ -93,7 +93,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show config watchdog", field: "Admin State"}
-        write: {command: "config watchdog admin-state", level: config}
+        write: {command: "config watchdog admin-state", level: config, negate: true}
 
   hm2configwatchdogtimeinterval:
     sources:

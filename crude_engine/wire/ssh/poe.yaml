@@ -7,7 +7,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show inlinepower port", parser: table, column: 1}
-        write: {command: "inlinepower operation"}
+        write: {command: "inlinepower operation", negate: true}
 
   hm2poemgmtportpowerlimit:
     sources:

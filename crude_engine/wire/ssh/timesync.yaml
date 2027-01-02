@@ -7,7 +7,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show sntp global", field: "Client operation"}
-        write: {command: "{'' if value else 'no '}sntp client operation"}
+        write: {command: "sntp client operation", negate: true}
 
   hm2sntpclientrequestinterval:
     sources:

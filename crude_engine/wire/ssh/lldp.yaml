@@ -70,7 +70,7 @@ attributes:
   hm2lldpadminstatus:
     sources:
       ssh:
-        write: {command: "lldp operation", level: config}
+        write: {command: "lldp operation", level: config, negate: true}
 
   lldpmessagetxinterval:
     sources:

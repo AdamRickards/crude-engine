@@ -2,13 +2,18 @@ version: "2.9.0"
 feature: vrrp-ssh
 description: "SSH CLI sources for VRRP-MIB (L3 only)"
 
+value_maps:
+  vrrp_admin_state_ssh:
+    enable: up
+    disable: down
+
 attributes:
   # Per-instance: show ip vrrp interface table
   vrrpoperadminstate:
     sources:
       ssh:
         read: {command: "show ip vrrp interface", parser: table, column: 4}
-        write: {command: "ip vrrp enable {vrid}", level: config_interface}
+        write: {command: "ip vrrp {value} {vrid}", tag: value_map, map: vrrp_admin_state_ssh, level: config_interface}
 
   vrrpoperstate:
     type: string
@@ -47,7 +52,7 @@ attributes:
   vrrpoperpreemptmode:
     sources:
       ssh:
-        write: {command: "ip vrrp modify {vrid} preempt {value}", level: config_interface}
+        write: {command: "ip vrrp modify {vrid} preempt {value}", level: config_interface, polarity: enable_disable}
 
   vrrpoperadvertisementinterval:
     sources:
@@ -57,7 +62,7 @@ attributes:
   vrrpoperacceptmode:
     sources:
       ssh:
-        write: {command: "ip vrrp modify {vrid} accept-mode {value}", level: config_interface}
+        write: {command: "ip vrrp modify {vrid} accept-mode {value}", level: config_interface, polarity: enable_disable}
 
   vrrpoperprimaryipaddr:
     type: string

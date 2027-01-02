@@ -35,54 +35,54 @@ attributes:
   hm2rmasrvhttp:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} http {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} http {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvhttps:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} https {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} https {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvsnmp:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} snmp {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} snmp {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvtelnet:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} telnet {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} telnet {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvssh:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} ssh {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} ssh {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrviec61850:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} iec61850-mms {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} iec61850-mms {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvmodbustcp:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} modbus-tcp {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} modbus-tcp {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvethernetip:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} ethernet-ip {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} ethernet-ip {value}", level: priv, polarity: enable_disable}
 
   hm2rmasrvprofinetio:
     sources:
       ssh:
-        write: {command: "network management access modify {_row_index} profinet-io {'enable' if value else 'disable'}", level: priv}
+        write: {command: "network management access modify {_row_index} profinet-io {value}", level: priv, polarity: enable_disable}
 
   # Banner: show system pre-login-banner
   hm2preloginbanneradminstatus:
     sources:
       ssh:
         read: {command: "show system pre-login-banner", field: "Login banner status"}
-        write: {command: "system pre-login-banner operation", level: config}
+        write: {command: "system pre-login-banner operation", level: config, negate: true}
 
   hm2preloginbannertext:
     type: string

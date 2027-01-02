@@ -7,7 +7,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show logging syslog", field: "Syslog logging settings"}
-        write: {command: "{'' if value else 'no '}logging syslog operation"}
+        write: {command: "logging syslog operation", negate: true}
 
   hm2logsyslogserveripaddr:
     sources:

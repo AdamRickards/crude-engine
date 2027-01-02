@@ -59,7 +59,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show firmware allow-unsigned", field: "Allow unsigned firmware"}
-        write: {command: "firmware allow-unsigned {value}", level: config}
+        write: {command: "firmware allow-unsigned {value}", level: config, polarity: enable_disable}
 
   # Interface writes (HM2-DEVMGMT-MIB)
   hm2ifacecablecrossing:
@@ -70,7 +70,7 @@ attributes:
   hm2ifacepowerstate:
     sources:
       ssh:
-        write: {command: "power-state", level: config_interface}
+        write: {command: "power-state", level: config_interface, negate: true}
 
   hm2ifaceautopowerdown:
     sources:

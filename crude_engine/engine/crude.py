@@ -1088,12 +1088,21 @@ def to_port_name(val, ctx=None):
 # ---------------------------------------------------------------------------
 
 def _load_matrix():
-    """Load (syntax, schema_type) -> function_name or (function_name, args)."""
+    """Load ({(syntax, schema_type): fn_or_tuple}, polarity_vocabularies)."""
     matrix_path = os.path.join(os.path.dirname(__file__), "crude_matrix.yaml")
     with open(matrix_path, encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
     matrix = {}
+    polarities = {}
     for syntax, type_map in raw.items():
+        if syntax == "polarity_vocabularies" and isinstance(type_map, dict):
+            for pname, pdef in type_map.items():
+                if isinstance(pdef, dict):
+                    t_val = pdef.get("true", pdef.get(True))
+                    f_val = pdef.get("false", pdef.get(False))
+                    if isinstance(t_val, str) and isinstance(f_val, str):
+                        polarities[pname] = {True: t_val, False: f_val}
+            continue
         if not isinstance(type_map, dict):
             continue
         for schema_type, entry in type_map.items():
@@ -1101,10 +1110,10 @@ def _load_matrix():
                 matrix[(syntax, schema_type)] = (entry["function"], entry.get("args", {}))
             else:
                 matrix[(syntax, schema_type)] = entry
-    return matrix
+    return matrix, polarities
 
 
-CRUDE_MATRIX = _load_matrix()
+CRUDE_MATRIX, POLARITY_VOCABULARIES = _load_matrix()
 
 
 # ---------------------------------------------------------------------------
@@ -1189,3 +1198,85 @@ def to_bool(val, ctx=None):
 def to_num(val, ctx=None):
     """Egress helper delegating to strict crude_numeric."""
     return crude_numeric(val, ctx)
+
+
+def apply_polarity(val, polarity_name, direction="ingress", ctx=None, field=None):
+    """Strict bidirectional polarity vocabulary conversion (Gate 2)."""
+    conv = f"polarity:{polarity_name}"
+    if polarity_name not in POLARITY_VOCABULARIES:
+        _reject(conv, direction, val, f"polarity in {sorted(POLARITY_VOCABULARIES.keys())}", ctx)
+    pair = POLARITY_VOCABULARIES[polarity_name]
+    if direction == "ingress":
+        if not isinstance(val, bool):
+            _reject(conv, direction, val, "bool (True or False)", ctx)
+        out = pair[val]
+        _record_value_map(ctx, conv, direction, field, val, out=out)
+        return out
+    if not isinstance(val, str):
+        _reject(conv, direction, val, f"str in {list(pair.values())}", ctx)
+    low = val.strip().lower()
+    if low == pair[True].lower():
+        _record_value_map(ctx, conv, direction, field, val, out=True)
+        return True
+    if low == pair[False].lower():
+        _record_value_map(ctx, conv, direction, field, val, out=False)
+        return False
+    _reject(conv, direction, val, f"str in {list(pair.values())}", ctx)
+
+
+def render_ssh_boolean_command(source, value, tokens, field=None, ctx=None, apply_tokens_fn=None):
+    """Render an SSH boolean write command using declarative negate or polarity form.
+
+    Raises ConversionError on non-boolean input or missing False form.
+    """
+    trace = (ctx or {}).get("_trace")
+    cmd_template = source.get("command", "") if isinstance(source, dict) else ""
+    negate = source.get("negate") if isinstance(source, dict) else None
+    polarity = source.get("polarity") if isinstance(source, dict) else None
+
+    if not isinstance(value, bool):
+        err = ConversionError("ssh_boolean", "ingress", value, "bool (True or False)", field=field)
+        if trace is not None:
+            trace.append({"gate": 3, "check": "ssh_render", "field": field,
+                          "value": repr(value)[:100], "result": "fail", "error": str(err)})
+        raise err
+
+    if not negate and not polarity:
+        err = ConversionError("ssh_boolean", "ingress", value,
+                              "declared False form (negate or polarity)", field=field,
+                              reason="SSH boolean write has no declared False form")
+        if trace is not None:
+            trace.append({"gate": 3, "check": "ssh_render", "field": field,
+                          "value": value, "result": "fail", "error": str(err)})
+        raise err
+
+    render_tokens = dict(tokens or {})
+    if polarity:
+        word = apply_polarity(value, polarity, direction="ingress", ctx=ctx, field=field)
+        render_tokens["value"] = word
+        if field:
+            render_tokens[field] = word
+        cmd = apply_tokens_fn(cmd_template, render_tokens) if (apply_tokens_fn and "{" in cmd_template) else cmd_template
+        form = f"polarity:{polarity}"
+    else:
+        if negate == "reverse":
+            invert = "no " if value else ""
+        elif negate is True:
+            invert = "" if value else "no "
+        else:
+            err = ConversionError("ssh_boolean", "ingress", negate,
+                                  "negate in {True, 'reverse'}", field=field)
+            if trace is not None:
+                trace.append({"gate": 3, "check": "ssh_render", "field": field,
+                              "value": value, "result": "fail", "error": str(err)})
+            raise err
+        render_tokens["invert"] = invert
+        cmd = apply_tokens_fn(cmd_template, render_tokens) if (apply_tokens_fn and "{" in cmd_template) else cmd_template
+        if "{invert}" not in cmd_template:
+            cmd = f"{invert}{cmd}"
+        form = f"negate:{negate}"
+
+    if trace is not None:
+        trace.append({"gate": 3, "check": "ssh_render", "field": field,
+                      "value": value, "form": form, "command": cmd, "result": "pass"})
+    return cmd
