@@ -74,5 +74,28 @@ class TestMibRatchet(unittest.TestCase):
         self.assertEqual(kb["summary"]["by_class"], counts)
 
 
+    def test_pending_adam_rename_decisions(self):
+        kb_path = os.path.join(RATCHET_DIR, "known_bad.json")
+        with open(kb_path, "r", encoding="utf-8") as fh:
+            kb = json.load(fh)
+        dec = kb["pending_adam_rename_decisions"]
+        b = dec["b_named_rules"]
+        self.assertEqual(len(b), 7)
+        names = [x["rule"] for x in b]
+        self.assertEqual(len(set(names)), 7, "each (b) attribute needs its own named rule")
+        for x in b:
+            self.assertEqual(x["status"], "pending_adam")
+            self.assertTrue(x["reason"])
+            self.assertTrue(x["evidence"])
+            self.assertEqual(x["default_if_no_rule"], "MIB label")
+        a = dec["a_default_mib_label"]
+        self.assertEqual(len(a), 8)
+        for x in a:
+            self.assertEqual(x["status"], "pending_adam")
+            self.assertEqual(x["default"], "MIB label")
+        self.assertEqual([x["status"] for x in dec["undecided"]], ["undecided"])
+        self.assertEqual(dec["undecided"][0]["wire"], "hm2agentswitchkeepalivestate")
+
+
 if __name__ == "__main__":
     unittest.main()

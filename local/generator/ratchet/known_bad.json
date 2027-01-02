@@ -9578,5 +9578,377 @@
         "extra_live_codes": 0
       }
     ]
+  },
+  "pending_adam_rename_decisions": {
+    "law": "Default is the MIB enum label. A taste rename is allowed only as a named generator rule with its reason written down (Architect rule). Every entry here is pending_adam: Adam has not decided keep vs rename. No rename made.",
+    "summary": {
+      "b_named_rules_pending_adam": 7,
+      "a_pending_adam_default_mib_label": 8,
+      "undecided": 1
+    },
+    "b_named_rules": [
+      {
+        "rule": "mrp_recovery_delay_1_17_anchor_vocabulary",
+        "wire": "hm2mrprecoverydelay",
+        "schema_attrs": [
+          "mrp.yaml:recovery_delay"
+        ],
+        "keep_values": {
+          "1": "500ms",
+          "2": "200ms",
+          "3": "30ms",
+          "4": "10ms"
+        },
+        "mib_labels": {
+          "1": "delay500",
+          "2": "delay200",
+          "3": "delay30",
+          "4": "delay10"
+        },
+        "reason": "1.17 anchor driver vocabulary: the anchor exposes recovery_delay as 500ms/200ms/30ms/10ms. Renaming to the MIB labels delay500..delay10 would change the values callers of the 1.17-compatible method see.",
+        "evidence": [
+          "napalm_hios 1.17 mops_hios.py:42 _MRP_RECOVERY_DELAY = {'1': '500ms', '2': '200ms', '3': '30ms', '4': '10ms'}",
+          "napalm_hios 1.17 mops_hios.py:45 _MRP_RECOVERY_DELAY_REV",
+          "crude_engine/wire/l2redundancy.yaml hm2mrprecoverydelay value_map"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      },
+      {
+        "rule": "user_snmp_auth_1_17_anchor_vocabulary",
+        "wire": "hm2usersnmpauthtype",
+        "schema_attrs": [
+          "user.yaml:snmp_auth"
+        ],
+        "keep_values": {
+          "1": "md5",
+          "2": "sha"
+        },
+        "mib_labels": {
+          "1": "hmacmd5",
+          "2": "hmacsha"
+        },
+        "reason": "1.17 anchor driver vocabulary: snmp_auth is md5/sha in the anchor. The MIB labels hmacmd5/hmacsha would break that vocabulary.",
+        "evidence": [
+          "napalm_hios 1.17 mops_hios.py:5470 _SNMP_AUTH_TYPE = {0: '', 1: 'md5', 2: 'sha'}",
+          "napalm_hios 1.17 mops_hios.py:7227 _AUTH_MAP = {'1': 'md5', '2': 'sha'}"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      },
+      {
+        "rule": "user_snmp_enc_1_17_anchor_vocabulary",
+        "wire": "hm2usersnmpenctype",
+        "schema_attrs": [
+          "user.yaml:snmp_enc"
+        ],
+        "keep_values": {
+          "2": "aes128",
+          "3": "aes256"
+        },
+        "mib_labels": {
+          "2": "aesCfb128",
+          "3": "aesCfb256"
+        },
+        "reason": "1.17 anchor driver vocabulary: snmp_enc is aes128/aes256 in the anchor. The MIB labels aesCfb128/aesCfb256 would break that vocabulary.",
+        "evidence": [
+          "napalm_hios 1.17 mops_hios.py:5471 _SNMP_ENC_TYPE = {0: 'none', 1: 'des', 2: 'aes128', 3: 'aes256'}",
+          "napalm_hios 1.17 mops_hios.py:7228 _ENC_MAP"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      },
+      {
+        "rule": "snmp_target_security_level_hyphenated_vocabulary",
+        "wire": "snmptargetparamssecuritylevel",
+        "schema_attrs": [
+          "snmp.yaml:security_level"
+        ],
+        "keep_values": {
+          "1": "no-auth",
+          "2": "auth-no-priv",
+          "3": "auth-priv"
+        },
+        "mib_labels": {
+          "1": "noAuthNoPriv",
+          "2": "authNoPriv",
+          "3": "authPriv"
+        },
+        "reason": "Deliberate hyphenated security-level spelling. Schema default auth-priv uses it. Note: the 1.17 anchor uses noauth/auth/authpriv, so the anchor does NOT back the live spelling; live is its own vocabulary. Adam decides keep vs MIB label.",
+        "evidence": [
+          "napalm_hios 1.17 snmp_hios.py:6869 _SNMP_SEC_LEVEL = {1: 'noauth', 2: 'auth', 3: 'authpriv'}",
+          "crude_engine/schemas/snmp.yaml security_level defaults include auth-priv"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      },
+      {
+        "rule": "vrrp_auth_type_short_vocabulary",
+        "wire": "vrrpoperauthtype",
+        "schema_attrs": [
+          "vrrp.yaml:auth_type"
+        ],
+        "keep_values": {
+          "1": "none",
+          "2": "simple",
+          "3": "ip_ah"
+        },
+        "mib_labels": {
+          "1": "noAuthentication",
+          "2": "simpleTextPassword",
+          "3": "ipAuthenticationHeader"
+        },
+        "reason": "Short VRRP auth vocabulary none/simple/ip_ah; schema default is none. No 1.17 anchor mapping found for VRRP auth type, so the evidence is the schema default and live wire only.",
+        "evidence": [
+          "crude_engine/schemas/vrrp.yaml:26 auth_type default \"none\"",
+          "crude_engine/wire/vrrp.yaml:7-10 vrrpoperauthtype_mib"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      },
+      {
+        "rule": "interface_admin_status_enabled_disabled_vocabulary",
+        "wire": "ifadminstatus",
+        "schema_attrs": [
+          "interface.yaml:admin_status"
+        ],
+        "keep_values": {
+          "1": "enabled",
+          "2": "disabled"
+        },
+        "mib_labels": {
+          "1": "up",
+          "2": "down"
+        },
+        "reason": "Interface admin vocabulary enabled/disabled, matching the schema default disabled. MIB up/down would collide with oper_status up/down wording. 1.17 exposes is_enabled as a bool, so it neither backs nor contradicts the strings.",
+        "evidence": [
+          "crude_engine/schemas/interface.yaml:11 admin_status default disabled",
+          "napalm_hios 1.17 mops_hios.py:776 'is_enabled': admin_status == 1",
+          "crude_engine/wire/if.yaml:12-14 ifadminstatus_mib"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      },
+      {
+        "rule": "management_protocol_static_vocabulary",
+        "wire": "hm2netconfigprotocol",
+        "schema_attrs": [
+          "management.yaml:protocol"
+        ],
+        "keep_values": {
+          "1": "static"
+        },
+        "mib_labels": {
+          "1": "none"
+        },
+        "reason": "Declared schema decision #54: MIB 1 (none) is named static. 1.17 anchor uses local for 1, and the SSH words none/local are mapped to static by management_protocol. Adam decides keep vs MIB label.",
+        "evidence": [
+          "crude_engine/wire/netconfig.yaml:14 comment 'SSH Protocol none/local; schema MIB 1→static (#54).'",
+          "crude_engine/wire/netconfig.yaml:15-17 management_protocol none/local -> static",
+          "napalm_hios 1.17 mops_hios.py:4479 _PROTOCOL_MAP = {'1': 'local', '2': 'bootp', '3': 'dhcp'}"
+        ],
+        "status": "pending_adam",
+        "decision": "keep vs rename to MIB label: Adam has not decided",
+        "default_if_no_rule": "MIB label"
+      }
+    ],
+    "a_default_mib_label": [
+      {
+        "wire": "hm2agentportsecurityoperationmode",
+        "schema_attrs": [
+          "port_security.yaml:mode"
+        ],
+        "live_vs_mib": {
+          "1": {
+            "live": "mac-based",
+            "mib": "macAddressBased"
+          },
+          "2": {
+            "live": "ip-based",
+            "mib": "ipAddressBased"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Shortened names: mac-based / ip-based vs MIB macAddressBased / ipAddressBased."
+      },
+      {
+        "wire": "hm2agentswitchgmrpunknownmulticastfiltermode",
+        "schema_attrs": [
+          "gmrp.yaml:unknown_multicast"
+        ],
+        "live_vs_mib": {
+          "0": {
+            "live": "flood",
+            "mib": null
+          },
+          "1": {
+            "live": "discard",
+            "mib": "flood"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Live map keys are off by one: 0 flood / 1 discard vs MIB flood(1) / discard(2)."
+      },
+      {
+        "wire": "hm2extnvmconfigloadpriority",
+        "schema_attrs": [
+          "aca.yaml:config_load_priority"
+        ],
+        "live_vs_mib": {
+          "0": {
+            "live": "disabled",
+            "mib": "disable"
+          },
+          "1": {
+            "live": "low",
+            "mib": "first"
+          },
+          "2": {
+            "live": "high",
+            "mib": "second"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Renamed: disabled / low / high vs MIB disable / first / second (third missing)."
+      },
+      {
+        "wire": "hm2fanmgmtstatus",
+        "schema_attrs": [
+          "system_health.yaml:fan_status"
+        ],
+        "live_vs_mib": {
+          "1": {
+            "live": "normal",
+            "mib": "not-available"
+          },
+          "2": {
+            "live": "defective",
+            "mib": "available-and-ok"
+          },
+          "3": {
+            "live": "not-present",
+            "mib": "available-but-failure"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Live map is shifted against the MIB: 1 normal / 2 defective / 3 not-present vs MIB not-available / available-and-ok / available-but-failure. Live labels do not describe the MIB values."
+      },
+      {
+        "wire": "hm2ifaceautopowerdown",
+        "schema_attrs": [
+          "interface.yaml:power_save"
+        ],
+        "live_vs_mib": {
+          "1": {
+            "live": "disabled",
+            "mib": "auto-power-down"
+          },
+          "2": {
+            "live": "no_power_save",
+            "mib": "no-power-save"
+          },
+          "3": {
+            "live": "auto_power_down",
+            "mib": "energy-efficient-ethernet"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Live map is shifted: 1 disabled / 2 no_power_save / 3 auto_power_down vs MIB auto-power-down / no-power-save / energy-efficient-ethernet. Live labels name the wrong states."
+      },
+      {
+        "wire": "hm2ifacecablecrossing",
+        "schema_attrs": [
+          "interface.yaml:cable_crossing"
+        ],
+        "live_vs_mib": {
+          "3": {
+            "live": "auto",
+            "mib": "auto-mdix"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Spelling only: auto vs MIB auto-mdix. CLI reference lists auto-mdix."
+      },
+      {
+        "wire": "hm2sigconoperstate",
+        "schema_attrs": [
+          "signal_contact.yaml:state"
+        ],
+        "live_vs_mib": {
+          "2": {
+            "live": "closed",
+            "mib": "close"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Spelling only: closed vs MIB close."
+      },
+      {
+        "wire": "ifoperstatus",
+        "schema_attrs": [
+          "interface.yaml:oper_status"
+        ],
+        "live_vs_mib": {
+          "6": {
+            "live": "not_present",
+            "mib": "notPresent"
+          },
+          "7": {
+            "live": "lower_layer_down",
+            "mib": "lowerLayerDown"
+          }
+        },
+        "status": "pending_adam",
+        "default": "MIB label",
+        "proposed_action": "rename live value_map outputs to the MIB enum label (live value judged wrong or spelling-only)",
+        "why": "Spelling style only: not_present / lower_layer_down vs MIB notPresent / lowerLayerDown."
+      }
+    ],
+    "undecided": [
+      {
+        "wire": "hm2agentswitchkeepalivestate",
+        "schema_attrs": [
+          "protection.yaml:loop_enabled"
+        ],
+        "live_vs_mib": {
+          "1": {
+            "live": "enabled",
+            "mib": "enable"
+          },
+          "2": {
+            "live": "disabled",
+            "mib": "disable"
+          }
+        },
+        "status": "undecided",
+        "options": [
+          "MIB labels enable/disable (default rule)",
+          "bool via two_value_enum_to_bool",
+          "keep enabled/disabled strings"
+        ],
+        "why": "enabled/disabled vs MIB enable/disable. Two-value kind, but live keeps strings instead of bool. Adam decides: bool by two_value_enum_to_bool, or MIB labels."
+      }
+    ],
+    "not_in_scope_note": "Three class-b entries in schema_vs_mib_label_report are enum->bool type choices, not taste renames (hm2agentstaticipsgbindingrowstatus, hm2mrprowstatus, hm2srmconfigoperstate); they are not among the 7 (b) renames and are left as recorded."
   }
 }
