@@ -3,6 +3,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,6 +39,12 @@ def primary_xml():
     obj("LAG-MIB", "lagChild", "1", "dot3", "Integer32")
     obj("RFC1213-MIB", "atNetAddress", "1.3.6.1.2.1.3.1.1.3", "", "NetworkAddress")
     return root
+
+
+def require_generator_success(process):
+    """Raise the diagnostic emitted by a generator process that failed."""
+    if process.returncode:
+        raise ValueError(process.stderr.strip())
 
 
 class TestExtraMibSourceInput(unittest.TestCase):
@@ -124,15 +131,15 @@ class TestExtraMibSourceInput(unittest.TestCase):
         with open(os.path.join(self.inputs, "EtherLike-MIB", "EtherLike-MIB.mib"), "a", encoding="utf-8") as f:
             f.write("-- changed after provenance was recorded\n")
         p = self.run_emit()
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("EtherLike-MIB: sha256 mismatch", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("EtherLike-MIB: sha256 mismatch")):
+            require_generator_success(p)
 
     def test_ifnt_import_exists_signals_error(self):
         """If an imported IETF module is absent, generation stops and names the missing imported module."""
         shutil.rmtree(os.path.join(self.inputs, "SNMPv2-CONF"))
         p = self.run_emit()
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("missing imported module SNMPv2-CONF", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("missing imported module SNMPv2-CONF")):
+            require_generator_success(p)
 
     def test_ifnt_primary_object_is_overwritten_signals_error(self):
         """If an IETF MIB redefines a primary object, generation stops and signals a conflict instead of overwriting it."""
@@ -151,8 +158,8 @@ class TestExtraMibSourceInput(unittest.TestCase):
         with open(pp, "w", encoding="utf-8") as f:
             json.dump(prov, f)
         p = self.run_emit()
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("lagChild conflicts with an existing MIB definition", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("lagChild conflicts with an existing MIB definition")):
+            require_generator_success(p)
 
 
 if __name__ == "__main__":
