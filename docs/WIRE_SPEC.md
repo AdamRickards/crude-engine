@@ -169,6 +169,10 @@ All keys are optional. `sw_level` and `hw_type` cannot be derived from the MIBs;
 come only from the hand-written declared input `local/generator/inputs/requires.yaml`,
 where each entry carries `reason:` and `evidence:`. The shipped file is empty apart from a commented example.
 
+Every `sw_level` / `hw_type` entry must cite vendor documentation or a MIB as its `evidence`. Values are never taken from lab devices: the repository is public and lab-derived restrictions would disclose inventory.
+
+Out-of-scope behaviour (engine, G2): a read of an attribute whose `requires:` the device does not meet returns an explicit unsupported marker with the unmet requirement as the reason (never dropped silently, never guessed); a write raises a signalled error naming the requirement and the device value; `sw_version.absent` is a membership check.
+
 ### 7.3 Catalog
 
 `local/generator/mib_catalog.py --source MIBs.zip` rebuilds

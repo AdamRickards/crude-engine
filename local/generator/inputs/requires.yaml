@@ -10,14 +10,16 @@
 #           (order as tests/test_setter_pairs.py SW_LEVELS)
 # hw_type:  {exclude: [<model regex>, ...]}
 # reason:   why this restriction holds (required)
-# evidence: where it was observed (required)
+# evidence: vendor documentation or MIB citation only (required). Never a lab
+#           device, model seen in the lab, or receipt: this repo is public and
+#           lab-derived values would disclose inventory.
 #
 # Example (commented; nothing is seeded from guesses):
 # requires:
 #   routing.get_ospf.admin_mode:
 #     sw_level: L3S
 #     reason: "OSPF is an L3 feature"
-#     evidence: "<lab receipt or MIB/CLI reference>"
+#     evidence: "<vendor doc / MIB / CLI reference citation>"
 #   fan.get_fan_status.status:
 #     hw_type: {exclude: ["<model-regex>"]}
 #     reason: "..."
