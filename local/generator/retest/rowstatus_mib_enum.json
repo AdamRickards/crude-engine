@@ -1,0 +1,4232 @@
+[
+  {
+    "feature": "cam-mgmt",
+    "method": "read_cam-mgmt",
+    "attr": "hm2camclientserverrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "cam-mgmt",
+    "wire": "hm2camclientserverrowstatus"
+  },
+  {
+    "feature": "cam-mgmt",
+    "method": "read_cam-mgmt",
+    "attr": "hm2camclientserverrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "cam-mgmt",
+    "wire": "hm2camclientserverrowstatus"
+  },
+  {
+    "feature": "dhcps",
+    "method": "read_dhcps",
+    "attr": "hm2dhcpserverpoolrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "dhcps",
+    "wire": "hm2dhcpserverpoolrowstatus"
+  },
+  {
+    "feature": "dhcps",
+    "method": "read_dhcps",
+    "attr": "hm2dhcpserverpoolrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dhcps",
+    "wire": "hm2dhcpserverpoolrowstatus"
+  },
+  {
+    "feature": "dns",
+    "method": "create_dns_server",
+    "attr": "server_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientserverrowstatus"
+  },
+  {
+    "feature": "dns",
+    "method": "create_dns_server",
+    "attr": "server_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientserverrowstatus"
+  },
+  {
+    "feature": "dns",
+    "method": "delete_dns_server",
+    "attr": "server_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientserverrowstatus"
+  },
+  {
+    "feature": "dns",
+    "method": "delete_dns_server",
+    "attr": "server_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientserverrowstatus"
+  },
+  {
+    "feature": "dns",
+    "method": "read_dns",
+    "attr": "hm2dnsclientstatichoststatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientstatichoststatus"
+  },
+  {
+    "feature": "dns",
+    "method": "read_dns",
+    "attr": "hm2dnsclientstatichoststatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientstatichoststatus"
+  },
+  {
+    "feature": "dns",
+    "method": "set_dns",
+    "attr": "server_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientserverrowstatus"
+  },
+  {
+    "feature": "dns",
+    "method": "set_dns",
+    "attr": "server_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dns",
+    "wire": "hm2dnsclientserverrowstatus"
+  },
+  {
+    "feature": "dos-mitigation",
+    "method": "read_dos-mitigation",
+    "attr": "hm2dosmitigationlimiterrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "dos-mitigation",
+    "wire": "hm2dosmitigationlimiterrowstatus"
+  },
+  {
+    "feature": "dos-mitigation",
+    "method": "read_dos-mitigation",
+    "attr": "hm2dosmitigationlimiterrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "dos-mitigation",
+    "wire": "hm2dosmitigationlimiterrowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme10pprofilerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme10pprofilerowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme10pprofilerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme10pprofilerowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme2bprofilerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme2bprofilerowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme2bprofilerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme2bprofilerowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme2breachraterowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme2breachraterowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme2breachraterowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme2breachraterowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme2bsmoderowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme2bsmoderowstatus"
+  },
+  {
+    "feature": "efm-cu",
+    "method": "read_efm-cu",
+    "attr": "efmcupme2bsmoderowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "efm-cu",
+    "wire": "efmcupme2bsmoderowstatus"
+  },
+  {
+    "feature": "etb",
+    "method": "read_etb",
+    "attr": "hm2ttdpcntoetbnrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "etb",
+    "wire": "hm2ttdpcntoetbnrowstatus"
+  },
+  {
+    "feature": "etb",
+    "method": "read_etb",
+    "attr": "hm2ttdpcntoetbnrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "etb",
+    "wire": "hm2ttdpcntoetbnrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2apprulestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2apprulestatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2apprulestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2apprulestatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2assetstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2assetstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2assetstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2assetstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiamptaskcodestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiamptaskcodestatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiamptaskcodestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiamptaskcodestatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiobjecteniprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiobjecteniprowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiobjecteniprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiobjecteniprowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileamprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileamprowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileamprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileamprowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilednp3objectrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilednp3objectrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilednp3objectrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilednp3objectrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilednp3rowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilednp3rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilednp3rowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilednp3rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileeniprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileeniprowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileeniprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileeniprowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilegooserowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilegooserowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilegooserowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilegooserowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileiec104rowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileiec104rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileiec104rowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileiec104rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilemodbusrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilemodbusrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofilemodbusrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofilemodbusrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileopcrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileopcrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofileopcrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofileopcrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofiles7rowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofiles7rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpiprofiles7rowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpiprofiles7rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpis7rulerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpis7rulerowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpis7rulerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpis7rulerowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpis7templaterowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpis7templaterowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dpis7templaterowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dpis7templaterowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dynfwifmrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dynfwifmrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dynfwifmrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dynfwifmrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dynfwrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dynfwrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2dynfwrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2dynfwrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2flminterfacerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2flminterfacerowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2flminterfacerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2flminterfacerowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l2ifmrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l2ifmrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l2ifmrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l2ifmrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l2rowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l2rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l2rowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l2rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l3ifmrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l3ifmrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l3ifmrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l3ifmrowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l3rowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l3rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2l3rowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2l3rowstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2protocolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2protocolstatus"
+  },
+  {
+    "feature": "fw",
+    "method": "read_fw",
+    "attr": "hm2protocolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "fw",
+    "wire": "hm2protocolstatus"
+  },
+  {
+    "feature": "hc-rmon",
+    "method": "read_hc-rmon",
+    "attr": "mediaindependentstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "hc-rmon",
+    "wire": "mediaindependentstatus"
+  },
+  {
+    "feature": "hc-rmon",
+    "method": "read_hc-rmon",
+    "attr": "mediaindependentstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "hc-rmon",
+    "wire": "mediaindependentstatus"
+  },
+  {
+    "feature": "iec-62439-3",
+    "method": "read_iec-62439-3",
+    "attr": "lrerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "iec-62439-3",
+    "wire": "lrerowstatus"
+  },
+  {
+    "feature": "iec-62439-3",
+    "method": "read_iec-62439-3",
+    "attr": "lrerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "iec-62439-3",
+    "wire": "lrerowstatus"
+  },
+  {
+    "feature": "ieee8021-as",
+    "method": "read_ieee8021-as",
+    "attr": "ieee8021asacceptablemasterrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-as",
+    "wire": "ieee8021asacceptablemasterrowstatus"
+  },
+  {
+    "feature": "ieee8021-as",
+    "method": "read_ieee8021-as",
+    "attr": "ieee8021asacceptablemasterrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-as",
+    "wire": "ieee8021asacceptablemasterrowstatus"
+  },
+  {
+    "feature": "ieee8021-as-v2",
+    "method": "read_ieee8021-as-v2",
+    "attr": "ieee8021asv2ptpinstancerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-as-v2",
+    "wire": "ieee8021asv2ptpinstancerowstatus"
+  },
+  {
+    "feature": "ieee8021-as-v2",
+    "method": "read_ieee8021-as-v2",
+    "attr": "ieee8021asv2ptpinstancerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-as-v2",
+    "wire": "ieee8021asv2ptpinstancerowstatus"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgebaserowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgebaserowstatus"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgebaserowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgebaserowstatus"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgedot1dportrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgedot1dportrowstatus"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgedot1dportrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgedot1dportrowstatus"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgeilanifrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgeilanifrowstatus"
+  },
+  {
+    "feature": "ieee8021-bridge",
+    "method": "read_ieee8021-bridge",
+    "attr": "ieee8021bridgeilanifrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-bridge",
+    "wire": "ieee8021bridgeilanifrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgecvlanportrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgecvlanportrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgecvlanportrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgecvlanportrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgelearningconstraintsstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgelearningconstraintsstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgelearningconstraintsstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgelearningconstraintsstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolgrouprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolgrouprowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolgrouprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolgrouprowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolportrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolportrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgeprotocolportrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgeprotocolportrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgestaticmulticastrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgestaticmulticastrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgestaticmulticastrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgestaticmulticastrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgestaticunicastrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgestaticunicastrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgestaticunicastrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgestaticunicastrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgevlanstaticrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgevlanstaticrowstatus"
+  },
+  {
+    "feature": "ieee8021-q-bridge",
+    "method": "read_ieee8021-q-bridge",
+    "attr": "ieee8021qbridgevlanstaticrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-q-bridge",
+    "wire": "ieee8021qbridgevlanstaticrowstatus"
+  },
+  {
+    "feature": "ieee8021-secy",
+    "method": "read_ieee8021-secy",
+    "attr": "secyciphersuiterowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021-secy",
+    "wire": "secyciphersuiterowstatus"
+  },
+  {
+    "feature": "ieee8021-secy",
+    "method": "read_ieee8021-secy",
+    "attr": "secyciphersuiterowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021-secy",
+    "wire": "secyciphersuiterowstatus"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xkaymkapartrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xkaymkapartrowstatus"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xkaymkapartrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xkaymkapartrowstatus"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xnidrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xnidrowstatus"
+  },
+  {
+    "feature": "ieee8021x-pae",
+    "method": "read_ieee8021x-pae",
+    "attr": "ieee8021xnidrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ieee8021x-pae",
+    "wire": "ieee8021xnidrowstatus"
+  },
+  {
+    "feature": "if",
+    "method": "read_if",
+    "attr": "ifrcvaddressstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "if",
+    "wire": "ifrcvaddressstatus"
+  },
+  {
+    "feature": "if",
+    "method": "read_if",
+    "attr": "ifrcvaddressstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "if",
+    "wire": "ifrcvaddressstatus"
+  },
+  {
+    "feature": "if",
+    "method": "read_if",
+    "attr": "ifstackstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "if",
+    "wire": "ifstackstatus"
+  },
+  {
+    "feature": "if",
+    "method": "read_if",
+    "attr": "ifstackstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "if",
+    "wire": "ifstackstatus"
+  },
+  {
+    "feature": "if-inverted-stack",
+    "method": "read_if-inverted-stack",
+    "attr": "ifinvstackstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "if-inverted-stack",
+    "wire": "ifinvstackstatus"
+  },
+  {
+    "feature": "if-inverted-stack",
+    "method": "read_if-inverted-stack",
+    "attr": "ifinvstackstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "if-inverted-stack",
+    "wire": "ifinvstackstatus"
+  },
+  {
+    "feature": "industrial-protocols",
+    "method": "read_industrial-protocols",
+    "attr": "hm2iec62541opcuauserstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "industrial-protocols",
+    "wire": "hm2iec62541opcuauserstatus"
+  },
+  {
+    "feature": "industrial-protocols",
+    "method": "read_industrial-protocols",
+    "attr": "hm2iec62541opcuauserstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "industrial-protocols",
+    "wire": "hm2iec62541opcuauserstatus"
+  },
+  {
+    "feature": "ip",
+    "method": "read_ip",
+    "attr": "ipaddressrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ip",
+    "wire": "ipaddressrowstatus"
+  },
+  {
+    "feature": "ip",
+    "method": "read_ip",
+    "attr": "ipaddressrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ip",
+    "wire": "ipaddressrowstatus"
+  },
+  {
+    "feature": "ip",
+    "method": "read_ip",
+    "attr": "ipnettophysicalrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ip",
+    "wire": "ipnettophysicalrowstatus"
+  },
+  {
+    "feature": "ip",
+    "method": "read_ip",
+    "attr": "ipnettophysicalrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ip",
+    "wire": "ipnettophysicalrowstatus"
+  },
+  {
+    "feature": "ip",
+    "method": "read_ip",
+    "attr": "ipv6routeradvertrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ip",
+    "wire": "ipv6routeradvertrowstatus"
+  },
+  {
+    "feature": "ip",
+    "method": "read_ip",
+    "attr": "ipv6routeradvertrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ip",
+    "wire": "ipv6routeradvertrowstatus"
+  },
+  {
+    "feature": "ip-forward",
+    "method": "read_ip-forward",
+    "attr": "inetcidrroutestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ip-forward",
+    "wire": "inetcidrroutestatus"
+  },
+  {
+    "feature": "ip-forward",
+    "method": "read_ip-forward",
+    "attr": "inetcidrroutestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ip-forward",
+    "wire": "inetcidrroutestatus"
+  },
+  {
+    "feature": "ip-forward",
+    "method": "read_ip-forward",
+    "attr": "ipcidrroutestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ip-forward",
+    "wire": "ipcidrroutestatus"
+  },
+  {
+    "feature": "ip-forward",
+    "method": "read_ip-forward",
+    "attr": "ipcidrroutestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ip-forward",
+    "wire": "ipcidrroutestatus"
+  },
+  {
+    "feature": "ip_restrict",
+    "method": "create_ip_restrict_rule",
+    "attr": "rule_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2rmarowstatus"
+  },
+  {
+    "feature": "ip_restrict",
+    "method": "create_ip_restrict_rule",
+    "attr": "rule_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2rmarowstatus"
+  },
+  {
+    "feature": "ip_restrict",
+    "method": "delete_ip_restrict_rule",
+    "attr": "rule_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2rmarowstatus"
+  },
+  {
+    "feature": "ip_restrict",
+    "method": "delete_ip_restrict_rule",
+    "attr": "rule_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2rmarowstatus"
+  },
+  {
+    "feature": "ip_restrict",
+    "method": "set_ip_restrict",
+    "attr": "rule_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2rmarowstatus"
+  },
+  {
+    "feature": "ip_restrict",
+    "method": "set_ip_restrict",
+    "attr": "rule_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2rmarowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "create_static_binding",
+    "attr": "binding_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "create_static_binding",
+    "attr": "binding_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "delete_static_binding",
+    "attr": "binding_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "delete_static_binding",
+    "attr": "binding_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "get_ip_source_guard_bindings",
+    "attr": "binding_active",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "get_ip_source_guard_bindings",
+    "attr": "binding_active",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_binding",
+    "attr": "binding_active",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_binding",
+    "attr": "binding_active",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_binding",
+    "attr": "binding_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_binding",
+    "attr": "binding_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_port",
+    "attr": "binding_active",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_port",
+    "attr": "binding_active",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_port",
+    "attr": "binding_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ip_source_guard",
+    "method": "set_ip_source_guard_port",
+    "attr": "binding_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticipsgbindingrowstatus"
+  },
+  {
+    "feature": "ipmcast",
+    "method": "read_ipmcast",
+    "attr": "ipmcastboundarystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ipmcast",
+    "wire": "ipmcastboundarystatus"
+  },
+  {
+    "feature": "ipmcast",
+    "method": "read_ipmcast",
+    "attr": "ipmcastboundarystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ipmcast",
+    "wire": "ipmcastboundarystatus"
+  },
+  {
+    "feature": "ipmcast",
+    "method": "read_ipmcast",
+    "attr": "ipmcastscopenamestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ipmcast",
+    "wire": "ipmcastscopenamestatus"
+  },
+  {
+    "feature": "ipmcast",
+    "method": "read_ipmcast",
+    "attr": "ipmcastscopenamestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ipmcast",
+    "wire": "ipmcastscopenamestatus"
+  },
+  {
+    "feature": "ipmcast",
+    "method": "read_ipmcast",
+    "attr": "ipmcastssmrangerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ipmcast",
+    "wire": "ipmcastssmrangerowstatus"
+  },
+  {
+    "feature": "ipmcast",
+    "method": "read_ipmcast",
+    "attr": "ipmcastssmrangerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ipmcast",
+    "wire": "ipmcastssmrangerowstatus"
+  },
+  {
+    "feature": "ipmroute-std",
+    "method": "read_ipmroute-std",
+    "attr": "ipmrouteboundarystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ipmroute-std",
+    "wire": "ipmrouteboundarystatus"
+  },
+  {
+    "feature": "ipmroute-std",
+    "method": "read_ipmroute-std",
+    "attr": "ipmrouteboundarystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ipmroute-std",
+    "wire": "ipmrouteboundarystatus"
+  },
+  {
+    "feature": "ipmroute-std",
+    "method": "read_ipmroute-std",
+    "attr": "ipmroutescopenamestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ipmroute-std",
+    "wire": "ipmroutescopenamestatus"
+  },
+  {
+    "feature": "ipmroute-std",
+    "method": "read_ipmroute-std",
+    "attr": "ipmroutescopenamestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ipmroute-std",
+    "wire": "ipmroutescopenamestatus"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2ringcplrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2ringcplrowstatus"
+  },
+  {
+    "feature": "l2redundancy",
+    "method": "read_l2redundancy",
+    "attr": "hm2ringcplrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2ringcplrowstatus"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrconfigrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrconfigrowstatus"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrconfigrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrconfigrowstatus"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrgatewayconfigrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrgatewayconfigrowstatus"
+  },
+  {
+    "feature": "l2redundancy-dlr",
+    "method": "read_l2redundancy-dlr",
+    "attr": "hm2dlrgatewayconfigrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy-dlr",
+    "wire": "hm2dlrgatewayconfigrowstatus"
+  },
+  {
+    "feature": "link-backup",
+    "method": "read_link-backup",
+    "attr": "hm2linkbackuprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "link-backup",
+    "wire": "hm2linkbackuprowstatus"
+  },
+  {
+    "feature": "link-backup",
+    "method": "read_link-backup",
+    "attr": "hm2linkbackuprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "link-backup",
+    "wire": "hm2linkbackuprowstatus"
+  },
+  {
+    "feature": "logging",
+    "method": "read_logging",
+    "attr": "hm2logemailsmtpentrystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logemailsmtpentrystatus"
+  },
+  {
+    "feature": "logging",
+    "method": "read_logging",
+    "attr": "hm2logemailsmtpentrystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logemailsmtpentrystatus"
+  },
+  {
+    "feature": "logging",
+    "method": "read_logging",
+    "attr": "hm2logemailsubjectentrystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logemailsubjectentrystatus"
+  },
+  {
+    "feature": "logging",
+    "method": "read_logging",
+    "attr": "hm2logemailsubjectentrystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logemailsubjectentrystatus"
+  },
+  {
+    "feature": "logging",
+    "method": "read_logging",
+    "attr": "hm2logemailtoaddrentrystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logemailtoaddrentrystatus"
+  },
+  {
+    "feature": "logging",
+    "method": "read_logging",
+    "attr": "hm2logemailtoaddrentrystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logemailtoaddrentrystatus"
+  },
+  {
+    "feature": "mgmd-std",
+    "method": "read_mgmd-std",
+    "attr": "mgmdhostinterfacestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "mgmd-std",
+    "wire": "mgmdhostinterfacestatus"
+  },
+  {
+    "feature": "mgmd-std",
+    "method": "read_mgmd-std",
+    "attr": "mgmdhostinterfacestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mgmd-std",
+    "wire": "mgmdhostinterfacestatus"
+  },
+  {
+    "feature": "mgmd-std",
+    "method": "read_mgmd-std",
+    "attr": "mgmdrouterinterfacestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "mgmd-std",
+    "wire": "mgmdrouterinterfacestatus"
+  },
+  {
+    "feature": "mgmd-std",
+    "method": "read_mgmd-std",
+    "attr": "mgmdrouterinterfacestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mgmd-std",
+    "wire": "mgmdrouterinterfacestatus"
+  },
+  {
+    "feature": "mgmtaccess",
+    "method": "read_mgmtaccess",
+    "attr": "hm2sshknownhoststatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2sshknownhoststatus"
+  },
+  {
+    "feature": "mgmtaccess",
+    "method": "read_mgmtaccess",
+    "attr": "hm2sshknownhoststatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "mgmtaccess",
+    "wire": "hm2sshknownhoststatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "create_mrp",
+    "attr": "mrp_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "create_mrp",
+    "attr": "mrp_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "delete_mrp",
+    "attr": "mrp_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "delete_mrp",
+    "attr": "mrp_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "operation",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "get_mrp",
+    "attr": "operation",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "mrp_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "mrp_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "operation",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp",
+    "method": "set_mrp",
+    "attr": "operation",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2mrprowstatus"
+  },
+  {
+    "feature": "mrp_sub_ring",
+    "method": "create_mrp_sub_ring",
+    "attr": "srm_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmrowstatus"
+  },
+  {
+    "feature": "mrp_sub_ring",
+    "method": "create_mrp_sub_ring",
+    "attr": "srm_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmrowstatus"
+  },
+  {
+    "feature": "mrp_sub_ring",
+    "method": "delete_mrp_sub_ring",
+    "attr": "srm_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmrowstatus"
+  },
+  {
+    "feature": "mrp_sub_ring",
+    "method": "delete_mrp_sub_ring",
+    "attr": "srm_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmrowstatus"
+  },
+  {
+    "feature": "mrp_sub_ring",
+    "method": "set_mrp_sub_ring",
+    "attr": "srm_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmrowstatus"
+  },
+  {
+    "feature": "mrp_sub_ring",
+    "method": "set_mrp_sub_ring",
+    "attr": "srm_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "l2redundancy",
+    "wire": "hm2srmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm21to1rowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm21to1rowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm21to1rowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm21to1rowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2dnatifmrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2dnatifmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2dnatifmrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2dnatifmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2dnatrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2dnatrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2dnatrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2dnatrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2donatifmrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2donatifmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2donatifmrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2donatifmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2donatrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2donatrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2donatrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2donatrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2masqifmrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2masqifmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2masqifmrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2masqifmrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2masqrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2masqrowstatus"
+  },
+  {
+    "feature": "nat",
+    "method": "read_nat",
+    "attr": "hm2masqrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "nat",
+    "wire": "hm2masqrowstatus"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netipv6localaddrstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netipv6localaddrstatus"
+  },
+  {
+    "feature": "netconfig",
+    "method": "read_netconfig",
+    "attr": "hm2netipv6localaddrstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netconfig",
+    "wire": "hm2netipv6localaddrstatus"
+  },
+  {
+    "feature": "netobj",
+    "method": "read_netobj",
+    "attr": "hm2netobjectsdatatablerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "netobj",
+    "wire": "hm2netobjectsdatatablerowstatus"
+  },
+  {
+    "feature": "netobj",
+    "method": "read_netobj",
+    "attr": "hm2netobjectsdatatablerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netobj",
+    "wire": "hm2netobjectsdatatablerowstatus"
+  },
+  {
+    "feature": "netobj",
+    "method": "read_netobj",
+    "attr": "hm2netobjectsrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "netobj",
+    "wire": "hm2netobjectsrowstatus"
+  },
+  {
+    "feature": "netobj",
+    "method": "read_netobj",
+    "attr": "hm2netobjectsrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "netobj",
+    "wire": "hm2netobjectsrowstatus"
+  },
+  {
+    "feature": "ntp",
+    "method": "create_ntp_server",
+    "attr": "server_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpclientserverrowstatus"
+  },
+  {
+    "feature": "ntp",
+    "method": "create_ntp_server",
+    "attr": "server_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpclientserverrowstatus"
+  },
+  {
+    "feature": "ntp",
+    "method": "delete_ntp_server",
+    "attr": "server_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpclientserverrowstatus"
+  },
+  {
+    "feature": "ntp",
+    "method": "delete_ntp_server",
+    "attr": "server_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpclientserverrowstatus"
+  },
+  {
+    "feature": "ntp",
+    "method": "set_ntp",
+    "attr": "server_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpclientserverrowstatus"
+  },
+  {
+    "feature": "ntp",
+    "method": "set_ntp",
+    "attr": "server_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpclientserverrowstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfareaaggregatestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfareaaggregatestatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfareaaggregatestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfareaaggregatestatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfarearangestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfarearangestatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfarearangestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfarearangestatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfareastatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfareastatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfareastatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfareastatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfhoststatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfhoststatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfhoststatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfhoststatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfifmetricstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfifmetricstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfifmetricstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfifmetricstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfifstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfifstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfifstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfifstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfnbmanbrstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfnbmanbrstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfnbmanbrstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfnbmanbrstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfstubstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfstubstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfstubstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfstubstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfvirtifstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfvirtifstatus"
+  },
+  {
+    "feature": "ospf",
+    "method": "read_ospf",
+    "attr": "ospfvirtifstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ospf",
+    "wire": "ospfvirtifstatus"
+  },
+  {
+    "feature": "pim-bsr",
+    "method": "read_pim-bsr",
+    "attr": "pimbsrcandidatebsrstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "pim-bsr",
+    "wire": "pimbsrcandidatebsrstatus"
+  },
+  {
+    "feature": "pim-bsr",
+    "method": "read_pim-bsr",
+    "attr": "pimbsrcandidatebsrstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "pim-bsr",
+    "wire": "pimbsrcandidatebsrstatus"
+  },
+  {
+    "feature": "pim-bsr",
+    "method": "read_pim-bsr",
+    "attr": "pimbsrcandidaterpstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "pim-bsr",
+    "wire": "pimbsrcandidaterpstatus"
+  },
+  {
+    "feature": "pim-bsr",
+    "method": "read_pim-bsr",
+    "attr": "pimbsrcandidaterpstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "pim-bsr",
+    "wire": "pimbsrcandidaterpstatus"
+  },
+  {
+    "feature": "pim-std",
+    "method": "read_pim-std",
+    "attr": "piminterfacestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "pim-std",
+    "wire": "piminterfacestatus"
+  },
+  {
+    "feature": "pim-std",
+    "method": "read_pim-std",
+    "attr": "piminterfacestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "pim-std",
+    "wire": "piminterfacestatus"
+  },
+  {
+    "feature": "pim-std",
+    "method": "read_pim-std",
+    "attr": "pimstaticrprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "pim-std",
+    "wire": "pimstaticrprowstatus"
+  },
+  {
+    "feature": "pim-std",
+    "method": "read_pim-std",
+    "attr": "pimstaticrprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "pim-std",
+    "wire": "pimstaticrprowstatus"
+  },
+  {
+    "feature": "platform-dvmrp",
+    "method": "read_platform-dvmrp",
+    "attr": "hm2agentdvmrpinterfacestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-dvmrp",
+    "wire": "hm2agentdvmrpinterfacestatus"
+  },
+  {
+    "feature": "platform-dvmrp",
+    "method": "read_platform-dvmrp",
+    "attr": "hm2agentdvmrpinterfacestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-dvmrp",
+    "wire": "hm2agentdvmrpinterfacestatus"
+  },
+  {
+    "feature": "platform-loopback",
+    "method": "read_platform-loopback",
+    "attr": "hm2agentloopbackstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-loopback",
+    "wire": "hm2agentloopbackstatus"
+  },
+  {
+    "feature": "platform-loopback",
+    "method": "read_platform-loopback",
+    "attr": "hm2agentloopbackstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-loopback",
+    "wire": "hm2agentloopbackstatus"
+  },
+  {
+    "feature": "platform-macsec",
+    "method": "read_platform-macsec",
+    "attr": "hm2agentmacseckeyrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-macsec",
+    "wire": "hm2agentmacseckeyrowstatus"
+  },
+  {
+    "feature": "platform-macsec",
+    "method": "read_platform-macsec",
+    "attr": "hm2agentmacseckeyrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-macsec",
+    "wire": "hm2agentmacseckeyrowstatus"
+  },
+  {
+    "feature": "platform-macsec",
+    "method": "read_platform-macsec",
+    "attr": "hm2agentmacsecmkapolicyrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-macsec",
+    "wire": "hm2agentmacsecmkapolicyrowstatus"
+  },
+  {
+    "feature": "platform-macsec",
+    "method": "read_platform-macsec",
+    "attr": "hm2agentmacsecmkapolicyrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-macsec",
+    "wire": "hm2agentmacsecmkapolicyrowstatus"
+  },
+  {
+    "feature": "platform-multicast",
+    "method": "read_platform-multicast",
+    "attr": "hm2agentipstaticmroutestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-multicast",
+    "wire": "hm2agentipstaticmroutestatus"
+  },
+  {
+    "feature": "platform-multicast",
+    "method": "read_platform-multicast",
+    "attr": "hm2agentipstaticmroutestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-multicast",
+    "wire": "hm2agentipstaticmroutestatus"
+  },
+  {
+    "feature": "platform-multicast",
+    "method": "read_platform-multicast",
+    "attr": "hm2agentstaticmulticastgrouprowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-multicast",
+    "wire": "hm2agentstaticmulticastgrouprowstatus"
+  },
+  {
+    "feature": "platform-multicast",
+    "method": "read_platform-multicast",
+    "attr": "hm2agentstaticmulticastgrouprowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-multicast",
+    "wire": "hm2agentstaticmulticastgrouprowstatus"
+  },
+  {
+    "feature": "platform-multicast",
+    "method": "read_platform-multicast",
+    "attr": "hm2agentstaticmulticastrouterowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-multicast",
+    "wire": "hm2agentstaticmulticastrouterowstatus"
+  },
+  {
+    "feature": "platform-multicast",
+    "method": "read_platform-multicast",
+    "attr": "hm2agentstaticmulticastrouterowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-multicast",
+    "wire": "hm2agentstaticmulticastrouterowstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclifstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclifstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclifstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclifstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacrulestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacrulestatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacrulestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacrulestatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclmacstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclmacstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclrulestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclrulestatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclrulestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclrulestatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclvlanstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclvlanstatus"
+  },
+  {
+    "feature": "platform-qos-acl",
+    "method": "read_platform-qos-acl",
+    "attr": "hm2agentaclvlanstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-acl",
+    "wire": "hm2agentaclvlanstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrulerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrulerowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservclassrulerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservclassrulerowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyattrrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyattrrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyattrrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyattrrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyinstrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyinstrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyinstrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyinstrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyperfinrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyperfinrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyperfinrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyperfinrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyperfoutrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyperfoutrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyperfoutrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyperfoutrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservpolicyrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservpolicyrowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservservicerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservservicerowstatus"
+  },
+  {
+    "feature": "platform-qos-diffserv-private",
+    "method": "read_platform-qos-diffserv-private",
+    "attr": "hm2agentdiffservservicerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-qos-diffserv-private",
+    "wire": "hm2agentdiffservservicerowstatus"
+  },
+  {
+    "feature": "platform-radius",
+    "method": "read_platform-radius",
+    "attr": "hm2agentradiusaccountingstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusaccountingstatus"
+  },
+  {
+    "feature": "platform-radius",
+    "method": "read_platform-radius",
+    "attr": "hm2agentradiusaccountingstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusaccountingstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentstaticneighbourrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentstaticneighbourrowstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentstaticneighbourrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentstaticneighbourrowstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchintfarpstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchintfarpstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchintfarpstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchintfarpstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchintfiphelperstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchintfiphelperstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchintfiphelperstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchintfiphelperstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchiphelperstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchiphelperstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchiphelperstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchiphelperstatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchsecondarystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchsecondarystatus"
+  },
+  {
+    "feature": "platform-routing",
+    "method": "read_platform-routing",
+    "attr": "hm2agentswitchsecondarystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchsecondarystatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrulerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrulerowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentarpaclrulerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentarpaclrulerowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentlagsummarystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentlagsummarystatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentlagsummarystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentlagsummarystatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentportredirectrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentportredirectrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentportredirectrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentportredirectrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentprotocolgroupportstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentprotocolgroupportstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentprotocolgroupportstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentprotocolgroupportstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentprotocolgroupprotocolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentprotocolgroupprotocolstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentprotocolgroupprotocolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentprotocolgroupprotocolstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentprotocolgroupstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentprotocolgroupstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentprotocolgroupstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentprotocolgroupstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstaticdsbindingrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstaticdsbindingrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstpmstrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstpmstrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstpmstrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstpmstrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstpmstvlanrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstpmstvlanrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentstpmstvlanrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentstpmstvlanrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchstaticmacfilteringstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchstaticmacfilteringstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvlanmacassociationrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvlanmacassociationrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvlanmacassociationrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvlanmacassociationrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvlansubnetassociationrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvlansubnetassociationrowstatus"
+  },
+  {
+    "feature": "platform-switching",
+    "method": "read_platform-switching",
+    "attr": "hm2agentswitchvlansubnetassociationrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-switching",
+    "wire": "hm2agentswitchvlansubnetassociationrowstatus"
+  },
+  {
+    "feature": "platform-timerange",
+    "method": "read_platform-timerange",
+    "attr": "hm2agenttimerangeabsolutestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-timerange",
+    "wire": "hm2agenttimerangeabsolutestatus"
+  },
+  {
+    "feature": "platform-timerange",
+    "method": "read_platform-timerange",
+    "attr": "hm2agenttimerangeabsolutestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-timerange",
+    "wire": "hm2agenttimerangeabsolutestatus"
+  },
+  {
+    "feature": "platform-timerange",
+    "method": "read_platform-timerange",
+    "attr": "hm2agenttimerangeperiodicstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-timerange",
+    "wire": "hm2agenttimerangeperiodicstatus"
+  },
+  {
+    "feature": "platform-timerange",
+    "method": "read_platform-timerange",
+    "attr": "hm2agenttimerangeperiodicstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-timerange",
+    "wire": "hm2agenttimerangeperiodicstatus"
+  },
+  {
+    "feature": "platform-timerange",
+    "method": "read_platform-timerange",
+    "attr": "hm2agenttimerangestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-timerange",
+    "wire": "hm2agenttimerangestatus"
+  },
+  {
+    "feature": "platform-timerange",
+    "method": "read_platform-timerange",
+    "attr": "hm2agenttimerangestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-timerange",
+    "wire": "hm2agenttimerangestatus"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarpdatabaserowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarpdatabaserowstatus"
+  },
+  {
+    "feature": "portlocking",
+    "method": "read_portlocking",
+    "attr": "hm2portlockingarpdatabaserowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "portlocking",
+    "wire": "hm2portlockingarpdatabaserowstatus"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qconstraintstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qconstraintstatus"
+  },
+  {
+    "feature": "q-bridge",
+    "method": "read_q-bridge",
+    "attr": "dot1qconstraintstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qconstraintstatus"
+  },
+  {
+    "feature": "remote-authentication",
+    "method": "read_remote-authentication",
+    "attr": "hm2ldaprolemappingrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldaprolemappingrowstatus"
+  },
+  {
+    "feature": "remote-authentication",
+    "method": "read_remote-authentication",
+    "attr": "hm2ldaprolemappingrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldaprolemappingrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "create_ldap_server",
+    "attr": "ldap_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldapclientserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "create_ldap_server",
+    "attr": "ldap_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldapclientserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "create_radius_server",
+    "attr": "radius_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "create_radius_server",
+    "attr": "radius_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "create_tacacs_server",
+    "attr": "tacacs_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-tacacsclient",
+    "wire": "hm2agenttacacsserverstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "create_tacacs_server",
+    "attr": "tacacs_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-tacacsclient",
+    "wire": "hm2agenttacacsserverstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "delete_ldap_server",
+    "attr": "ldap_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldapclientserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "delete_ldap_server",
+    "attr": "ldap_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldapclientserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "delete_radius_server",
+    "attr": "radius_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "delete_radius_server",
+    "attr": "radius_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "delete_tacacs_server",
+    "attr": "tacacs_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-tacacsclient",
+    "wire": "hm2agenttacacsserverstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "delete_tacacs_server",
+    "attr": "tacacs_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-tacacsclient",
+    "wire": "hm2agenttacacsserverstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "set_remote_auth",
+    "attr": "ldap_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldapclientserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "set_remote_auth",
+    "attr": "ldap_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "remote-authentication",
+    "wire": "hm2ldapclientserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "set_remote_auth",
+    "attr": "radius_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "set_remote_auth",
+    "attr": "radius_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-radius",
+    "wire": "hm2agentradiusserverrowstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "set_remote_auth",
+    "attr": "tacacs_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-tacacsclient",
+    "wire": "hm2agenttacacsserverstatus"
+  },
+  {
+    "feature": "remote_auth",
+    "method": "set_remote_auth",
+    "attr": "tacacs_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-tacacsclient",
+    "wire": "hm2agenttacacsserverstatus"
+  },
+  {
+    "feature": "ripv2",
+    "method": "read_ripv2",
+    "attr": "rip2ifconfstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ripv2",
+    "wire": "rip2ifconfstatus"
+  },
+  {
+    "feature": "ripv2",
+    "method": "read_ripv2",
+    "attr": "rip2ifconfstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ripv2",
+    "wire": "rip2ifconfstatus"
+  },
+  {
+    "feature": "ripv2",
+    "method": "read_ripv2",
+    "attr": "rip2ifstatstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "ripv2",
+    "wire": "rip2ifstatstatus"
+  },
+  {
+    "feature": "ripv2",
+    "method": "read_ripv2",
+    "attr": "rip2ifstatstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "ripv2",
+    "wire": "rip2ifstatstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "addressmapcontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "addressmapcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "addressmapcontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "addressmapcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "almatrixtopncontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "almatrixtopncontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "almatrixtopncontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "almatrixtopncontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "hlhostcontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "hlhostcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "hlhostcontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "hlhostcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "hlmatrixcontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "hlmatrixcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "hlmatrixcontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "hlmatrixcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "netconfigstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "netconfigstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "netconfigstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "netconfigstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "nlmatrixtopncontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "nlmatrixtopncontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "nlmatrixtopncontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "nlmatrixtopncontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "protocoldirstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "protocoldirstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "protocoldirstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "protocoldirstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "protocoldistcontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "protocoldistcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "protocoldistcontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "protocoldistcontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "serialconnectstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "serialconnectstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "serialconnectstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "serialconnectstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "serialstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "serialstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "serialstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "serialstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "trapdeststatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "trapdeststatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "trapdeststatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "trapdeststatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "usrhistorycontrolstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "usrhistorycontrolstatus"
+  },
+  {
+    "feature": "rmon2",
+    "method": "read_rmon2",
+    "attr": "usrhistorycontrolstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "rmon2",
+    "wire": "usrhistorycontrolstatus"
+  },
+  {
+    "feature": "router",
+    "method": "create_router_vri",
+    "attr": "vri_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchipvlanroutingstatus"
+  },
+  {
+    "feature": "router",
+    "method": "create_router_vri",
+    "attr": "vri_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchipvlanroutingstatus"
+  },
+  {
+    "feature": "router",
+    "method": "delete_router_vri",
+    "attr": "vri_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchipvlanroutingstatus"
+  },
+  {
+    "feature": "router",
+    "method": "delete_router_vri",
+    "attr": "vri_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentswitchipvlanroutingstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "create_snmp_trap_dest",
+    "attr": "addr_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetaddrrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "create_snmp_trap_dest",
+    "attr": "addr_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetaddrrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "create_snmp_trap_dest",
+    "attr": "params_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetparamsrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "create_snmp_trap_dest",
+    "attr": "params_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetparamsrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "delete_snmp_trap_dest",
+    "attr": "addr_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetaddrrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "delete_snmp_trap_dest",
+    "attr": "addr_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetaddrrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "delete_snmp_trap_dest",
+    "attr": "params_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetparamsrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "delete_snmp_trap_dest",
+    "attr": "params_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetparamsrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "set_snmp_config",
+    "attr": "addr_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetaddrrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "set_snmp_config",
+    "attr": "addr_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetaddrrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "set_snmp_config",
+    "attr": "params_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetparamsrowstatus"
+  },
+  {
+    "feature": "snmp",
+    "method": "set_snmp_config",
+    "attr": "params_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-target",
+    "wire": "snmptargetparamsrowstatus"
+  },
+  {
+    "feature": "snmp-community",
+    "method": "read_snmp-community",
+    "attr": "snmpcommunitystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-community",
+    "wire": "snmpcommunitystatus"
+  },
+  {
+    "feature": "snmp-community",
+    "method": "read_snmp-community",
+    "attr": "snmpcommunitystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-community",
+    "wire": "snmpcommunitystatus"
+  },
+  {
+    "feature": "snmp-notification",
+    "method": "read_snmp-notification",
+    "attr": "snmpnotifyfilterprofilerowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-notification",
+    "wire": "snmpnotifyfilterprofilerowstatus"
+  },
+  {
+    "feature": "snmp-notification",
+    "method": "read_snmp-notification",
+    "attr": "snmpnotifyfilterprofilerowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-notification",
+    "wire": "snmpnotifyfilterprofilerowstatus"
+  },
+  {
+    "feature": "snmp-notification",
+    "method": "read_snmp-notification",
+    "attr": "snmpnotifyfilterrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-notification",
+    "wire": "snmpnotifyfilterrowstatus"
+  },
+  {
+    "feature": "snmp-notification",
+    "method": "read_snmp-notification",
+    "attr": "snmpnotifyfilterrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-notification",
+    "wire": "snmpnotifyfilterrowstatus"
+  },
+  {
+    "feature": "snmp-notification",
+    "method": "read_snmp-notification",
+    "attr": "snmpnotifyrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-notification",
+    "wire": "snmpnotifyrowstatus"
+  },
+  {
+    "feature": "snmp-notification",
+    "method": "read_snmp-notification",
+    "attr": "snmpnotifyrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-notification",
+    "wire": "snmpnotifyrowstatus"
+  },
+  {
+    "feature": "snmp-user-based-sm",
+    "method": "read_snmp-user-based-sm",
+    "attr": "usmuserstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-user-based-sm",
+    "wire": "usmuserstatus"
+  },
+  {
+    "feature": "snmp-user-based-sm",
+    "method": "read_snmp-user-based-sm",
+    "attr": "usmuserstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-user-based-sm",
+    "wire": "usmuserstatus"
+  },
+  {
+    "feature": "snmp-view-based-acm",
+    "method": "read_snmp-view-based-acm",
+    "attr": "vacmaccessstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-view-based-acm",
+    "wire": "vacmaccessstatus"
+  },
+  {
+    "feature": "snmp-view-based-acm",
+    "method": "read_snmp-view-based-acm",
+    "attr": "vacmaccessstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-view-based-acm",
+    "wire": "vacmaccessstatus"
+  },
+  {
+    "feature": "snmp-view-based-acm",
+    "method": "read_snmp-view-based-acm",
+    "attr": "vacmsecuritytogroupstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-view-based-acm",
+    "wire": "vacmsecuritytogroupstatus"
+  },
+  {
+    "feature": "snmp-view-based-acm",
+    "method": "read_snmp-view-based-acm",
+    "attr": "vacmsecuritytogroupstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-view-based-acm",
+    "wire": "vacmsecuritytogroupstatus"
+  },
+  {
+    "feature": "snmp-view-based-acm",
+    "method": "read_snmp-view-based-acm",
+    "attr": "vacmviewtreefamilystatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "snmp-view-based-acm",
+    "wire": "vacmviewtreefamilystatus"
+  },
+  {
+    "feature": "snmp-view-based-acm",
+    "method": "read_snmp-view-based-acm",
+    "attr": "vacmviewtreefamilystatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "snmp-view-based-acm",
+    "wire": "vacmviewtreefamilystatus"
+  },
+  {
+    "feature": "syslog",
+    "method": "create_syslog_server",
+    "attr": "server_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logsyslogserverrowstatus"
+  },
+  {
+    "feature": "syslog",
+    "method": "create_syslog_server",
+    "attr": "server_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logsyslogserverrowstatus"
+  },
+  {
+    "feature": "syslog",
+    "method": "delete_syslog_server",
+    "attr": "server_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logsyslogserverrowstatus"
+  },
+  {
+    "feature": "syslog",
+    "method": "delete_syslog_server",
+    "attr": "server_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logsyslogserverrowstatus"
+  },
+  {
+    "feature": "syslog",
+    "method": "set_syslog",
+    "attr": "server_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logsyslogserverrowstatus"
+  },
+  {
+    "feature": "syslog",
+    "method": "set_syslog",
+    "attr": "server_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "logging",
+    "wire": "hm2logsyslogserverrowstatus"
+  },
+  {
+    "feature": "timesync",
+    "method": "read_timesync",
+    "attr": "hm2ntpclientlistenaddrrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2ntpclientlistenaddrrowstatus"
+  },
+  {
+    "feature": "timesync",
+    "method": "read_timesync",
+    "attr": "hm2ntpclientlistenaddrrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2ntpclientlistenaddrrowstatus"
+  },
+  {
+    "feature": "timesync",
+    "method": "read_timesync",
+    "attr": "hm2ntpclientserverrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2ntpclientserverrowstatus"
+  },
+  {
+    "feature": "timesync",
+    "method": "read_timesync",
+    "attr": "hm2ntpclientserverrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2ntpclientserverrowstatus"
+  },
+  {
+    "feature": "timesync",
+    "method": "read_timesync",
+    "attr": "hm2sntpserverbroadcastvlanrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpserverbroadcastvlanrowstatus"
+  },
+  {
+    "feature": "timesync",
+    "method": "read_timesync",
+    "attr": "hm2sntpserverbroadcastvlanrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "timesync",
+    "wire": "hm2sntpserverbroadcastvlanrowstatus"
+  },
+  {
+    "feature": "tracking",
+    "method": "get_tracking",
+    "attr": "status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "tracking",
+    "wire": "hm2trackstatus"
+  },
+  {
+    "feature": "tracking",
+    "method": "get_tracking",
+    "attr": "status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "tracking",
+    "wire": "hm2trackstatus"
+  },
+  {
+    "feature": "user",
+    "method": "create_user",
+    "attr": "user_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "create_user",
+    "attr": "user_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "delete_user",
+    "attr": "user_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "delete_user",
+    "attr": "user_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "set_login_policy",
+    "attr": "user_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "set_login_policy",
+    "attr": "user_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "set_user",
+    "attr": "user_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "user",
+    "method": "set_user",
+    "attr": "user_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userstatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2userapplicationliststatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userapplicationliststatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2userapplicationliststatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userapplicationliststatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2userauthliststatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userauthliststatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2userauthliststatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2userauthliststatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2usercustomaccessrolestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2usercustomaccessrolestatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2usercustomaccessrolestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2usercustomaccessrolestatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2usercustomclibaseaccessrolestatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2usercustomclibaseaccessrolestatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2usercustomclibaseaccessrolestatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2usercustomclibaseaccessrolestatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2usercustomclistatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2usercustomclistatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2usercustomclistatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2usercustomclistatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2useriasuserstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2useriasuserstatus"
+  },
+  {
+    "feature": "usermgmt",
+    "method": "read_usermgmt",
+    "attr": "hm2useriasuserstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "usermgmt",
+    "wire": "hm2useriasuserstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "create_vlan",
+    "attr": "vlan_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "create_vlan",
+    "attr": "vlan_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "delete_vlan",
+    "attr": "vlan_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "delete_vlan",
+    "attr": "vlan_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_access_port",
+    "attr": "vlan_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_access_port",
+    "attr": "vlan_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan",
+    "attr": "vlan_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan",
+    "attr": "vlan_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan_egress",
+    "attr": "vlan_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan_egress",
+    "attr": "vlan_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan_ingress",
+    "attr": "vlan_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vlan",
+    "method": "set_vlan_ingress",
+    "attr": "vlan_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "q-bridge",
+    "wire": "dot1qvlanstaticrowstatus"
+  },
+  {
+    "feature": "vpn",
+    "method": "read_vpn",
+    "attr": "hm2vpnconnrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "vpn",
+    "wire": "hm2vpnconnrowstatus"
+  },
+  {
+    "feature": "vpn",
+    "method": "read_vpn",
+    "attr": "hm2vpnconnrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "vpn",
+    "wire": "hm2vpnconnrowstatus"
+  },
+  {
+    "feature": "vpn",
+    "method": "read_vpn",
+    "attr": "hm2vpntrafficselrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "vpn",
+    "wire": "hm2vpntrafficselrowstatus"
+  },
+  {
+    "feature": "vpn",
+    "method": "read_vpn",
+    "attr": "hm2vpntrafficselrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "vpn",
+    "wire": "hm2vpntrafficselrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "create_vrrp",
+    "attr": "row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpoperrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "create_vrrp",
+    "attr": "row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpoperrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "create_vrrp_tracking",
+    "attr": "track_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentvrrptrackrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "create_vrrp_tracking",
+    "attr": "track_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentvrrptrackrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "delete_vrrp",
+    "attr": "row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpoperrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "delete_vrrp",
+    "attr": "row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpoperrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "delete_vrrp_tracking",
+    "attr": "track_row_status",
+    "protocol": "mops",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentvrrptrackrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "delete_vrrp_tracking",
+    "attr": "track_row_status",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "platform-routing",
+    "wire": "hm2agentvrrptrackrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "read_vrrp",
+    "attr": "vrrpassoipaddrrowstatus",
+    "protocol": "mops",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpassoipaddrrowstatus"
+  },
+  {
+    "feature": "vrrp",
+    "method": "read_vrrp",
+    "attr": "vrrpassoipaddrrowstatus",
+    "protocol": "snmp",
+    "change": "format",
+    "source": "vrrp",
+    "wire": "vrrpassoipaddrrowstatus"
+  }
+]

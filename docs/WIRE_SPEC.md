@@ -5,6 +5,7 @@
 ## Generation & Location
 
 Wire YAMLs are **machine-generated** from MIB XML + MOPS webUI proxy captures. They are NOT committed to git — they're regenerated per firmware version.
+A taste rename is allowed only as a named rule that Adam names explicitly; none exist today.
 
 | Artifact | Path | Notes |
 |----------|------|-------|

@@ -366,6 +366,17 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
                 bit_map[int(enum.get('value'))] = enum.get('name')
         if bit_map: found_meta["bit_map"] = bit_map
     else:
+        # Named rule: rowstatus_mib_enum. Read the enum from the MIB text itself.
+        mib_syntax_node = target_obj.find('Syntax') if target_obj is not None else None
+        if mib_syntax_node is not None and mib_syntax_node.get('name') == "RowStatus":
+            row_tc = next((tc for tc in root.findall('.//TextualConvention') if tc.get('name') == "RowStatus"), None)
+            row_syntax = row_tc.find('Syntax') if row_tc is not None else None
+            if row_syntax is not None:
+                row_enum = {str(e.get('value')): e.get('name') for e in row_syntax.findall('Enumeration')
+                            if e.get('value') is not None and e.get('name') is not None}
+                if row_enum:
+                    found_meta["rowstatus_enum"] = row_enum
+
         tc = tc_by_name.get(found_meta["syntax"])
         if tc and tc.get("syntax") == "BITS" and tc.get("bit_map"):
             found_meta["bit_map"] = tc["bit_map"]
@@ -394,6 +405,7 @@ def process_captured_pages():
     all_mib_features = sorted(mib_features.keys())
     for mib_id in all_mib_features:
         attrs_found = {attr: True for attr in mib_features[mib_id]}
+        feature_value_maps = {}
         feature_data = {"version": "2.6.0", "feature": mib_id, 
                         "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}}, "attributes": {}}
         for attr_name in sorted(attrs_found.keys()):
@@ -413,6 +425,12 @@ def process_captured_pages():
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
+                if meta.get("rowstatus_enum"):
+                    vm_name = f"{clean_name}_mib"
+                    feature_value_maps[vm_name] = dict(meta["rowstatus_enum"])
+                    for protocol in ("snmp", "mops"):
+                        source = attr_entry["sources"][protocol]
+                        attr_entry["sources"][protocol] = {"value_map": vm_name, **source}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS
                 # where live wants string without inline map (#162 named teach).
@@ -434,7 +452,10 @@ def process_captured_pages():
                 cm_override = overrides.get("create_method", {}).get(clean_name)
                 if cm_override: attr_entry["create_method"] = cm_override
                 type_override = overrides.get("type", {}).get(clean_name)
-                if type_override: attr_entry["type"] = type_override
+                if type_override:
+                    if meta.get("rowstatus_enum") and type_override == "boolean":
+                        raise ValueError(f"RowStatus {clean_name} cannot be overridden to boolean")
+                    attr_entry["type"] = type_override
                 src_ov = (overrides.get("sources") or {}).get(clean_name) or {}
                 if src_ov.get("oid"):
                     attr_entry["sources"]["snmp"]["read"]["oid"] = src_ov["oid"]
@@ -443,6 +464,14 @@ def process_captured_pages():
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
                 feature_data["attributes"][clean_name] = attr_entry
+        if feature_value_maps:
+            feature_data = {
+                "version": feature_data["version"],
+                "feature": feature_data["feature"],
+                "value_maps": feature_value_maps,
+                "schemas": feature_data["schemas"],
+                "attributes": feature_data["attributes"],
+            }
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
         count += 1
