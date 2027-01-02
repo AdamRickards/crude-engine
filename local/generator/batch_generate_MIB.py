@@ -415,6 +415,10 @@ def process_captured_pages():
                 if clean_name == "sysuptime" and syntax == "TimeTicks":
                     snmp_read["math"] = "val / 100"
                     mops_read["math"] = "val / 100"
+                elif clean_name == "sysuptime":
+                    raise ValueError(
+                        f"sysuptime_timeticks_to_seconds_math refused: sysUpTime syntax is {syntax!r}, MIB defines TimeTicks"
+                    )
                 attr_entry = {"syntax": syntax, "type": stype, "access": access, "sources": {"snmp": {"read": snmp_read}, "mops": {"read": mops_read}}}
                 if validation: attr_entry["validation"] = validation
                 # bit_map: keep for literal BITS / PortList (list). Drop for TC-BITS

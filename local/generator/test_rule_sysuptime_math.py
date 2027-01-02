@@ -25,8 +25,36 @@ def _build_xml():
     return root
 
 
+
+def _run_retrofit(root, overrides=None):
+    with tempfile.TemporaryDirectory(prefix="retrofit-twin-") as tmp:
+        xml_path = os.path.join(tmp, "mib.xml")
+        ET.ElementTree(root).write(xml_path, encoding="utf-8")
+        out = os.path.join(tmp, "out")
+        ov = os.path.join(tmp, "none.yaml")
+        if isinstance(overrides, dict):
+            ov = os.path.join(tmp, "ov.yaml")
+            with open(ov, "w", encoding="utf-8") as fh:
+                yaml.safe_dump(overrides, fh)
+        elif isinstance(overrides, str):
+            ov = overrides
+        res = subprocess.run(
+            [sys.executable, GENERATOR, "--isolated", "--outdir", out,
+             "--xml", xml_path, "--overrides", ov,
+             "--master", os.path.join(tmp, "none.md")],
+            capture_output=True, text=True,
+        )
+        attrs = {}
+        if os.path.isdir(out):
+            for fn in os.listdir(out):
+                if fn.endswith(".yaml") and fn != "context-sources.yaml":
+                    with open(os.path.join(out, fn), encoding="utf-8") as fh:
+                        attrs.update((yaml.safe_load(fh) or {}).get("attributes") or {})
+        return res, attrs
+
 class TestSysuptimeMath(unittest.TestCase):
     def test_sysuptime_emits_val_div_100_and_other_timeticks_untouched(self):
+        """Claim: sysUpTime with syntax TimeTicks emits math 'val / 100' on snmp and mops, and another TimeTicks object gets no math."""
         with tempfile.TemporaryDirectory(prefix="sysup-test-") as tmp:
             xml_path = os.path.join(tmp, "mib.xml")
             ET.ElementTree(_build_xml()).write(xml_path, encoding="utf-8")
@@ -45,6 +73,19 @@ class TestSysuptimeMath(unittest.TestCase):
         self.assertEqual(doc["attributes"]["sysuptime"]["sources"]["mops"]["read"]["math"], "val / 100")
         self.assertNotIn("math", doc["attributes"]["sysotherticks"]["sources"]["snmp"]["read"])
         self.assertNotIn("math", doc["attributes"]["sysotherticks"]["sources"]["mops"]["read"])
+
+
+class TestRetrofitTwins(unittest.TestCase):
+    def test_ifnt_sysuptime_non_timeticks_is_flagged(self):
+        """Ifn't: sysUpTime declared with a syntax other than TimeTicks is refused; the generator exits non-zero with 'sysuptime_timeticks_to_seconds_math refused'."""
+        for bad in ("Integer32", "Counter32"):
+            with self.subTest(syntax=bad):
+                root = _build_xml()
+                obj = next(o for o in root.iter("ObjectType") if o.get("name") == "sysUpTime")
+                obj.find("Syntax").set("name", bad)
+                res, _ = _run_retrofit(root)
+                self.assertNotEqual(res.returncode, 0)
+                self.assertIn("sysuptime_timeticks_to_seconds_math refused", res.stderr)
 
 
 if __name__ == "__main__":
