@@ -15,7 +15,7 @@ def result(request):
     version, filename, section, count = request.param
     pdf = BASE / version / filename
     if not pdf.is_file():
-        pytest.fail(f"Download https://www.doc.hirschmann.com/pdf/{filename} to {pdf}", pytrace=False)
+        pytest.skip(f"Download https://www.doc.hirschmann.com/pdf/{filename} to {pdf}")
     return version, section, count, extract(pdf, "https://www.doc.hirschmann.com/pdf/" + filename), pdf
 
 def test_metadata(result):

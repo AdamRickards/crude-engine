@@ -1,0 +1,32 @@
+# Declared generator input: sw_level / hw_type requirements for wire emit.
+#
+# sw_level and hw_type are NOT derivable from the MIBs. They are written here by
+# hand, with a reason and evidence, and merged into requires: at emit time by
+# local/generator/wire_requires.py. sw_version min/max/absent come from the MIB
+# release catalog (local/generator/catalog/hirschmann_hios.json), never from here.
+#
+# An unmet requirement makes the engine return `not_supported` pre-flight (never
+# sent to the device; distinct from a device refusal = fail). See docs/WIRE_SPEC.md.
+#
+# Keys: <feature>.<attr> or <feature>.<method>.<attr>
+# sw_level: minimum software level, one of L2S < L2E < L2A < L3S < L3A
+#           (order as tests/test_setter_pairs.py SW_LEVELS)
+# hw_type:  {exclude: [<model regex>, ...]}
+# reason:   why this restriction holds (required)
+# evidence: vendor documentation or MIB citation only (required). Never a lab
+#           device, model seen in the lab, or receipt: this repo is public and
+#           lab-derived values would disclose inventory.
+#
+# Example (commented; nothing is seeded from guesses):
+# requires:
+#   routing.get_ospf.admin_mode:
+#     sw_level: L3S
+#     reason: "OSPF is an L3 feature"
+#     evidence: "<vendor doc / MIB / CLI reference citation>"
+#   fan.get_fan_status.status:
+#     hw_type: {exclude: ["<model-regex>"]}
+#     reason: "..."
+#     evidence: "..."
+
+version: 1
+requires: {}

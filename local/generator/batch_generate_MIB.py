@@ -13,6 +13,7 @@
 #   Hm2AgentSwitchAddressAgingTimeoutEntry stays integer (product Entry/Table — do not teach).
 #   No blanket integer→string. No LacpKey/VlanId/AreaID/RouterID re-teach.
 import os
+import sys
 import argparse
 import xml.etree.ElementTree as ET
 import json
@@ -412,6 +413,13 @@ def process_captured_pages():
                         mops_read["index_fields"] = meta["index_fields"]
                     if meta.get("key_decode"):
                         mops_read["key_tag"] = "to_hex_decode"
+                if clean_name == "sysuptime" and syntax == "TimeTicks":
+                    snmp_read["math"] = "val / 100"
+                    mops_read["math"] = "val / 100"
+                elif clean_name == "sysuptime":
+                    raise ValueError(
+                        f"sysuptime_timeticks_to_seconds_math refused: sysUpTime syntax is {syntax!r}, MIB defines TimeTicks"
+                    )
                 if clean_name in ("sflowcpdatasource", "sflowfsdatasource"):
                     ds_base = syntax
                     ds_seen = set()
@@ -456,6 +464,18 @@ def process_captured_pages():
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
+                if "index_field" in src_ov:
+                    declared_idx = src_ov["index_field"]
+                    obj = obj_by_name.get(attr_name)
+                    mib_idx = index_fields.get(obj.get("Parent", ""), []) if obj is not None else []
+                    table_idx = index_fields.get(src_ov.get("table"), [])
+                    if not isinstance(declared_idx, str) or declared_idx not in (list(mib_idx) + list(table_idx)):
+                        raise ValueError(
+                            f"schema_collect_key_index_field refused: sources.{clean_name}.index_field {declared_idx!r} "
+                            f"is not an INDEX column of its MIB entry {list(mib_idx)}"
+                        )
+                if src_ov.get("index_field"):
+                    attr_entry["sources"]["mops"]["read"]["index_field"] = src_ov["index_field"]
                 feature_data["attributes"][clean_name] = attr_entry
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
@@ -502,6 +522,10 @@ def _cli(argv=None):
                         help="mops_hios.xml path (in-tree local/reference/MOPS/)")
     parser.add_argument("--overrides", default=overrides_path)
     parser.add_argument("--master", default=master_schema_path)
+    parser.add_argument("--catalog", nargs="?", const=os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "hirschmann_hios.json"),
+                        help="After the emit, annotate the TEMP outdir with pack scope (_scope.yaml) and requires: on attributes that deviate from it, using this MIB release catalog.")
+    parser.add_argument("--requires-input", default=None,
+                        help="Declared sw_level/hw_type input (default local/generator/inputs/requires.yaml); only with --catalog.")
     args = parser.parse_args(argv)
     if not args.isolated:
         raise SystemExit("leftover batch_generate_MIB is not live law; pass --isolated --outdir /tmp/...")
@@ -511,6 +535,13 @@ def _cli(argv=None):
     output_dir = args.outdir
     _refuse_live_wire(output_dir)
     process_captured_pages()
+    if args.catalog:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import wire_requires
+        kw = {"requires_path": args.requires_input} if args.requires_input else {}
+        rep = wire_requires.annotate_dir(output_dir, args.catalog, **kw)
+        print("requires: tagged {tagged} of {attributes} attributes (later since {tagged_later_since}, "
+              "dropped {tagged_until}, gaps {tagged_absent_between}); not in catalog {not_in_catalog}".format(**rep))
 
 if __name__ == "__main__":
     _cli()
