@@ -7,6 +7,7 @@ attributes:
     sources:
       ssh:
         read: {command: "show logging syslog", field: "Syslog logging settings"}
+        # Live-verified: write and "no" form tested/pass (SSH, SNMP, MOPS).
         write: {command: "logging syslog operation", negate: true}
 
   hm2logsyslogserveripaddr:
