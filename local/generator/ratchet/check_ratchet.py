@@ -216,6 +216,45 @@ def check_against_baseline(current, baseline):
     return violations
 
 
+class RatchetViolation(ValueError):
+    """Signalled when an emit violates the recorded ratchet baseline."""
+
+
+def enforce_baseline(current, baseline):
+    """Raise RatchetViolation naming every violation; return None on PASS."""
+    violations = check_against_baseline(current, baseline)
+    if violations:
+        raise RatchetViolation("RATCHET FAIL: " + "; ".join(violations))
+
+
+KNOWN_BAD_CLASSES = ("generator_rule", "wire_leftover", "exception")
+
+
+def validate_known_bad(kb):
+    """Raise ValueError naming the first unclassified or incomplete inventory entry."""
+    entries = kb.get("entries") or []
+    if not entries:
+        raise ValueError("known_bad inventory is empty")
+    counts = {}
+    for i, entry in enumerate(entries):
+        where = f"{entry.get('file')}:{entry.get('attribute')}:{entry.get('field')} (entry {i})"
+        cls = entry.get("class")
+        if cls not in KNOWN_BAD_CLASSES:
+            raise ValueError(f"known_bad entry {where} is unclassified: class {cls!r}")
+        for key in ("file", "attribute", "why", "evidence"):
+            if not entry.get(key):
+                raise ValueError(f"known_bad entry {where} has no {key}")
+        if cls == "generator_rule" and not entry.get("proposed_rule"):
+            raise ValueError(f"known_bad entry {where} is a generator_rule with no proposed_rule")
+        counts[cls] = counts.get(cls, 0) + 1
+    summary = kb.get("summary") or {}
+    if summary.get("total_entries") != len(entries) or summary.get("by_class") != counts:
+        raise ValueError(
+            f"known_bad summary {summary.get('total_entries')}/{summary.get('by_class')} "
+            f"does not match entries {len(entries)}/{counts}"
+        )
+
+
 def format_report(current, baseline=None):
     cs = current["summary"]
     lines = [
@@ -270,7 +309,12 @@ def main(argv=None):
     if args.report:
         print(format_report(current, baseline))
 
-    violations = check_against_baseline(current, baseline)
+    try:
+        enforce_baseline(current, baseline)
+    except RatchetViolation as exc:
+        violations = str(exc)[len("RATCHET FAIL: "):].split("; ")
+    else:
+        violations = []
     if violations:
         print("RATCHET FAIL:", file=sys.stderr)
         for v in violations:
