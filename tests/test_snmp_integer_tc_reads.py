@@ -130,3 +130,89 @@ def test_generator_types_security_tcs_by_integer_base():
     assert gen.syntax_to_type("Timeout", tc_info={"syntax": "Integer32"}) == "string"
     assert gen.syntax_to_type("VlanId", tc_info={"syntax": "Integer32"}) == "string"
     assert gen.syntax_to_type("TruthValue", tc_info={"syntax": "INTEGER"}) == "boolean"
+
+
+# ---
+# Known-bad diff fixtures: tests/fixtures/known_bad/*.json.
+# Each fixture records one stored capture's bad wire value next to the device
+# value and its pysnmp type, the issue, and the verdict. Captures stay unchanged.
+# ---
+
+import json
+
+from crude_engine.engine.crude import WireConstraintError
+from crude_engine.engine.interpreter import FeatureEngine
+
+KNOWN_BAD_DIR = os.path.join(REPO_ROOT, "tests", "fixtures", "known_bad")
+KNOWN_BAD_FILES = sorted(glob.glob(os.path.join(KNOWN_BAD_DIR, "*.json")))
+
+
+def _load_known_bad(path):
+    with open(path, encoding="utf-8") as fh:
+        fx = json.load(fh)
+    assert fx["format"] == "crude-known-bad-diff/1"
+    return fx
+
+
+def _old_normalize(val):
+    """Transport normalisation before the #422 fix: integers matched by class name only."""
+    type_name = type(val).__name__
+    if type_name in ("Integer", "Integer32", "Counter32", "Counter64",
+                     "Gauge32", "TimeTicks", "Unsigned32"):
+        return str(int(val))
+    raw = bytes(val)
+    return " ".join(f"{b:02x}" for b in raw)
+
+
+class _StoredSnmp:
+    """Replays stored wire exchanges by OID, like the recorded capture."""
+
+    def __init__(self, exchanges):
+        self.by_oid = {e["oid"]: e["response"] for e in exchanges}
+
+    def _walk_sync(self, oid):
+        resp = self.by_oid.get(oid, {})
+        return dict(resp) if isinstance(resp, dict) else resp
+
+    def _get_scalar_sync(self, oid):
+        return self.by_oid.get(oid)
+
+
+def test_known_bad_fixture_issue_422_present():
+    names = [os.path.basename(p) for p in KNOWN_BAD_FILES]
+    assert "issue-422-snmp-security-model.json" in names
+
+
+@needs_mib
+@pytest.mark.parametrize("path", KNOWN_BAD_FILES, ids=lambda p: os.path.basename(p))
+def test_known_bad_old_transport_reproduces_recorded_value(path):
+    fx = _load_known_bad(path)
+    dev = fx["device"]
+    val = TC[dev["pysnmp_type"]](dev["value"])
+    assert type(val).__name__ == dev["pysnmp_type"]
+    assert _old_normalize(val) == fx["recorded"]
+
+
+@needs_mib
+@pytest.mark.parametrize("path", KNOWN_BAD_FILES, ids=lambda p: os.path.basename(p))
+def test_known_bad_fixed_transport_yields_device_value(path):
+    fx = _load_known_bad(path)
+    dev = fx["device"]
+    val = TC[dev["pysnmp_type"]](dev["value"])
+    assert SNMPHIOS._normalize(val) == dev["transport_value"]
+    assert SNMPHIOS._normalize(val) != fx["recorded"]
+
+
+@pytest.mark.parametrize("path", KNOWN_BAD_FILES, ids=lambda p: os.path.basename(p))
+def test_known_bad_stored_replay_is_signalled_reject(path):
+    fx = _load_known_bad(path)
+    verdict = fx["verdict"]
+    assert verdict["gate"] == 3 and verdict["kind"] == "signalled_reject"
+    assert verdict["error"] == "WireConstraintError"
+    eng = FeatureEngine()
+    eng.context = {}
+    with pytest.raises(WireConstraintError) as exc:
+        eng.execute(fx["method"], fx["protocol"], _StoredSnmp(fx["stored_wire_exchanges"]))
+    msg = str(exc.value)
+    assert fx["field"] in msg
+    assert fx["recorded"] in msg

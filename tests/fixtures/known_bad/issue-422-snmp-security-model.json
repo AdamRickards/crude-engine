@@ -1,0 +1,31 @@
+{
+  "format": "crude-known-bad-diff/1",
+  "issue": 422,
+  "capture_id": "atlas-v0-ro-20270102__get_snmp_trap_destinations__snmp__baseline_read",
+  "capture_set": "raw-run1",
+  "protocol": "snmp",
+  "method": "get_snmp_trap_destinations",
+  "oid": "1.3.6.1.6.3.12.1.3.1.3",
+  "field": "snmptargetparamssecuritymodel",
+  "recorded": "00",
+  "device": {
+    "value": 1,
+    "pysnmp_type": "SnmpSecurityModel",
+    "pretty": "1",
+    "transport_value": "1"
+  },
+  "cause": "SNMP transport normalised by class name; the INTEGER textual convention subclass fell through to hex bytes, and bytes() of value 1 is one zero byte.",
+  "verdict": {
+    "gate": 3,
+    "kind": "signalled_reject",
+    "error": "WireConstraintError",
+    "detail": "snmptargetparamssecuritymodel: value 00 below minimum 1"
+  },
+  "stored_wire_exchanges": [
+    {"oid": "1.3.6.1.6.3.12.1.2.1.3", "response": {}},
+    {"oid": "1.3.6.1.6.3.12.1.3.1.3", "response": {"118.49.95.116.114.97.112": "00"}},
+    {"oid": "1.3.6.1.6.3.12.1.3.1.4", "response": {"118.49.95.116.114.97.112": "74 72 61 70 5f 75 73 65 72"}},
+    {"oid": "1.3.6.1.6.3.12.1.3.1.5", "response": {"118.49.95.116.114.97.112": "00"}}
+  ],
+  "gold_counterpart": "pending: fresh SNMP capture after the fix is merged"
+}
