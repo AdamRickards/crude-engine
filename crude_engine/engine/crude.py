@@ -411,6 +411,25 @@ CONVERTER_DOMAINS = {
         "invalid_wire_samples": [None, "", "c0 00 02 1e", "zz zz zz zz 00 a2", "invalid-999", 123, True, [], {}],
         "invalid_user_samples": [None, "", "192.0.2.30", "256.0.2.30:162", "192.0.2.30:70000", "192.0.2.30:-1", "invalid-999", 123, True, [], {}],
     },
+    ("crude_octet", (("allow_empty", True), ("expected_len", 6))): {
+        "kind": "bounded",
+        "wire_domain": "6 hex bytes, or empty (PhysAddress with no address)",
+        "user_domain": "colon-separated 6-byte lowercase hex string, or empty",
+        "valid_wire_samples": ["", "00 00 5e 00 53 01", "aa bb cc dd ee ff"],
+        "valid_user_samples": ["", "00:00:5e:00:53:01", "aa:bb:cc:dd:ee:ff"],
+        "invalid_wire_samples": [None, "00 11", "00 11 22 33 44 55 66", "zz zz zz zz zz zz", "invalid-999", 123, True, [], {}],
+        "invalid_user_samples": [None, "00:11", "00:11:22:33:44:55:66", "zz:zz:zz:zz:zz:zz", "invalid-999", 123, True, [], {}],
+    },
+    ("to_port_name", (("allow_zero", True),)): {
+        "kind": "enumerable",
+        "wire_domain": "ifIndex key declared in ifindex_map, or 0 (no interface)",
+        "user_domain": "port name value declared in ifindex_map, or 0 (no interface)",
+        "sample_ctx": {"ifindex_map": {"1": "1/1", "3": "1/3"}},
+        "valid_wire_samples": [0, 1, 3],
+        "valid_user_samples": [0, "1/1", "1/3"],
+        "invalid_wire_samples": [None, "", 999, 3.75, "invalid-999", True, False, [], {}],
+        "invalid_user_samples": [None, "", "9/9", 999, 3.75, "invalid-999", True, False, [], {}],
+    },
     "to_port_name": {
         "kind": "enumerable",
         "wire_domain": "ifIndex key declared in ifindex_map",
@@ -650,6 +669,13 @@ def crude_numeric(val, ctx=None, **kwargs):
     return raw_int
 
 
+def _decode_text_octets(raw, direction, expected, ctx):
+    try:
+        return raw.decode("utf-8", errors="surrogateescape")
+    except UnicodeDecodeError:
+        _reject("crude_text", direction, _format_hex_spaced(raw), expected, ctx, "octets are not valid UTF-8")
+
+
 def crude_text(val, ctx=None, **kwargs):
     """Strict bidirectional text: wire hex-spaced bytes (or plain text) <-> str."""
     decode = kwargs.get("decode", True)
@@ -661,7 +687,7 @@ def crude_text(val, ctx=None, **kwargs):
     if direction == "ingress":
         if not isinstance(val, str):
             _reject("crude_text", direction, val, spec["user_domain"], ctx)
-        encoded = val.encode("utf-8")
+        encoded = val.encode("utf-8", errors="surrogateescape")
         if len(encoded) > MAX_TEXT_LEN:
             _reject("crude_text", direction, val, spec["user_domain"], ctx, "exceeds max length")
         if not decode:
@@ -673,7 +699,7 @@ def crude_text(val, ctx=None, **kwargs):
     if isinstance(val, (bytes, bytearray)):
         if len(val) > MAX_TEXT_LEN:
             _reject("crude_text", direction, val, spec["wire_domain"], ctx, "exceeds max length")
-        s = bytes(val).decode("utf-8", errors="replace").strip("\x00\x07")
+        s = _decode_text_octets(bytes(val), direction, spec["wire_domain"], ctx)
     elif isinstance(val, str):
         if len(val) > MAX_TEXT_LEN * 3:
             _reject("crude_text", direction, val, spec["wire_domain"], ctx, "exceeds max length")
@@ -683,11 +709,11 @@ def crude_text(val, ctx=None, **kwargs):
                 raw = bytes(int(p, 16) for p in parts)
                 if len(raw) > MAX_TEXT_LEN:
                     _reject("crude_text", direction, val, spec["wire_domain"], ctx, "exceeds max length")
-                s = raw.decode("utf-8", errors="replace").strip("\x00")
+                s = _decode_text_octets(raw, direction, spec["wire_domain"], ctx)
             else:
                 if len(val.encode("utf-8")) > MAX_TEXT_LEN:
                     _reject("crude_text", direction, val, spec["wire_domain"], ctx, "exceeds max length")
-                s = val.strip("\x00\x07")
+                s = val
         else:
             if len(val.encode("utf-8")) > MAX_TEXT_LEN:
                 _reject("crude_text", direction, val, spec["wire_domain"], ctx, "exceeds max length")
@@ -703,38 +729,56 @@ def crude_text(val, ctx=None, **kwargs):
     return s
 
 
+_DATEANDTIME_USER_RE = re.compile(
+    r"^(?P<base>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})"
+    r"(?:\.(?P<deci>\d{1,3})(?:(?P<sign>[+-])(?P<oh>\d{2}):(?P<om>\d{2}))?)?$"
+)
+
+
 def crude_timestamp(val, ctx=None, format="epoch"):
     """Strict bidirectional timestamp: wire epoch / RFC 2579 DateAndTime <-> ISO string."""
     direction = (ctx or {}).get("_direction", "egress")
     if format == "dateandtime":
         spec = CONVERTER_DOMAINS[_domain_key("crude_timestamp", {"format": "dateandtime"})]
         if direction == "ingress":
-            if not isinstance(val, str) or not _ISO_TS_RE.match(val):
+            m = _DATEANDTIME_USER_RE.match(val) if isinstance(val, str) else None
+            if not m:
                 _reject("crude_timestamp", direction, val, spec["user_domain"], ctx)
             try:
-                dt = datetime.datetime.strptime(val, "%Y-%m-%d %H:%M:%S")
+                dt = datetime.datetime.strptime(m.group("base"), "%Y-%m-%d %H:%M:%S")
             except ValueError:
                 _reject("crude_timestamp", direction, val, spec["user_domain"], ctx, "invalid calendar date")
             if not (DATEANDTIME_YEAR_MIN <= dt.year <= DATEANDTIME_YEAR_MAX):
                 _reject("crude_timestamp", direction, val, spec["user_domain"], ctx, "year out of range")
+            deci = int(m.group("deci")) if m.group("deci") is not None else 0
             raw = bytes([
                 (dt.year >> 8) & 0xFF, dt.year & 0xFF,
-                dt.month, dt.day, dt.hour, dt.minute, dt.second, 0,
+                dt.month, dt.day, dt.hour, dt.minute, dt.second, deci,
             ])
+            if m.group("sign") is not None:
+                raw += bytes([ord(m.group("sign")), int(m.group("oh")), int(m.group("om"))])
             return _format_hex_spaced(raw)
 
         raw = _strict_hex_bytes(val, "crude_timestamp", direction, spec["wire_domain"], ctx)
         if len(raw) not in (8, 11):
             _reject("crude_timestamp", direction, val, spec["wire_domain"], ctx, f"got {len(raw)} bytes")
         year = (raw[0] << 8) | raw[1]
-        month, day, hour, minute, second = raw[2], raw[3], raw[4], raw[5], raw[6]
+        month, day, hour, minute, second, deci = raw[2], raw[3], raw[4], raw[5], raw[6], raw[7]
         if not (DATEANDTIME_YEAR_MIN <= year <= DATEANDTIME_YEAR_MAX):
             _reject("crude_timestamp", direction, val, spec["wire_domain"], ctx, "year out of range")
         try:
             dt = datetime.datetime(year, month, day, hour, minute, second)
         except ValueError:
             _reject("crude_timestamp", direction, val, spec["wire_domain"], ctx, "invalid calendar date")
-        return dt.strftime("%Y-%m-%d %H:%M:%S")
+        out = dt.strftime("%Y-%m-%d %H:%M:%S")
+        if len(raw) == 11:
+            sign = chr(raw[8])
+            if sign not in ("+", "-"):
+                _reject("crude_timestamp", direction, val, spec["wire_domain"], ctx, "UTC direction not '+' or '-'")
+            out += f".{deci}{sign}{raw[9]:02d}:{raw[10]:02d}"
+        elif deci:
+            out += f".{deci}"
+        return out
 
     if format != "epoch":
         _reject("crude_timestamp", direction, val, "format in {'epoch', 'dateandtime'}", ctx)
@@ -775,6 +819,20 @@ def crude_timestamp(val, ctx=None, format="epoch"):
     return datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
+class _WireBits(list):
+    """Decoded BITS/PortList that remembers the wire octet length."""
+    def __init__(self, items, octet_len):
+        super().__init__(items)
+        self.octet_len = octet_len
+
+
+def _bits_wire_len(val, needed):
+    stored = getattr(val, "octet_len", None)
+    if isinstance(stored, int) and stored > needed:
+        return stored
+    return needed
+
+
 def crude_bits(val, ctx=None, **kwargs):
     """Strict bidirectional BITS: wire hex octets <-> list of bit names or 1-based port indices."""
     mode = kwargs.get("mode")
@@ -785,15 +843,15 @@ def crude_bits(val, ctx=None, **kwargs):
         if direction == "ingress":
             if not isinstance(val, list):
                 _reject("crude_bits", direction, val, spec["user_domain"], ctx)
-            if not val:
-                return "00"
             ports = []
             for p in val:
                 if isinstance(p, bool) or not isinstance(p, int) or p < 1 or p > MAX_PORT_INDEX:
                     _reject("crude_bits", direction, val, spec["user_domain"], ctx, f"invalid port {p!r}")
                 ports.append(p)
-            num_bytes = (max(ports) + 7) // 8
-            result = bytearray(num_bytes)
+            if not ports and getattr(val, "octet_len", None) is None:
+                return "00"
+            needed = (max(ports) + 7) // 8 if ports else 0
+            result = bytearray(_bits_wire_len(val, needed))
             for port in ports:
                 bit_num = port - 1
                 result[bit_num // 8] |= (0x80 >> (bit_num % 8))
@@ -802,12 +860,12 @@ def crude_bits(val, ctx=None, **kwargs):
         octets = _strict_hex_bytes(val, "crude_bits", direction, spec["wire_domain"], ctx)
         if len(octets) * 8 > MAX_PORT_INDEX:
             _reject("crude_bits", direction, val, spec["wire_domain"], ctx, "exceeds max port count")
-        return [
+        return _WireBits([
             byte_idx * 8 + bit_idx + 1
             for byte_idx, byte_val in enumerate(octets)
             for bit_idx in range(8)
             if byte_val & (0x80 >> bit_idx)
-        ]
+        ], len(octets))
 
     if mode is not None:
         _reject("crude_bits", direction, val, "mode in {None, 'portlist'}", ctx)
@@ -825,8 +883,10 @@ def crude_bits(val, ctx=None, **kwargs):
             _reject("crude_bits", direction, val, spec["user_domain"], ctx)
         name_to_bit = {v: k for k, v in bit_map.items()}
         max_bit = max(name_to_bit.values()) if name_to_bit else 0
-        num_bytes = (max_bit // 8) + 1
-        result = bytearray(num_bytes)
+        needed = (max_bit // 8) + 1
+        if not val and getattr(val, "octet_len", None) is not None:
+            needed = 0
+        result = bytearray(_bits_wire_len(val, needed))
         for name in val:
             if not isinstance(name, str) or name not in name_to_bit:
                 _reject("crude_bits", direction, val, spec["user_domain"], ctx, f"unknown bit {name!r}")
@@ -846,13 +906,14 @@ def crude_bits(val, ctx=None, **kwargs):
                     out.append(bit_map[pos])
                 else:
                     out.append(pos)
-    return out
+    return _WireBits(out, len(octets))
 
 
 def crude_octet(val, ctx=None, **kwargs):
     """Strict bidirectional octet: wire hex <-> colon-separated lowercase hex string."""
     direction = (ctx or {}).get("_direction", "egress")
     expected_len = kwargs.get("expected_len")
+    allow_empty = bool(kwargs.get("allow_empty"))
     spec = CONVERTER_DOMAINS[
         _domain_key("crude_octet", {"expected_len": expected_len})
         if expected_len is not None and _domain_key("crude_octet", {"expected_len": expected_len}) in CONVERTER_DOMAINS
@@ -864,14 +925,14 @@ def crude_octet(val, ctx=None, **kwargs):
         if not isinstance(val, str):
             _reject("crude_octet", direction, val, domain_desc, ctx)
         raw = _strict_hex_bytes(val, "crude_octet", direction, domain_desc, ctx, allow_colon=True)
-        if expected_len is not None and len(raw) != expected_len:
+        if expected_len is not None and len(raw) != expected_len and not (allow_empty and len(raw) == 0):
             _reject("crude_octet", direction, val, domain_desc, ctx, f"expected {expected_len} bytes, got {len(raw)}")
         if len(raw) > MAX_OCTET_LEN:
             _reject("crude_octet", direction, val, domain_desc, ctx, "exceeds max length")
         return _format_hex_spaced(raw)
 
     raw = _strict_hex_bytes(val, "crude_octet", direction, domain_desc, ctx, allow_colon=True)
-    if expected_len is not None and len(raw) != expected_len:
+    if expected_len is not None and len(raw) != expected_len and not (allow_empty and len(raw) == 0):
         _reject("crude_octet", direction, val, domain_desc, ctx, f"expected {expected_len} bytes, got {len(raw)}")
     if len(raw) > MAX_OCTET_LEN:
         _reject("crude_octet", direction, val, domain_desc, ctx, "exceeds max length")
@@ -1161,7 +1222,7 @@ def crude_taddress(val, ctx=None):
     return f"{ip}:{port}"
 
 
-def to_port_name(val, ctx=None):
+def to_port_name(val, ctx=None, allow_zero=False):
     """Strict bidirectional ifIndex <-> port name via ifindex_map context."""
     direction = (ctx or {}).get("_direction", "egress")
     spec = CONVERTER_DOMAINS["to_port_name"]
@@ -1173,6 +1234,8 @@ def to_port_name(val, ctx=None):
 
     if direction == "ingress":
         rev = {str(name): int(idx) for idx, name in ifmap.items()}
+        if allow_zero and (val == 0 or (isinstance(val, str) and val.strip() == "0")):
+            return 0
         if isinstance(val, int):
             if str(val) in ifmap:
                 return val
@@ -1194,6 +1257,8 @@ def to_port_name(val, ctx=None):
         _reject("to_port_name", direction, val, spec["wire_domain"], ctx)
 
     key = str(idx)
+    if allow_zero and idx == 0:
+        return 0
     if ifmap:
         if key not in ifmap:
             _reject("to_port_name", direction, val, f"ifIndex in {sorted(ifmap.keys())}", ctx)

@@ -79,7 +79,9 @@ TimeStamp:
 InterfaceIndex:
   integer: to_port_name
 InterfaceIndexOrZero:
-  integer: to_port_name
+  integer:
+    function: to_port_name
+    args: {allow_zero: true}
 
 # --- Text ---
 DisplayString:
@@ -103,9 +105,7 @@ MacAddress:
     function: crude_octet
     args: {expected_len: 6}
 PhysAddress:
-  string:
-    function: crude_octet
-    args: {expected_len: 6}
+  string: crude_octet
 LldpChassisId:
   string: crude_octet
 LldpPortId:
@@ -116,9 +116,7 @@ LldpLinkAggStatusMap:
 
 # --- Network Address ---
 IpAddress:
-  string:
-    function: crude_address
-    args: {encoding: dotted}
+  string: crude_address
 InetAddressIPv4:
   string: crude_address
 InetAddressIPv6:
