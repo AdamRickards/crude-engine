@@ -173,7 +173,7 @@ class FeatureEngine:
             else:
                 if mtype == "execute":
                     kwargs = self._supply_execute_trigger(
-                        kwargs, schema_ctx, resolved.method_name)
+                        kwargs, schema_ctx, protocol, resolved.method_name)
                 result = self._pipeline_ingress(
                     kwargs, resolved.index_list, schema_ctx,
                     protocol, transport, resolved.validate, trace)
@@ -1748,25 +1748,45 @@ class FeatureEngine:
         return bool(method_def.get("row_status") or method_def.get("linked_tables"))
 
     def _supply_execute_trigger(self, kwargs: dict, schema_ctx: 'SchemaContext',
-                                method_name: str) -> dict:
-        """Selector-only execute: the trigger value must come from a declaration.
+                                protocol: str, method_name: str) -> dict:
+        """Selector-only execute: take the trigger from the wire declaration.
 
         When the caller passes none of the trigger fields named in the
-        method's fields, the engine would have to supply the trigger itself.
-        No existing schema or wire key declares that value, and no default is
-        invented, so the value cannot be resolved and the call raises. A
-        caller-supplied trigger is left untouched and goes through the normal
-        strict conversion.
+        method's fields, each trigger is filled from the `trigger` value
+        declared on its wire attribute (a MIB enum label or a boolean). It
+        is passed on as declared and goes through the normal G2 path: a
+        protocol value_map maps a label to its wire key, otherwise the
+        strict conversion for the syntax encodes it. No default is
+        invented: if no trigger is declared, raise. A caller-supplied
+        trigger is left untouched.
         """
-        fields = schema_ctx.method_def.get("fields") or []
+        method_def = schema_ctx.method_def
+        schema_attrs = schema_ctx.schema_attrs
+        fields = method_def.get("fields") or []
         if not isinstance(fields, list) or not fields:
             raise ValueError(
                 f"execute '{method_name}': no trigger declared in fields")
         if any(kwargs.get(f) is not None for f in fields):
             return kwargs
-        raise ValueError(
-            f"execute '{method_name}': no trigger value declared for "
-            f"{', '.join(map(str, fields))} in schema or wire; pass it explicitly")
+
+        supplied = dict(kwargs)
+        for field in fields:
+            attr_ref = schema_attrs.get(field)
+            if not isinstance(attr_ref, dict):
+                raise ValueError(
+                    f"execute '{method_name}': trigger '{field}' is not a declared attribute")
+            wire_ctx = self._gate3_resolve(
+                field, attr_ref, protocol, validate=False)
+            label = wire_ctx.wire_attr.get("trigger")
+            proto_src = wire_ctx.proto_src
+            if isinstance(proto_src, dict) and "trigger" in proto_src:
+                label = proto_src["trigger"]
+            if label is None or label == "":
+                raise ValueError(
+                    f"execute '{method_name}': no trigger value declared for "
+                    f"'{field}' in schema or wire; pass it explicitly")
+            supplied[field] = label
+        return supplied
 
     def _pipeline_crud(self, schema_ctx: 'SchemaContext', protocol: str,
                        transport: Any, trace=None, validate: bool = True,
