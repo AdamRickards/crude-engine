@@ -104,6 +104,12 @@ def syntax_to_type(syntax, enumerations=None, tc_info=None):
     # Exact match only; VlanId, VlanIdOrAny, VlanIdOrAnyOrNone keep the substring rule.
     # Named VlanId TC → string (already on main #201). Do not re-teach here.
     if s == "VlanIdOrNone":
+        # Signalled error: the MIB defines VlanIdOrNone as Integer32 (0..4094). A definition
+        # with any other base syntax is refused instead of typed integer.
+        if tc_info and tc_info.get("syntax") and tc_info.get("syntax") != "Integer32":
+            raise ValueError(
+                f"VlanIdOrNone rule refused: TC base syntax is {tc_info.get('syntax')!r}, MIB defines Integer32"
+            )
         return "integer"
     if "VlanId" in s:
         return "string"

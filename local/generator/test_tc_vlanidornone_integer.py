@@ -24,12 +24,12 @@ class TestVlanIdOrNoneInteger(unittest.TestCase):
         self.assertEqual(gen.syntax_to_type("VlanIdOrNone", tc_info={"syntax": "Integer32"}), "integer")
 
     def test_vlanid_family_keeps_string(self):
-        """Ifn't: the VlanIdOrNone rule does not fire on VlanId, VlanIdOrAny or VlanIdOrAnyOrNone; each stays "string"."""
+        """Guard: the VlanIdOrNone rule does not fire on VlanId, VlanIdOrAny or VlanIdOrAnyOrNone; each stays "string"."""
         for syn in ("VlanId", "VlanIdOrAny", "VlanIdOrAnyOrNone"):
             self.assertEqual(gen.syntax_to_type(syn, tc_info={"syntax": "Integer32"}), "string", syn)
 
     def test_other_named_string_tcs_unchanged(self):
-        """Ifn't: the VlanIdOrNone rule does not change other named string TCs (RouterID, AreaID, LacpKey, Timeout)."""
+        """Guard: the VlanIdOrNone rule does not change other named string TCs (RouterID, AreaID, LacpKey, Timeout)."""
         for syn in ("RouterID", "AreaID", "LacpKey", "Timeout"):
             self.assertEqual(gen.syntax_to_type(syn), "string", syn)
 
@@ -37,6 +37,17 @@ class TestVlanIdOrNoneInteger(unittest.TestCase):
         """Guard: integer base types and TCs (Integer32, VlanIndex, SnmpSecurityModel) stay "integer"."""
         for syn in ("Integer32", "VlanIndex", "SnmpSecurityModel"):
             self.assertEqual(gen.syntax_to_type(syn), "integer", syn)
+
+    def test_ifnt_vlanidornone_with_non_integer_base_is_flagged(self):
+        """Ifn't: VlanIdOrNone declared with a base syntax other than Integer32 is refused with a signalled ValueError."""
+        for base in ("OCTET STRING", "BITS"):
+            with self.assertRaises(ValueError) as ctx:
+                gen.syntax_to_type("VlanIdOrNone", tc_info={"syntax": base})
+            self.assertIn("VlanIdOrNone rule refused", str(ctx.exception))
+
+    def test_vlanidornone_integer32_base_is_accepted(self):
+        """Claim: VlanIdOrNone declared with its MIB base syntax Integer32 is typed integer, not refused."""
+        self.assertEqual(gen.syntax_to_type("VlanIdOrNone", tc_info={"syntax": "Integer32"}), "integer")
 
 
 if __name__ == "__main__":
