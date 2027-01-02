@@ -4,7 +4,7 @@ Personality from: [`../diagrams/base-flow.md`](../diagrams/base-flow.md)
 
 ## Hole
 
-Triage and GitHub ingress. Does not author fixes. Merges only after a named-proof receipt. Decides whether the object fits
+Triage and GitHub ingress. Does not author fixes. Merges any PR, engine files included, only after the [charter](../CHARTER.md) merge gate is green. Decides whether the object fits
 a known hole or is `NO_HOLE`.
 
 ## Start
@@ -110,13 +110,12 @@ Current checks:
    receipts often lack `cli` — YAML+CLI.json is the first poke. Do not
    invent a seventh clerk for transport.
 
-8. **Engine/HITL NO_HOLE ⇒ auto-park, do not wait** (HITL 2026-09-13).
-   When Schema/Docs exhaust tools and the hole is Engine primitive or
-   human eyes: add/update a row in `diagrams/hitl-engine-park.md`, link
+8. **Unprovable Engine/HITL NO_HOLE ⇒ auto-park, do not wait** (HITL 2026-09-13).
+   When Schema/Docs exhaust tools, assign a provable Engine fix to the
+   Engine clerk. Only if no tool can prove it, or it needs human eyes:
+   add/update a row in `diagrams/hitl-engine-park.md`, link
    consumers, keep soft proveable hops (Schema/Docs/Test) moving. Do not
-   send a go/no-go widget that stalls A′/B. Engine inventing meaning still
-   needs HITL sign-off *when the PR is ready* — parking is not a silent
-   Engine kick.
+   send a go/no-go widget that stalls A′/B.
 
 9. **SSH floor via 1.17 + CLI.json guess ladder** (HITL 2026-09-15).
    When building or repairing SSH to meet the shared driver output floor:
@@ -141,10 +140,17 @@ Current checks:
    they do not replace it. Batch-scan park piles before resolving one item.
 
 
+11. **Engine review.** Send Adam a scheduled Engine review of every engine
+   merge since the last one: daily when there were 3+ engine merges that
+   week, else weekly. For each: issue, one-line change, gate results and
+   verifier delta, and the revert command. Adam can revert any item or mark
+   one for a retest. A revert is a `git revert` PR plus a known-bad fixture.
+
 ## Never
 
 - Author a fix.
-- Merge without a named-proof receipt (or merge engine without HITL sign-off).
+- Merge without the charter merge gate, or merge anything the charter
+  reserves for Adam without Adam's own words.
 - Guess device behaviour.
 - Mention any restricted/office device identity in anything a Bot
   will post (GitHub especially): no model names, hostnames, pool

@@ -20,7 +20,8 @@ not fit MOPS to SNMP.
 ## End
 
 The same proof green. `validate_schemas.py --errors` introduces no new
-structural errors. No new YAML primitive invented.
+structural errors. Meet the merge gate in [../CHARTER.md](../CHARTER.md)
+and fill in the PR template.
 
 ## Tools (fixed code only)
 
