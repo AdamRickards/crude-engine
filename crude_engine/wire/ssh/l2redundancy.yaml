@@ -2,6 +2,16 @@ version: "2.9.0"
 feature: l2redundancy-ssh
 description: "SSH CLI sources for MRP and SRM"
 
+value_maps:
+  # CLI "show mrp" Operation prints enabled/disabled; user value is boolean like MOPS/SNMP.
+  hm2mrprowstatus_ssh:
+    enabled: true
+    disabled: false
+  # MIB hm2MrpFastMrp supported(1)/notSupported(2); CLI "show mrp" prints yes/no.
+  hm2mrpfastmrp_ssh:
+    'yes': true
+    'no': false
+
 attributes:
   # MRP: show mrp
   hm2mrpdomainid:
@@ -20,7 +30,7 @@ attributes:
   hm2mrprowstatus:
     sources:
       ssh:
-        read: {command: "show mrp", field: "Operation"}
+        read: {command: "show mrp", field: "Operation", tag: value_map, map: hm2mrprowstatus_ssh}
         write: {command: "mrp domain modify operation {value}", level: config, polarity: enable_disable}
         create: {command: "mrp domain add default-domain", level: config}
         delete: {command: "mrp domain delete {domain_id}", level: config}
@@ -80,7 +90,7 @@ attributes:
   hm2mrpfastmrp:
     sources:
       ssh:
-        read: {command: "show mrp", field: "Advanced mode"}
+        read: {command: "show mrp", field: "FastMRP supported", tag: value_map, map: hm2mrpfastmrp_ssh}
         write: {command: "mrp domain modify advanced-mode {value}", level: config}
 
   hm2mrpmrmpriority:
