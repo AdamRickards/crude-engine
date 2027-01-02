@@ -450,6 +450,53 @@ def process_captured_pages():
                         )
                 if src_ov.get("table"):
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
+                # Named rule: mops_table_override_declared (SNMP side).
+                # A not-accessible INDEX column whose declared table is another entry
+                # (dot1qVlanIndex declared as dot1qVlanStaticEntry) walks the first
+                # accessible column of that declared entry and takes its value from
+                # the INDEX suffix, as live wire does (#80/#243).
+                decl_table = src_ov.get("table")
+                own_entry = (obj_by_name.get(attr_name).get("Parent", "")
+                             if obj_by_name.get(attr_name) is not None else "")
+                own_obj = obj_by_name.get(attr_name)
+                own_access = ((own_obj.get("access") or "") if own_obj is not None else "").lower().replace(" ", "-")
+                if (isinstance(decl_table, str) and decl_table != own_entry
+                        and own_access == "not-accessible"
+                        and attr_name in index_fields.get(own_entry, [])
+                        and decl_table in obj_by_name):
+                    sibs = []
+                    for oname, o in obj_by_name.items():
+                        if o.get("Parent") != decl_table:
+                            continue
+                        acc = (o.get("access") or "").lower().replace(" ", "-")
+                        if acc in ("read-only", "read-write", "read-create"):
+                            try:
+                                num = int(o.get("OID", "999999"))
+                            except ValueError:
+                                num = 999999
+                            sibs.append((num, oname))
+                    if not sibs:
+                        raise ValueError(
+                            f"mops_table_override_declared refused: declared table {decl_table} for {attr_name} "
+                            "has no accessible column to walk"
+                        )
+                    sib_meta = resolve_meta(sorted(sibs)[0][1], master_db, obj_by_name, node_by_name,
+                                            table_for_entry, obj_to_mib, index_fields, index_meta, root, tc_by_name)
+                    decl_idx = index_meta.get(decl_table) or [{"name": n, "syntax": ""} for n in index_fields.get(decl_table, [])]
+                    specs = []
+                    for d in decl_idx:
+                        syn = d.get("syntax", "")
+                        if syn in ("OCTET STRING", "SnmpAdminString", "DisplayString", "OBJECT IDENTIFIER"):
+                            specs.append({"name": d["name"], "type": "octet_string"})
+                        else:
+                            specs.append({"name": d["name"], "type": "integer"})
+                    rd = attr_entry["sources"]["snmp"]["read"]
+                    rd["oid"] = sib_meta["oid"]
+                    rd["method"] = "walk"
+                    rd["index_fields"] = specs
+                    rd["value_from_index"] = attr_name
+                    if len(specs) == 1:
+                        rd["key_field"] = attr_name
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
                 feature_data["attributes"][clean_name] = attr_entry

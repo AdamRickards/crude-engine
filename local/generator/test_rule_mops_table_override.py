@@ -91,5 +91,48 @@ class TestRetrofitTwins(unittest.TestCase):
                 self.assertIn("mops_table_override_declared refused", res.stderr)
 
 
+
+def _static_table(root, accessible=True):
+    d = root.find("MIB/Definition")
+    ET.SubElement(d, "ObjectIdentifier", OID="1.3.6.1.2.1.17.7.1.4.3", Parent="", name="dot1qVlanStaticTable")
+    e = ET.SubElement(d, "ObjectType", OID="1", Parent="dot1qVlanStaticTable", access="not accessible", name="dot1qVlanStaticEntry", status="current")
+    ET.SubElement(e, "Syntax", name="Dot1qVlanStaticEntry")
+    ET.SubElement(ET.SubElement(e, "Index"), "Value", name="dot1qVlanIndex")
+    o = ET.SubElement(d, "ObjectType", OID="1", Parent="dot1qVlanStaticEntry",
+                      access="read create" if accessible else "not accessible", name="dot1qVlanStaticName", status="current")
+    ET.SubElement(o, "Syntax", name="OCTET STRING")
+    return root
+
+
+class TestDeclaredTableSnmpSibling(unittest.TestCase):
+    def test_declared_static_table_moves_snmp_walk_to_static_sibling(self):
+        """Claim: dot1qVlanIndex declared with table dot1qVlanStaticEntry walks the accessible static-table sibling over SNMP, with index_fields, value_from_index and key_field dot1qVlanIndex, instead of the not-accessible current-table index OID."""
+        with tempfile.TemporaryDirectory(prefix="mops-tbl-snmp-") as tmp:
+            res, attrs = _run_retrofit(_static_table(_build_xml()), OVERRIDES)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        snmp = attrs["dot1qvlanindex"]["sources"]["snmp"]["read"]
+        self.assertTrue(snmp["oid"].endswith(".4.3.1.1"), snmp["oid"])
+        self.assertEqual(snmp["index_fields"], [{"name": "dot1qVlanIndex", "type": "integer"}])
+        self.assertEqual(snmp["value_from_index"], "dot1qVlanIndex")
+        self.assertEqual(snmp["key_field"], "dot1qVlanIndex")
+        self.assertEqual(attrs["dot1qvlanindex"]["sources"]["mops"]["read"]["table"], "dot1qVlanStaticEntry")
+
+    def test_undeclared_vlan_index_keeps_current_table_oid(self):
+        """Guard: without a declared table, dot1qVlanIndex keeps the emitted current-table OID and gains no index_fields."""
+        with tempfile.TemporaryDirectory(prefix="mops-tbl-snmp-") as tmp:
+            res, attrs = _run_retrofit(_static_table(_build_xml()), {"sources": {}})
+        self.assertEqual(res.returncode, 0, res.stderr)
+        snmp = attrs["dot1qvlanindex"]["sources"]["snmp"]["read"]
+        self.assertTrue(snmp["oid"].endswith(".4.2.1.2"), snmp["oid"])
+        self.assertNotIn("index_fields", snmp)
+
+    def test_ifnt_declared_table_without_accessible_column_signals_error(self):
+        """Ifn't: a declared table whose columns are all not-accessible leaves no sibling to walk; the generator exits non-zero with 'mops_table_override_declared refused'."""
+        with tempfile.TemporaryDirectory(prefix="mops-tbl-snmp-") as tmp:
+            res, _ = _run_retrofit(_static_table(_build_xml(), accessible=False), OVERRIDES)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("mops_table_override_declared refused", res.stderr)
+        self.assertIn("no accessible column", res.stderr)
+
 if __name__ == "__main__":
     unittest.main()
