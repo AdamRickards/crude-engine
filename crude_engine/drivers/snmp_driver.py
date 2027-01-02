@@ -155,7 +155,9 @@ class SNMPDriver(BaseDriver):
             else:
                 # Per-value pipeline (tag/regex/math in YAML declaration order)
                 result = {
-                    str(k).lstrip("."): self._apply_pipeline(v, source, tag, value_maps)
+                    (self._mac_walk_key(str(k).lstrip("."), name)
+                     if source.get("key_format") == "mac" else str(k).lstrip(".")):
+                    self._apply_pipeline(v, source, tag, value_maps)
                     for k, v in raw.items()
                 }
                 # Aggregate: collapse dict → scalar
@@ -482,6 +484,34 @@ class SNMPDriver(BaseDriver):
             return '.'.join(str(o) for o in raw)
         return str(raw)
 
+
+    @staticmethod
+    def _mac_walk_key(suffix, attr_name):
+        """Format a plain walk suffix of six decimal octets as a colon MAC."""
+        parts = suffix.split(".") if suffix else []
+        if len(parts) != 6 or not all(p.isdigit() and int(p) <= 255 for p in parts):
+            raise transforms.ConversionError(
+                "mac", "egress", suffix,
+                "six decimal octets",
+                field=attr_name,
+                reason="key_format mac",
+            )
+        return ":".join(f"{int(p):02x}" for p in parts)
+
+    @staticmethod
+    def _format_compound_mac_key(decomposed, index_fields, suffix):
+        """Format each six-octet fixed_string component of a compound index as a colon MAC."""
+        parts = []
+        for field in index_fields:
+            raw = decomposed.get(field["name"])
+            if field.get("type") == "fixed_string" and int(field.get("size") or 0) == 6:
+                parts.append(SNMPDriver._format_index_value(raw, "mac"))
+            elif isinstance(raw, list):
+                parts.append(".".join(str(o) for o in raw))
+            else:
+                parts.append(str(raw) if raw is not None else "")
+        return ".".join(parts) if parts else suffix
+
     def _gather_rfc_walk(self, raw, source, index_fields, value_maps,
                          attr_name):
         """Gather walk results using RFC 2578 INDEX decomposition.
@@ -525,6 +555,8 @@ class SNMPDriver(BaseDriver):
                 if key_field:
                     raw_key = decomposed.get(key_field, suffix)
                     key = self._format_index_value(raw_key, key_format)
+                elif key_format == "mac":
+                    key = self._format_compound_mac_key(decomposed, index_fields, suffix)
                 else:
                     key = suffix
 

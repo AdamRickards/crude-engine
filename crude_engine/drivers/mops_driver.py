@@ -288,6 +288,11 @@ class MOPSDriver(BaseDriver):
                 self._transform(key_tag, k, value_maps, source=source): v
                 for k, v in result.items()
             }
+        elif source.get("_index_syntax") == "MacAddress":
+            result = {
+                self._transform(("crude_octet", {"expected_len": 6}), k, value_maps, source=source): v
+                for k, v in result.items()
+            }
 
         return result
 
