@@ -28,3 +28,7 @@ sources:
     table: hm2SntpServerGroup
     field: hm2SntpServerAdminState
     oid: 1.3.6.1.4.1.248.11.50.1.2.1.1
+  # dot1qVlanCurrentEntry INDEX includes not-accessible dot1qVlanTimeMark;
+  # live reads dot1qVlanStaticEntry (INDEX dot1qVlanIndex only) (#80/#243).
+  dot1qvlanindex:
+    table: dot1qVlanStaticEntry
