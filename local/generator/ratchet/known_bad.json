@@ -22,9 +22,9 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 664,
+    "total_entries": 663,
     "by_class": {
-      "generator_rule": 305,
+      "generator_rule": 304,
       "wire_leftover": 359
     },
     "generator_rule_candidates": {
@@ -48,8 +48,7 @@
       "schema_collect_key_index_field": 1,
       "extra_mib_source_input": 1,
       "mops_table_override_declared": 1,
-      "drop_dead_context_sources_emit": 1,
-      "execute_action_trigger_emit": 1
+      "drop_dead_context_sources_emit": 1
     }
   },
   "entries": [
@@ -9351,19 +9350,6 @@
       "generator_output_rule": "mib_bits_position_label_map",
       "why": "Live LLDP bit label is wrong. #205 TC-BITS: the LLDP-MIB LldpSystemCapabilitiesMap label is correct.",
       "evidence": "LLDP-MIB LldpSystemCapabilitiesMap; #205; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
-    },
-    {
-      "file": "devmgmt.yaml",
-      "attribute": "hm2autodisableintfreset",
-      "field": "trigger",
-      "syntax": "TruthValue",
-      "emit_value": "__MISSING__",
-      "live_value": "true",
-      "class": "generator_rule",
-      "proposed_rule": "execute_action_trigger_emit",
-      "applied_rule": "execute_action_trigger_emit",
-      "why": "NO_HOLE: HM2-DEVMGMT-MIB hm2AutoDisableIntfReset is TruthValue true(1), false(2). Two non-'other' labels exist, so the generator emits no trigger and reports the ambiguity. Needs an explicit declared action label.",
-      "evidence": "#460 d52683a; HM2-DEVMGMT-MIB hm2AutoDisableIntfReset; crude_engine/schemas/protection.yaml auto_disable_reset."
     }
   ],
   "schema_vs_mib_label_report": {

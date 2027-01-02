@@ -53,9 +53,9 @@
       }
     },
     {
-      "cause": "live wire corrected, generator not yet taught",
+      "cause": "live wire corrected, generator taught to match",
       "rule": "execute_action_trigger_emit",
-      "change": "Merged #460 d52683a, which hand-added two live triggers (1786 -> 1788 diff lines, 996 -> 998 semantic). This rule emits hm2devmgmtactionflushportstats trigger flushPortStats, reducing that to 1787 / 997. The ambiguous TruthValue trigger remains unresolved.",
+      "change": "Merged #460 ab8eca5. Before this rule, the newly declared live triggers and enum map increased differences against the generator; execute_action_trigger_emit reproduces both trigger attributes and the enum map exactly.",
       "before": {
         "emit_files": 118,
         "live_files": 118,
@@ -67,6 +67,17 @@
         "total_diff_lines": 1786,
         "total_semantic_diffs": 996
       },
+      "after_merging_460_before_rule": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 59,
+        "differing_files": 58,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 1797,
+        "total_semantic_diffs": 1002
+      },
       "after": {
         "emit_files": 118,
         "live_files": 118,
@@ -75,22 +86,22 @@
         "differing_files": 58,
         "missing_in_emit_count": 1,
         "extra_in_emit_count": 1,
-        "total_diff_lines": 1787,
-        "total_semantic_diffs": 997
+        "total_diff_lines": 1785,
+        "total_semantic_diffs": 996
       },
       "files": {
         "devmgmt.yaml": {
           "diff_lines": [
             152,
-            153
+            151
           ],
           "semantic_diffs": [
             103,
-            104
+            103
           ]
         }
       },
-      "evidence": "#460 d52683a; HM2-DEVMGMT-MIB hm2DevMgmtActionFlushPortStats and hm2AutoDisableIntfReset."
+      "evidence": "#460 ab8eca5; HM2-DEVMGMT-MIB hm2DevMgmtActionFlushPortStats: other(1), flushPortStats(2); hm2AutoDisableIntfReset is TruthValue true(1), false(2). Enum action emits trigger flushPortStats plus hm2devmgmtactionflushportstats_mib; TruthValue action emits YAML true without value_map."
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -102,8 +113,8 @@
     "differing_files": 58,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1787,
-    "total_semantic_diffs": 997
+    "total_diff_lines": 1785,
+    "total_semantic_diffs": 996
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -124,8 +135,8 @@
     },
     {
       "file": "devmgmt.yaml",
-      "diff_lines": 153,
-      "semantic_diffs": 104
+      "diff_lines": 151,
+      "semantic_diffs": 103
     },
     {
       "file": "l2redundancy.yaml",
@@ -176,8 +187,8 @@
     },
     "devmgmt.yaml": {
       "status": "diff",
-      "diff_lines": 153,
-      "semantic_diffs": 104
+      "diff_lines": 151,
+      "semantic_diffs": 103
     },
     "dhcps.yaml": {
       "status": "identical",

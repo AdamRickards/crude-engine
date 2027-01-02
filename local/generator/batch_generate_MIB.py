@@ -438,36 +438,57 @@ def mib_action_enum(target_obj, root):
         enums = syn.findall("Enumeration")
         if enums:
             if syn.get("name") not in ("INTEGER", "Integer32", "Unsigned32"):
-                return []
-            labels = []
+                return {}
+            mapping = {}
             for enum in enums:
                 label = enum.get("name")
                 if label is None or enum.get("value") is None:
                     raise ValueError("execute_action_trigger_emit: incomplete MIB enum")
-                labels.append(label)
-            return labels
+                mapping[str(enum.get("value"))] = label
+            return mapping
         name = syn.get("name")
         if name not in tcs or name in seen:
             break
         seen.add(name)
         syn = tcs[name]
-    return []
+    return {}
 
 
 def execute_action_trigger_emit(key, target_obj, root, execute, other):
+    """Return (trigger, enum mapping or None), or None after reporting a finding."""
     import sys
     if key not in execute and key not in other:
         return None
-    labels = mib_action_enum(target_obj, root)
+    mapping = mib_action_enum(target_obj, root)
+    labels = list(mapping.values())
     candidates = list(dict.fromkeys(label for label in labels if label != "other"))
+    syn = target_obj.find("Syntax") if target_obj is not None else None
+    is_truth = syn is not None and syn.get("name") == "TruthValue"
 
     def report(reason):
-        print(f"execute_action_trigger_emit: {key[0]}.{key[1]}: no trigger emitted; {reason}", file=sys.stderr)
+        print(f"FINDING execute_action_trigger_emit: {key[0]}.{key[1]}: no trigger emitted; {reason}", file=sys.stderr)
 
     if key not in execute:
-        if "other" in labels and candidates:
+        if "other" in labels and candidates and not is_truth:
             report(f"schema does not mark {', '.join(other[key])} as execute")
         return None
+
+    def writable():
+        access = (target_obj.get("access") or "").lower().replace(" ", "-")
+        if access not in ("read-write", "write-only", "read-create"):
+            report(f"{', '.join(execute[key])}: MIB object is not writable")
+            return False
+        return True
+
+    if is_truth:
+        if set(labels) != {"true", "false"}:
+            report(f"{', '.join(execute[key])}: TruthValue does not declare MIB labels true and false")
+            return None
+        if not writable():
+            return None
+        # Boolean actions write YAML true and carry no value_map.
+        return True, None
+
     if len(candidates) > 1:
         report(
             f"{', '.join(execute[key])}: multiple non-'other' MIB enum labels {candidates}; "
@@ -476,11 +497,9 @@ def execute_action_trigger_emit(key, target_obj, root, execute, other):
     if not candidates:
         report(f"{', '.join(execute[key])}: MIB enum has no action label")
         return None
-    access = (target_obj.get("access") or "").lower().replace(" ", "-")
-    if access not in ("read-write", "write-only", "read-create"):
-        report(f"{', '.join(execute[key])}: MIB object is not writable")
+    if not writable():
         return None
-    return candidates[0]
+    return candidates[0], mapping
 
 
 def process_captured_pages():
@@ -503,6 +522,7 @@ def process_captured_pages():
     all_mib_features = sorted(mib_features.keys())
     for mib_id in all_mib_features:
         attrs_found = {attr: True for attr in mib_features[mib_id]}
+        feature_action_maps = {}
         feature_data = {"version": "2.6.0", "feature": mib_id, 
                         "schemas": {f"read_{mib_id}": {"type": "dict", "defaults": {}}}, "attributes": {}}
         for attr_name in sorted(attrs_found.keys()):
@@ -551,10 +571,11 @@ def process_captured_pages():
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
                     attr_entry["sources"]["mops"]["read"]["field"] = src_ov["field"]
-                trigger = execute_action_trigger_emit(
+                action = execute_action_trigger_emit(
                     (mib_id, clean_name), obj_by_name.get(attr_name), root,
                     execute_actions, other_write_actions)
-                if trigger is not None:
+                if action is not None:
+                    trigger, action_map = action
                     # Keep the WIRE_SPEC placement alongside syntax, type and access.
                     placed = {}
                     for k, v in attr_entry.items():
@@ -562,7 +583,21 @@ def process_captured_pages():
                         if k == "access":
                             placed["trigger"] = trigger
                     attr_entry = placed
+                    if action_map is not None:
+                        map_name = f"{clean_name}_mib"
+                        feature_action_maps[map_name] = dict(action_map)
+                        for protocol in ("snmp", "mops"):
+                            attr_entry["sources"][protocol] = {
+                                "value_map": map_name, **attr_entry["sources"][protocol]}
                 feature_data["attributes"][clean_name] = attr_entry
+        if feature_action_maps:
+            feature_data = {
+                "version": feature_data["version"],
+                "feature": feature_data["feature"],
+                "value_maps": feature_action_maps,
+                "schemas": feature_data["schemas"],
+                "attributes": feature_data["attributes"],
+            }
         with open(os.path.join(output_dir, f"{mib_id}.yaml"), 'w') as f:
             yaml.dump(feature_data, f, sort_keys=False, default_flow_style=False)
         count += 1
@@ -570,7 +605,7 @@ def process_captured_pages():
         import sys
         generated = {(feature, name.lower()) for feature, names in mib_features.items() for name in names}
         for key in sorted(set(execute_actions) - generated):
-            print(f"execute_action_trigger_emit: {key[0]}.{key[1]}: no trigger emitted; "
+            print(f"FINDING execute_action_trigger_emit: {key[0]}.{key[1]}: no trigger emitted; "
                   f"{', '.join(execute_actions[key])} does not match a generated MIB object", file=sys.stderr)
 
     # Always output context-sources.yaml — engine infrastructure

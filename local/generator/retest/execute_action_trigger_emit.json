@@ -4,7 +4,25 @@
     "method": "clear_interface_statistics",
     "attr": "flush_statistics",
     "protocol": "mops",
+    "change": "format",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtactionflushportstats"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flush_statistics",
+    "protocol": "mops",
     "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2devmgmtactionflushportstats"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flush_statistics",
+    "protocol": "snmp",
+    "change": "format",
     "source": "devmgmt",
     "wire": "hm2devmgmtactionflushportstats"
   },
@@ -16,5 +34,95 @@
     "change": "shape",
     "source": "devmgmt",
     "wire": "hm2devmgmtactionflushportstats"
+  },
+  {
+    "feature": "protection",
+    "method": "auto_disable_reset",
+    "attr": "auto_disable_reset",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "auto_disable_reset",
+    "attr": "auto_disable_reset",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_auto_disable",
+    "attr": "auto_disable_reset",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_auto_disable",
+    "attr": "auto_disable_reset",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_auto_disable_reason",
+    "attr": "auto_disable_reset",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_auto_disable_reason",
+    "attr": "auto_disable_reset",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_loop_protection",
+    "attr": "auto_disable_reset",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_loop_protection",
+    "attr": "auto_disable_reset",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_storm_control",
+    "attr": "auto_disable_reset",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
+  },
+  {
+    "feature": "protection",
+    "method": "set_storm_control",
+    "attr": "auto_disable_reset",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisableintfreset"
   }
 ]

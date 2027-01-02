@@ -1,5 +1,6 @@
 """Unit tests for execute_action_trigger_emit. Offline TEMP emits only."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,16 +14,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def emit(labels=("other", "flushPortStats"), method_type="execute", override=False,
-         textual=False, missing_binding=False):
+         textual=False, missing_binding=False, truth=False, raw=False):
     root = ET.Element("MIB-CONTAINER")
     d = ET.SubElement(ET.SubElement(root, "MIB"), "Definition", name="TEST-MIB")
     ET.SubElement(d, "ObjectIdentifier", name="testRoot", OID="1.3.6.1.4.1.999", Parent="")
     for i, name in enumerate(("actionObject", "alternateAction"), 1):
         o = ET.SubElement(d, "ObjectType", name=name, OID=str(i), Parent="testRoot", access="read write")
-        syn = ET.SubElement(o, "Syntax", name="ActionTC" if textual else "INTEGER")
-        if textual:
+        tc_name = "TruthValue" if truth else "ActionTC"
+        syn = ET.SubElement(o, "Syntax", name=tc_name if (textual or truth) else "INTEGER")
+        if textual or truth:
             if i == 1:
-                syn = ET.SubElement(ET.SubElement(d, "TextualConvention", name="ActionTC"),
+                syn = ET.SubElement(ET.SubElement(d, "TextualConvention", name=tc_name),
                                     "Syntax", name="INTEGER")
             else:
                 continue
@@ -55,45 +57,99 @@ def emit(labels=("other", "flushPortStats"), method_type="execute", override=Fal
         doc = None
         if p.returncode == 0:
             with open(os.path.join(out, "test.yaml"), encoding="utf-8") as f:
-                doc = yaml.safe_load(f)
+                text = f.read()
+                doc = yaml.safe_load(text)
+                if raw:
+                    return p, text
         return p, doc
 
 
+def require_generator_success(process):
+    """Raise the diagnostic emitted by a generator process that failed."""
+    if process.returncode:
+        raise ValueError(process.stderr.strip())
+
+
+def require_no_finding(process, key):
+    """Raise the explicit finding signalled for one generated attribute."""
+    require_generator_success(process)
+    prefix = f"FINDING execute_action_trigger_emit: {key}: "
+    for line in process.stderr.splitlines():
+        if line.startswith(prefix):
+            raise ValueError(line)
+
+
 class TestExecuteActionTriggerEmit(unittest.TestCase):
+    def assert_no_action(self, doc, name):
+        attr = doc["attributes"][name]
+        self.assertNotIn("trigger", attr)
+        for protocol in ("snmp", "mops"):
+            self.assertNotIn("value_map", attr["sources"][protocol])
+        self.assertNotIn(f"{name}_mib", doc.get("value_maps") or {})
+
     def test_execute_emits_unique_mib_action_label(self):
-        """An execute method's action attribute emits the single non-'other' label from its MIB enum."""
+        """An INTEGER-enum execute action emits its single action label and the complete MIB value_map on SNMP and MOPS."""
         p, doc = emit()
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(doc["attributes"]["actionobject"].get("trigger"), "flushPortStats")
-        self.assertNotIn("trigger", doc["attributes"]["alternateaction"])
+        attr = doc["attributes"]["actionobject"]
+        self.assertEqual(attr.get("trigger"), "flushPortStats")
+        self.assertEqual(doc["value_maps"], {"actionobject_mib": {"1": "other", "2": "flushPortStats"}})
+        for protocol in ("snmp", "mops"):
+            self.assertEqual(attr["sources"][protocol]["value_map"], "actionobject_mib")
+        self.assert_no_action(doc, "alternateaction")
+
+    def test_truthvalue_emits_yaml_boolean_without_map(self):
+        """A TruthValue execute action emits the YAML boolean trigger true and no value_map."""
+        p, text = emit(labels=("true", "false"), truth=True, raw=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        doc = yaml.safe_load(text)
+        self.assertIs(doc["attributes"]["actionobject"].get("trigger"), True)
+        self.assertIn("\n    trigger: true\n", text)
+        self.assertNotIn("value_maps", doc)
+        for protocol in ("snmp", "mops"):
+            self.assertNotIn("value_map", doc["attributes"]["actionobject"]["sources"][protocol])
+        self.assert_no_action(doc, "alternateaction")
 
     def test_method_override_and_textual_convention(self):
-        """A method-scoped override moves the trigger to the overridden object and takes its label from the MIB textual convention."""
+        """A method-scoped override moves the trigger and its textual-convention enum map to the overridden object."""
         p, doc = emit(labels=("other", "restartNow"), override=True, textual=True)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(doc["attributes"]["alternateaction"].get("trigger"), "restartNow")
-        self.assertNotIn("trigger", doc["attributes"]["actionobject"])
+        attr = doc["attributes"]["alternateaction"]
+        self.assertEqual(attr.get("trigger"), "restartNow")
+        self.assertEqual(doc["value_maps"], {"alternateaction_mib": {"1": "other", "2": "restartNow"}})
+        for protocol in ("snmp", "mops"):
+            self.assertEqual(attr["sources"][protocol]["value_map"], "alternateaction_mib")
+        self.assert_no_action(doc, "actionobject")
 
-    def test_ifnt_single_action_label_reports_no_trigger(self):
-        """If the action enum has multiple non-'other' labels, the generator emits no trigger and reports the ambiguous labels."""
+    def test_ifnt_single_action_label_signals_finding(self):
+        """If the action enum has multiple non-'other' labels, the generator signals an ambiguous-enum finding and emits no action."""
         p, doc = emit(labels=("true", "false"), textual=True)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertNotIn("trigger", doc["attributes"]["actionobject"])
-        self.assertIn("no trigger emitted", p.stderr)
-        self.assertIn("multiple non-'other' MIB enum labels ['true', 'false']", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("multiple non-'other' MIB enum labels ['true', 'false']")):
+            require_no_finding(p, "test.actionobject")
+        self.assert_no_action(doc, "actionobject")
 
-    def test_ifnt_method_execute_reports_no_trigger(self):
-        """If the schema method is not execute, the generator emits no trigger and reports that the method is not execute."""
+    def test_ifnt_method_execute_signals_finding(self):
+        """If the schema method is not execute, the generator signals a non-execute finding and emits no enum action or TruthValue trigger."""
         p, doc = emit(method_type="upsert")
+        with self.assertRaisesRegex(ValueError, "schema does not mark test.clear_stats as execute"):
+            require_no_finding(p, "test.actionobject")
+        self.assert_no_action(doc, "actionobject")
+        p, doc = emit(labels=("true", "false"), truth=True, method_type="upsert")
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertNotIn("trigger", doc["attributes"]["actionobject"])
-        self.assertIn("schema does not mark test.clear_stats as execute", p.stderr)
+        self.assert_no_action(doc, "actionobject")
+
+    def test_ifnt_truthvalue_declares_true_signals_finding(self):
+        """If a TruthValue action does not declare the MIB true and false labels, the generator signals a finding and emits no trigger."""
+        p, doc = emit(labels=("false",), truth=True)
+        with self.assertRaisesRegex(ValueError, "TruthValue does not declare MIB labels true and false"):
+            require_no_finding(p, "test.actionobject")
+        self.assert_no_action(doc, "actionobject")
 
     def test_ifnt_execute_field_bound_signals_error(self):
         """If an execute field has no wire binding, generation stops and signals the unbound field."""
         p, _ = emit(missing_binding=True)
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("test.clear_stats field action has no wire and source", p.stderr)
+        with self.assertRaisesRegex(ValueError, "test.clear_stats field action has no wire and source"):
+            require_generator_success(p)
 
 
 if __name__ == "__main__":
