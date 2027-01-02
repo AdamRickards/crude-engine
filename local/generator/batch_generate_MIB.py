@@ -438,6 +438,16 @@ def process_captured_pages():
                 src_ov = (overrides.get("sources") or {}).get(clean_name) or {}
                 if src_ov.get("oid"):
                     attr_entry["sources"]["snmp"]["read"]["oid"] = src_ov["oid"]
+                if "table" in src_ov:
+                    declared = src_ov["table"]
+                    if not isinstance(declared, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", declared):
+                        raise ValueError(
+                            f"mops_table_override_declared refused: sources.{clean_name}.table must be a MIB object name, got {declared!r}"
+                        )
+                    if clean_name == "dot1qvlanindex" and declared in obj_by_name and attr_name not in index_fields.get(declared, []):
+                        raise ValueError(
+                            f"mops_table_override_declared refused: {declared} is not an entry indexed by {attr_name}"
+                        )
                 if src_ov.get("table"):
                     attr_entry["sources"]["mops"]["read"]["table"] = src_ov["table"]
                 if src_ov.get("field"):
