@@ -533,14 +533,31 @@ class SNMPDriver(BaseDriver):
                     raw_val = decomposed.get(value_from, "")
                     if value_format:
                         val = self._format_index_value(raw_val, value_format)
+                    elif isinstance(raw_val, list) and self.attr_syntaxes.get(attr_name) == "OBJECT IDENTIFIER":
+                        val = ".".join(str(o) for o in raw_val)
+                    elif isinstance(raw_val, list):
+                        val = " ".join(f"{o:02x}" for o in raw_val)
                     else:
                         val = raw_val  # pass typed value through
                 else:
                     val = walked_value
 
+            except transforms.ConversionError:
+                raise
             except ValueError as e:
-                logger.debug("RFC INDEX skip suffix '%s': %s", suffix, e)
-                continue
+                expected = ", ".join(
+                    f"{f.get('name')}:{f.get('type', 'integer')}"
+                    + (f"[{f.get('size')}]" if f.get("size") is not None else "")
+                    for f in index_fields
+                )
+                raise transforms.ConversionError(
+                    "rfc_index",
+                    "egress",
+                    suffix,
+                    f"OID suffix matching INDEX ({expected})",
+                    field=source.get("oid"),
+                    reason=str(e),
+                ) from e
 
             result[key] = self._apply_pipeline(val, source, tag, value_maps)
 
