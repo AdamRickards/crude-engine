@@ -114,3 +114,6 @@ local/TODO_GEMINI.md
 local/release_cleanup.py
 
 tests/audit_v27.json
+
+# ATLAS captures stay local (raw, backed up nightly); never on GitHub.
+local/atlas/

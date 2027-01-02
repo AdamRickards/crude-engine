@@ -7,7 +7,6 @@ Two causes, both gated here:
      through the string row.
 """
 
-import glob
 import importlib.util
 import os
 
@@ -133,7 +132,7 @@ def test_generator_types_security_tcs_by_integer_base():
 
 
 # ---
-# Known-bad diff fixtures: tests/fixtures/known_bad/*.json.
+# Known-bad diff fixture for #422 only: tests/fixtures/known_bad/issue-422-snmp-security-model.json.
 # Each fixture records one stored capture's bad wire value next to the device
 # value and its pysnmp type, the issue, and the verdict. Captures stay unchanged.
 # ---
@@ -144,7 +143,7 @@ from crude_engine.engine.crude import WireConstraintError
 from crude_engine.engine.interpreter import FeatureEngine
 
 KNOWN_BAD_DIR = os.path.join(REPO_ROOT, "tests", "fixtures", "known_bad")
-KNOWN_BAD_FILES = sorted(glob.glob(os.path.join(KNOWN_BAD_DIR, "*.json")))
+KNOWN_BAD_FILES = [os.path.join(KNOWN_BAD_DIR, "issue-422-snmp-security-model.json")]
 
 
 def _load_known_bad(path):

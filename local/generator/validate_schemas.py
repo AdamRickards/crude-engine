@@ -483,7 +483,18 @@ def main():
                         help="Show canonical shape warnings only")
     parser.add_argument('--json', action='store_true',
                         help="Machine-readable JSON output")
+    parser.add_argument('--g1-rules', action='store_true',
+                        help="G1 named-rule outlier report (warnings only, exit 0)")
+    parser.add_argument('--g1-candidates', action='store_true',
+                        help="With --g1-rules, also list unenforced candidate rules")
     args = parser.parse_args()
+
+    if args.g1_rules:
+        import g1_rules
+        argv = ['--candidates'] if args.g1_candidates else []
+        if args.json:
+            argv.append('--json')
+        return g1_rules.main(argv)
 
     overlay_dirs = load_overlays()
     schema_files = sorted(f for f in os.listdir(SCHEMAS_DIR) if f.endswith('.yaml'))
@@ -503,6 +514,11 @@ def main():
         results[sf] = {'errors': errors, 'warnings': warnings}
         total_errors += len(errors)
         total_warnings += len(warnings)
+
+    from wire_requires import check_wire_tree
+    wire_results = check_wire_tree(WIRE_DIR)
+    results.update(wire_results)
+    total_errors += sum(len(r['errors']) for r in wire_results.values())
 
     if args.json:
         print(json.dumps(results, indent=2))

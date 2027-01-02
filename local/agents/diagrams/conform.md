@@ -35,7 +35,7 @@ flowchart TD
     Qh -->|Miss| C{Which layer?}
     C -->|CLI overlay, command, prompt, field map| Wssh[["Wire SSH overlay. Schema clerk."]]
     C -->|Parse, state machine, transport I/O| Dssh[["Driver function. Still a bug vs existing meaning if the command already works by hand."]]
-    C -->|Cannot declare it in YAML; need a new primitive| E[["LOGIC. Engine clerk + HITL.\nDo not invent meaning in SSH."]]
+    C -->|Cannot declare it in YAML; need a new primitive| E[["Engine clerk.\nDo not invent meaning in SSH."]]
     Wssh --> Ssh
     Dssh --> Ssh
 ```
