@@ -22,10 +22,10 @@
     "note": "Floor over 126 syntaxes: 31 pass, 95 strict xfail. 87 syntaxes have no crude_matrix row for the generator output type; these drive the named TC typing rules. Not started in this dispatch."
   },
   "summary": {
-    "total_entries": 663,
+    "total_entries": 673,
     "by_class": {
-      "generator_rule": 304,
-      "wire_leftover": 359
+      "generator_rule": 302,
+      "wire_leftover": 371
     },
     "generator_rule_candidates": {
       "mib_enum_label_value_map": 110,
@@ -39,7 +39,6 @@
       "p_bridge_augmented_entry_index_field": 7,
       "mac_address_syntax_format": 4,
       "nested_index_group_inner_shape": 3,
-      "mib_index_enum_label_index_map": 2,
       "inet_address_type_ipv4_index_filter": 2,
       "inet_address_type_value_format": 2,
       "sflow_datasource_key_tag_crude_text": 2,
@@ -216,24 +215,26 @@
       "attribute": "hm2autodisablereasonoperation",
       "field": "sources.mops.index_map",
       "syntax": "HmEnabledStatus",
-      "emit_value": "__MISSING__",
+      "emit_value": "hm2autodisablereasons_mib",
       "live_value": "autodisable_reason_id",
-      "class": "generator_rule",
-      "proposed_rule": "mib_index_enum_label_index_map",
-      "why": "INDEX column hm2AutoDisableReasons INTEGER{link-flap(1)..loop-protection(10)}; index_map autodisable_reason_id equals that enum, so it is generated from the MIB index enum.",
-      "evidence": "ce2e26c (#246); MIB HM2-DEVMGMT-MIB hm2AutoDisableReasons"
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246.",
+      "applied_rule": "mib_index_enum_label_index_map"
     },
     {
       "file": "devmgmt.yaml",
       "attribute": "hm2autodisablereasonoperation",
       "field": "sources.snmp.index_map",
       "syntax": "HmEnabledStatus",
-      "emit_value": "__MISSING__",
+      "emit_value": "hm2autodisablereasons_mib",
       "live_value": "autodisable_reason_id",
-      "class": "generator_rule",
-      "proposed_rule": "mib_index_enum_label_index_map",
-      "why": "INDEX column hm2AutoDisableReasons INTEGER{link-flap(1)..loop-protection(10)}; index_map autodisable_reason_id equals that enum, so it is generated from the MIB index enum.",
-      "evidence": "ce2e26c (#246); MIB HM2-DEVMGMT-MIB hm2AutoDisableReasons"
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246.",
+      "applied_rule": "mib_index_enum_label_index_map"
     },
     {
       "file": "devmgmt.yaml",
@@ -9350,6 +9351,136 @@
       "generator_output_rule": "mib_bits_position_label_map",
       "why": "Live LLDP bit label is wrong. #205 TC-BITS: the LLDP-MIB LldpSystemCapabilitiesMap label is correct.",
       "evidence": "LLDP-MIB LldpSystemCapabilitiesMap; #205; Adam ruling 2 Jan 2027: vendor MIB files are the source of truth for names."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.1",
+      "syntax": "INTEGER",
+      "emit_value": "link-flap",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.10",
+      "syntax": "INTEGER",
+      "emit_value": "loop-protection",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.2",
+      "syntax": "INTEGER",
+      "emit_value": "crc-error",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.3",
+      "syntax": "INTEGER",
+      "emit_value": "duplex-mismatch",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.4",
+      "syntax": "INTEGER",
+      "emit_value": "dhcp-snooping",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.5",
+      "syntax": "INTEGER",
+      "emit_value": "arp-rate",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.6",
+      "syntax": "INTEGER",
+      "emit_value": "bpdu-rate",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.7",
+      "syntax": "INTEGER",
+      "emit_value": "mac-based-port-security",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.8",
+      "syntax": "INTEGER",
+      "emit_value": "overload-detection",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
+    },
+    {
+      "file": "devmgmt.yaml",
+      "attribute": "hm2autodisablereasons",
+      "field": "value_maps.hm2autodisablereasons_mib.9",
+      "syntax": "INTEGER",
+      "emit_value": "speed-duplex",
+      "live_value": "__MISSING__",
+      "class": "wire_leftover",
+      "proposed_rule": null,
+      "applied_rule": "mib_index_enum_label_index_map",
+      "why": "The index enum is taken from MIB hm2AutoDisableReasons and stored under the MIB-derived name hm2autodisablereasons_mib. Live autodisable_reason_id is a hand-named alias with the same labels.",
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246."
     }
   ],
   "schema_vs_mib_label_report": {

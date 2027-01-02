@@ -1,0 +1,110 @@
+[
+  {
+    "feature": "arp",
+    "method": null,
+    "attr": "auto_disable_reason_arp",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "arp",
+    "method": null,
+    "attr": "auto_disable_reason_arp",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "port_security",
+    "method": "get_port_security",
+    "attr": "auto_disable_enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "port_security",
+    "method": "get_port_security",
+    "attr": "auto_disable_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "port_security",
+    "method": "set_port_security",
+    "attr": "auto_disable_enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "port_security",
+    "method": "set_port_security",
+    "attr": "auto_disable_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "protection",
+    "method": "get_auto_disable_reasons",
+    "attr": "enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "protection",
+    "method": "get_auto_disable_reasons",
+    "attr": "enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "protection",
+    "method": "get_auto_disable_reasons",
+    "attr": "reason",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "protection",
+    "method": "get_auto_disable_reasons",
+    "attr": "reason",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "protection",
+    "method": "set_auto_disable_reason",
+    "attr": "enabled",
+    "protocol": "mops",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  },
+  {
+    "feature": "protection",
+    "method": "set_auto_disable_reason",
+    "attr": "enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2autodisablereasonoperation"
+  }
+]

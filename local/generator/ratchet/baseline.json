@@ -51,6 +51,47 @@
           "diff_lines_now": 14
         }
       }
+    },
+    {
+      "cause": "MIB correction (mib_index_enum_label_index_map)",
+      "rule": "mib_index_enum_label_index_map",
+      "change": "12 live fields recorded as wire_leftover.",
+      "before": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 59,
+        "differing_files": 58,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 1786,
+        "total_semantic_diffs": 996
+      },
+      "after": {
+        "emit_files": 118,
+        "live_files": 118,
+        "common_files": 117,
+        "identical_files": 59,
+        "differing_files": 58,
+        "missing_in_emit_count": 1,
+        "extra_in_emit_count": 1,
+        "total_diff_lines": 1778,
+        "total_semantic_diffs": 1006
+      },
+      "files": {
+        "devmgmt.yaml": {
+          "diff_lines": [
+            152,
+            144
+          ],
+          "semantic_diffs": [
+            103,
+            113
+          ]
+        }
+      },
+      "evidence": "HM2-DEVMGMT-MIB hm2AutoDisableReasonEntry INDEX {hm2AutoDisableReasons}; hm2AutoDisableReasons INTEGER enum; crude_engine/schemas/arp.yaml auto_disable_reason_arp and port_security.yaml auto_disable_enabled declare index_filter labels; #246.",
+      "corrections": 12
     }
   ],
   "scope": "top-level crude_engine/wire/*.yaml (excluding wire/ssh)",
@@ -62,8 +103,8 @@
     "differing_files": 58,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 1786,
-    "total_semantic_diffs": 996
+    "total_diff_lines": 1778,
+    "total_semantic_diffs": 1006
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -84,8 +125,8 @@
     },
     {
       "file": "devmgmt.yaml",
-      "diff_lines": 152,
-      "semantic_diffs": 103
+      "diff_lines": 144,
+      "semantic_diffs": 113
     },
     {
       "file": "l2redundancy.yaml",
@@ -136,8 +177,8 @@
     },
     "devmgmt.yaml": {
       "status": "diff",
-      "diff_lines": 152,
-      "semantic_diffs": 103
+      "diff_lines": 144,
+      "semantic_diffs": 113
     },
     "dhcps.yaml": {
       "status": "identical",
