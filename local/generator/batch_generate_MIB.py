@@ -131,11 +131,15 @@ def get_default_for_type(stype):
     if stype == "list": return []
     return ""
 
-_TWO_VALUE_BOOL_PAIRS = {
+# Named rule: two_value_enum_to_bool_positive_true
+# Positive/enable vendor MIB label maps to True; the MIB label stays authoritative.
+TWO_VALUE_ENUM_TO_BOOL_POSITIVE_TRUE = {
     frozenset(("enable", "disable")): ("enable", "disable"),
     frozenset(("true", "false")): ("true", "false"),
     frozenset(("yes", "no")): ("yes", "no"),
     frozenset(("active", "inactive")): ("active", "inactive"),
+    frozenset(("supported", "notsupported")): ("supported", "notsupported"),
+    frozenset(("redguaranteed", "rednotguaranteed")): ("redguaranteed", "rednotguaranteed"),
 }
 
 def build_enum_value_map(syntax, stype, enumerations=None, tc_info=None):
@@ -157,8 +161,8 @@ def build_enum_value_map(syntax, stype, enumerations=None, tc_info=None):
         return None
     if len(pairs) == 2:
         low = {n.lower() for _, n in pairs}
-        if frozenset(low) in _TWO_VALUE_BOOL_PAIRS:
-            pos, _ = _TWO_VALUE_BOOL_PAIRS[frozenset(low)]
+        if frozenset(low) in TWO_VALUE_ENUM_TO_BOOL_POSITIVE_TRUE:
+            pos, _ = TWO_VALUE_ENUM_TO_BOOL_POSITIVE_TRUE[frozenset(low)]
             return {v: (n.lower() == pos) for v, n in pairs}
     return {v: n for v, n in pairs}
 

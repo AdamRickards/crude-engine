@@ -1,4 +1,4 @@
-"""Unit tests for generator rules: mib_enum_label_value_map and two_value_enum_to_bool.
+"""Unit tests for generator rules: mib_enum_label_value_map and two_value_enum_to_bool_positive_true.
 
 Runs offline using synthetic MIB XML into a TEMP dir. Never writes crude_engine/wire.
 """
@@ -26,7 +26,7 @@ def _build_xml():
     for v, n in [("1", "none"), ("2", "bootp"), ("3", "dhcp")]:
         ET.SubElement(s1, "Enumeration", value=v, name=n)
 
-    # 2. Invertible two-value enum (enable/disable) -> two_value_enum_to_bool
+    # 2. Invertible two-value enum (enable/disable) -> two_value_enum_to_bool_positive_true
     o2 = ET.SubElement(d, "ObjectType", OID="2", Parent="hm2TestRoot", access="read write", name="hm2TestKeepalive", status="current")
     s2 = ET.SubElement(o2, "Syntax", name="INTEGER")
     ET.SubElement(s2, "Enumeration", value="1", name="enable")
@@ -76,6 +76,15 @@ class TestMibEnumValueMaps(unittest.TestCase):
             self.assertNotIn("value_map", doc["attributes"][attr]["sources"]["snmp"])
             self.assertNotIn("value_map", doc["attributes"][attr]["sources"]["mops"])
 
+
+    def test_supported_and_redguaranteed_positive_true(self):
+        import sys
+        sys.path.insert(0, HERE)
+        import batch_generate_MIB as gen
+        m1 = gen.build_enum_value_map("INTEGER", "string", enumerations=[{"value": "1", "name": "supported"}, {"value": "2", "name": "notSupported"}])
+        self.assertEqual(m1, {"1": True, "2": False})
+        m2 = gen.build_enum_value_map("INTEGER", "string", enumerations=[{"value": "1", "name": "redGuaranteed"}, {"value": "2", "name": "redNotGuaranteed"}])
+        self.assertEqual(m2, {"1": True, "2": False})
 
 if __name__ == "__main__":
     unittest.main()

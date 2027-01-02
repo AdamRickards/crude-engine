@@ -54,7 +54,7 @@
     },
     {
       "cause": "MIB correction (mib_enum_label_value_map + two_value_enum_to_bool)",
-      "rule": "mib_enum_label_value_map+two_value_enum_to_bool",
+      "rule": "mib_enum_label_value_map + two_value_enum_to_bool_positive_true",
       "change": "Generator now emits MIB-derived value_maps (1050 maps across 95 files) and snmp/mops value_map bindings for all non-boolean/non-RowStatus MIB enums. Cleared 120 attribute value_map bindings; untouched live enum attributes that previously returned raw integers now show as wire_leftover diffs.",
       "summary": {
         "identical_files": [
@@ -82,8 +82,8 @@
     "differing_files": 100,
     "missing_in_emit_count": 1,
     "extra_in_emit_count": 1,
-    "total_diff_lines": 9808,
-    "total_semantic_diffs": 7899
+    "total_diff_lines": 9800,
+    "total_semantic_diffs": 7897
   },
   "missing_in_emit": [
     "etherlike.yaml"
@@ -129,8 +129,8 @@
     },
     {
       "file": "l2redundancy.yaml",
-      "diff_lines": 305,
-      "semantic_diffs": 215
+      "diff_lines": 297,
+      "semantic_diffs": 213
     },
     {
       "file": "timesync.yaml",
@@ -341,8 +341,8 @@
     },
     "l2redundancy.yaml": {
       "status": "diff",
-      "diff_lines": 305,
-      "semantic_diffs": 215
+      "diff_lines": 297,
+      "semantic_diffs": 213
     },
     "l3redundancy.yaml": {
       "status": "diff",
