@@ -1,0 +1,452 @@
+[
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "autoneg_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmauautonegadminstatus"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "autoneg_supported",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmauautonegsupported"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "cable_crossing",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifacecablecrossing"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "collisions",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "rmon",
+    "wire": "etherstatscollisions"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "crc_errors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "rmon",
+    "wire": "etherstatscrcalignerrors"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "flow_control",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "trafficmgmt",
+    "wire": "hm2trafficmgmtifflowcontrol"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "fragments",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "rmon",
+    "wire": "etherstatsfragments"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "manual_config",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmaudefaulttype"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "media_type",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmaumediaavailable"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "mtu",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "platform-switching",
+    "wire": "hm2agentportmaxframesize"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "power_save",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifaceautopowerdown"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "power_state",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifacepowerstate"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "signal",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2ledportsignaling"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "track_name",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "tracking",
+    "wire": "hm2trackinterfacestatustrackid"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "utilization",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilization"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "utilization_alarm",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmcondition"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "utilization_alarm_lower",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmlowerthreshold"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "utilization_alarm_upper",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmupperthreshold"
+  },
+  {
+    "feature": "interface",
+    "method": "clear_interface_statistics",
+    "attr": "utilization_interval",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationcontrolinterval"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "collisions",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "rmon",
+    "wire": "etherstatscollisions"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "crc_errors",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "rmon",
+    "wire": "etherstatscrcalignerrors"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "fragments",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "rmon",
+    "wire": "etherstatsfragments"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "utilization",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilization"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "utilization_alarm",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmcondition"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "utilization_alarm_lower",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmlowerthreshold"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "utilization_alarm_upper",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmupperthreshold"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interface_statistics",
+    "attr": "utilization_interval",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationcontrolinterval"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "autoneg_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmauautonegadminstatus"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "autoneg_supported",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmauautonegsupported"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "cable_crossing",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifacecablecrossing"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "flow_control",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "trafficmgmt",
+    "wire": "hm2trafficmgmtifflowcontrol"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "manual_config",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmaudefaulttype"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "media_type",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmaumediaavailable"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "mtu",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "platform-switching",
+    "wire": "hm2agentportmaxframesize"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "power_save",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifaceautopowerdown"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "power_state",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifacepowerstate"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "signal",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2ledportsignaling"
+  },
+  {
+    "feature": "interface",
+    "method": "get_interfaces",
+    "attr": "track_name",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "tracking",
+    "wire": "hm2trackinterfacestatustrackid"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "autoneg_enabled",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmauautonegadminstatus"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "cable_crossing",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifacecablecrossing"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "flow_control",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "trafficmgmt",
+    "wire": "hm2trafficmgmtifflowcontrol"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "manual_config",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "mau",
+    "wire": "ifmaudefaulttype"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "mtu",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "platform-switching",
+    "wire": "hm2agentportmaxframesize"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "power_save",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifaceautopowerdown"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "power_state",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "devmgmt",
+    "wire": "hm2ifacepowerstate"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "signal",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2ledportsignaling"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface",
+    "attr": "track_name",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "tracking",
+    "wire": "hm2trackinterfacestatustrackid"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface_utilization",
+    "attr": "utilization_alarm_lower",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmlowerthreshold"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface_utilization",
+    "attr": "utilization_alarm_upper",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationalarmupperthreshold"
+  },
+  {
+    "feature": "interface",
+    "method": "set_interface_utilization",
+    "attr": "utilization_interval",
+    "protocol": "snmp",
+    "change": "shape",
+    "source": "diagnostic",
+    "wire": "hm2diagifaceutilizationcontrolinterval"
+  }
+]
