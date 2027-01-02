@@ -1,5 +1,6 @@
 """Unit tests for p_bridge_augmented_entry_index_field. Offline TEMP emits only."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -44,6 +45,12 @@ def build():
     ET.SubElement(p, "ObjectIdentifier", OID="4", Parent="pBridgeRoot", name="dot1dPriority")
     obj(p, 4, "pBridgeRoot", "dot1dPbridgeScalar", access="read only")
     return root
+
+
+def require_generator_success(process):
+    """Raise the diagnostic emitted by a generator process that failed."""
+    if process.returncode:
+        raise ValueError(process.stderr.strip())
 
 
 class TestPBridgeContainerIndex(unittest.TestCase):
@@ -95,8 +102,8 @@ class TestPBridgeContainerIndex(unittest.TestCase):
                  "--xml", xml, "--overrides", os.path.join(tmp, "none.yaml"),
                  "--master", os.path.join(tmp, "none.md")],
                 capture_output=True, text=True)
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("P-BRIDGE-MIB dot1dPortGarpEntry cannot resolve AUGMENTS missingEntry", p.stderr)
+        with self.assertRaisesRegex(ValueError, re.escape("P-BRIDGE-MIB dot1dPortGarpEntry cannot resolve AUGMENTS missingEntry")):
+            require_generator_success(p)
 
 if __name__ == "__main__":
     unittest.main()
