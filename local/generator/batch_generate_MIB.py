@@ -379,6 +379,10 @@ def resolve_meta(target_name, master_db, obj_by_name, node_by_name, table_for_en
     if found_meta["mib"] == "P-BRIDGE-MIB" and target_obj is not None:
         access = (target_obj.get("access") or "").lower().replace(" ", "-")
         if access == "not-accessible":
+            augments = target_obj.get("augments")
+            if augments and not index_fields.get(target_name):
+                raise ValueError(
+                    f"P-BRIDGE-MIB {target_name} cannot resolve AUGMENTS {augments}")
             container_index = index_fields.get(target_name)
             if not container_index:
                 children = [name for name, child in obj_by_name.items()

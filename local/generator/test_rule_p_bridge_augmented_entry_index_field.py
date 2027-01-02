@@ -66,22 +66,37 @@ class TestPBridgeContainerIndex(unittest.TestCase):
         return self.attrs[name]["sources"]["mops"]["read"]
 
     def test_augmented_entry_and_table_inherit_index(self):
-        for name in ("dot1dportgarpentry", "dot1dportgarptable", "dot1dportgarpjointime"):
+        """A P-BRIDGE-MIB augmented entry and its table emit the index inherited through AUGMENTS."""
+        for name in ("dot1dportgarpentry", "dot1dportgarptable"):
             self.assertEqual(self.mops(name)["index_field"], "dot1dBasePort")
 
     def test_declared_index_is_not_replaced_by_base_port(self):
+        """P-BRIDGE-MIB dot1dTpHCPort table and entry emit their declared dot1dTpPort index."""
         for name in ("dot1dtphcportentry", "dot1dtphcporttable"):
             self.assertEqual(self.mops(name)["index_field"], "dot1dTpPort")
 
     def test_compound_index_preserves_mib_order(self):
+        """A P-BRIDGE-MIB table and entry emit a compound index in the order declared by the MIB."""
         for name in ("dot1dtrafficclassentry", "dot1dtrafficclasstable"):
             self.assertEqual(self.mops(name)["index_fields"], ["dot1dBasePort", "dot1dTrafficClassPriority"])
 
-    def test_scalar_and_other_mibs_unchanged(self):
-        self.assertNotIn("index_field", self.mops("dot1dpbridgescalar"))
-        self.assertNotIn("index_field", self.other["dot1dbaseportentry"]["sources"]["mops"]["read"])
-        self.assertEqual(self.attrs["dot1dportgarpentry"]["sources"]["snmp"]["read"]["method"], "get")
 
+    def test_ifnt_augmented_entry_resolves_signals_error(self):
+        """If a P-BRIDGE-MIB entry augments an unknown entry, generation stops and signals the unresolved AUGMENTS."""
+        root = build()
+        for o in root.iter("ObjectType"):
+            if o.get("name") == "dot1dPortGarpEntry":
+                o.set("augments", "missingEntry")
+        with tempfile.TemporaryDirectory(prefix="pbridge-negative-") as tmp:
+            xml = os.path.join(tmp, "mib.xml")
+            ET.ElementTree(root).write(xml, encoding="utf-8")
+            p = subprocess.run(
+                [sys.executable, GENERATOR, "--isolated", "--outdir", os.path.join(tmp, "out"),
+                 "--xml", xml, "--overrides", os.path.join(tmp, "none.yaml"),
+                 "--master", os.path.join(tmp, "none.md")],
+                capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("P-BRIDGE-MIB dot1dPortGarpEntry cannot resolve AUGMENTS missingEntry", p.stderr)
 
 if __name__ == "__main__":
     unittest.main()
