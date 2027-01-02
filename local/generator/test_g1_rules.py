@@ -703,3 +703,151 @@ def test_live_execute_trigger_encoding_faults_flagged(protocol, method_feature, 
                                   g1_rules.load_mibs(g1_rules.find_mib_dir()))
     assert any(f['rule'] == 'execute_declares_trigger' and f['method'] == method
                and expected in f['detail'] for f in found), found
+
+
+IFINDEX_RULE = 'ifindex_selector_declares_key_map'
+
+
+def ifindex_fixture(kind='wire'):
+    s = base()
+    w = copy.deepcopy(WIRE)
+    mops = {'field': 'demoPortState'}
+    if kind == 'wire':
+        mops['index_field'] = 'ifIndex'
+    w['demo']['attributes']['demoportstate'] = {
+        'syntax': 'INTEGER', 'type': 'integer', 'access': 'ru',
+        'sources': {'mops': {'read': mops}}}
+    s['attributes']['port_state'] = {'wire': 'demoportstate', 'source': 'demo'}
+    s['methods']['set_port_state'] = {'type': 'upsert', 'fields': ['port_state']}
+    mibs = (dict(MIBS[0]), dict(MIBS[1]))
+    if kind != 'wire':
+        index = 'ifIndex' if kind == 'mib' else 'demoPortIndex'
+        mibs[0].update({
+            'demoportstate': 'SYNTAX INTEGER MAX-ACCESS read-write',
+            'demoportentry': f'SYNTAX DemoPortEntry INDEX {{ {index} }}',
+            'demoportindex': 'SYNTAX DemoInterface' if kind == 'derived' else
+                             'SYNTAX InterfaceIndex' if kind == 'tc' else 'SYNTAX Integer32',
+        })
+        mibs[1]['DemoInterface'] = 'SYNTAX InterfaceIndex'
+        mops['table'] = 'demoPortEntry'
+    return s, w, mibs
+
+
+def ifindex_findings(s, w, mibs):
+    return [f for f in g1_rules.check_schema('demo.yaml', s, w, mibs)
+            if f['rule'] == IFINDEX_RULE]
+
+
+@breaks(IFINDEX_RULE)
+def _(s):
+    # The generic fixture needs a wire-visible port index, so use a shared wire attribute below.
+    s['attributes']['generic_port'] = {'wire': 'genericport', 'source': 'demo'}
+    s['methods']['set_generic_port'] = {'type': 'upsert', 'fields': ['generic_port']}
+
+
+WIRE['demo']['attributes']['genericport'] = {
+    'syntax': 'INTEGER', 'type': 'integer', 'access': 'ru',
+    'sources': {'mops': {'read': {'field': 'genericPort', 'index_field': 'ifIndex'}}}}
+
+
+@pytest.mark.parametrize('kind', ['wire', 'mib', 'tc', 'derived'])
+def test_ifindex_selector_with_key_map_passes(kind):
+    """A port selector indexed by ifIndex or an InterfaceIndex convention passes when its method declares key_map."""
+    assert IFINDEX_RULE in g1_rules.RULES
+    s, w, mibs = ifindex_fixture(kind)
+    s['methods']['set_port_state']['key_map'] = 'ifindex'
+    assert ifindex_findings(s, w, mibs) == []
+
+
+@pytest.mark.parametrize('kind', ['wire', 'mib', 'tc', 'derived'])
+@pytest.mark.parametrize('method_type', ['upsert', 'execute', 'dict', 'sub_table'])
+def test_ifindex_selector_without_key_map_fails(kind, method_type):
+    """A port selector on an ifIndex-indexed table without key_map is flagged by ifindex_selector_declares_key_map."""
+    s, w, mibs = ifindex_fixture(kind)
+    del s['methods']['set_port_state']
+    if method_type == 'upsert':
+        name = 'set_port_state'
+        d = {'type': 'upsert', 'fields': ['port_state']}
+    elif method_type == 'execute':
+        name = 'reset_port_state'
+        d = {'type': 'execute', 'fields': ['port_state']}
+    elif method_type == 'dict':
+        name = 'get_port_state'
+        d = {'type': 'dict', 'primary_key': 'port_state', 'defaults': {'port_state': 0}}
+    else:
+        name = 'get_port_state'
+        d = {'type': 'dict', 'defaults': {'ports': {}},
+             'sub_tables': {'ports': {'primary_key': 'port_state',
+                                      'field_map': {'port_state': 'port_state'}}}}
+    s['methods'][name] = d
+    # A sibling getter's mapping does not declare key_map on this method.
+    s['methods']['get_other_ports'] = {'type': 'dict', 'key_map': 'ifindex',
+                                       'primary_key': 'port_state', 'defaults': {'port_state': 0}}
+    found = ifindex_findings(s, w, mibs)
+    assert [(f['rule'], f['method']) for f in found] == [(IFINDEX_RULE, name)]
+    assert 'declare key_map: ifindex' in found[0]['detail']
+
+
+@pytest.mark.parametrize('kind', ['vlan', 'bridge', 'scalar', 'compound_other_key'])
+def test_non_port_selector_does_not_require_ifindex_key_map(kind):
+    """Selectors that are not ifIndex ports need no ifindex key_map, while an otherwise identical port selector is flagged."""
+    s, w, mibs = ifindex_fixture('vlan')
+    wa = w['demo']['attributes']['demoportstate']
+    if kind == 'bridge':
+        del wa['sources']['mops']['read']['table']
+        wa['sources']['mops']['read']['index_field'] = 'dot1dBasePort'
+    elif kind == 'scalar':
+        del wa['sources']['mops']['read']['table']
+    elif kind == 'compound_other_key':
+        mibs[0]['demoportentry'] = 'SYNTAX DemoPortEntry INDEX { ifIndex, demoVlanIndex }'
+        wa['sources']['mops']['read']['field'] = 'demoPortState'
+        w['demo']['attributes']['demovlanindex'] = {
+            'sources': {'mops': {'read': {'field': 'demoVlanIndex', 'table': 'demoPortEntry'}}}}
+        s['attributes']['vlan'] = {'wire': 'demovlanindex', 'source': 'demo'}
+        s['methods']['set_port_state']['index_key'] = 'vlan'
+    assert ifindex_findings(s, w, mibs) == []
+
+    ps, pw, pm = ifindex_fixture('mib')
+    found = ifindex_findings(ps, pw, pm)
+    assert [(f['rule'], f['method']) for f in found] == [(IFINDEX_RULE, 'set_port_state')]
+
+
+def test_ifindex_index_loaded_from_mib_parent(tmp_path):
+    """MIB loading retains each object's parent so the rule can read the table entry's INDEX."""
+    (tmp_path / 'DEMO.mib').write_text(
+        'demoPortEntry OBJECT-TYPE\n SYNTAX DemoPortEntry\n INDEX { demoPortIndex }\n ::= { demoPortTable 1 }\n'
+        'demoPortIndex OBJECT-TYPE\n SYNTAX InterfaceIndex\n ::= { demoPortEntry 1 }\n'
+        'demoPortState OBJECT-TYPE\n SYNTAX INTEGER\n ::= { demoPortEntry 2 }\n')
+    s, w, _ = ifindex_fixture('wire')
+    del w['demo']['attributes']['demoportstate']['sources']['mops']['read']['index_field']
+    mibs = g1_rules.load_mibs(str(tmp_path))
+    found = ifindex_findings(s, w, mibs)
+    assert [(f['rule'], f['method']) for f in found] == [(IFINDEX_RULE, 'set_port_state')]
+    assert 'demoPortIndex' in found[0]['detail']
+
+
+@pytest.fixture(scope='module')
+def ifindex_live_data():
+    return g1_rules.load_wire(), g1_rules.load_mibs(g1_rules.find_mib_dir())
+
+
+def test_live_auto_disable_reset_declares_ifindex(ifindex_live_data):
+    """auto_disable_reset declares key_map ifindex like its sibling getters and is not flagged by the port-selector rule."""
+    assert IFINDEX_RULE in g1_rules.RULES
+    s = live_schema('protection')
+    assert s['methods']['auto_disable_reset'].get('key_map') == 'ifindex'
+    assert s['methods']['auto_disable_reset']['key_map'] == s['methods']['get_auto_disable']['key_map']
+    wire, mibs = ifindex_live_data
+    found = g1_rules.check_schema('protection.yaml', s, wire, mibs)
+    assert [f for f in found if f['rule'] == IFINDEX_RULE and f['method'] == 'auto_disable_reset'] == []
+
+
+def test_live_auto_disable_reset_without_key_map_flagged(ifindex_live_data):
+    """Removing key_map from the live auto_disable_reset method is flagged by ifindex_selector_declares_key_map."""
+    s = copy.deepcopy(live_schema('protection'))
+    s['methods']['auto_disable_reset'].pop('key_map', None)
+    wire, mibs = ifindex_live_data
+    found = g1_rules.check_schema('protection.yaml', s, wire, mibs)
+    found = [f for f in found if f['rule'] == IFINDEX_RULE and f['method'] == 'auto_disable_reset']
+    assert len(found) == 1, found
+    assert found[0]['detail'] == 'hm2autodisableintfreset is indexed by ifIndex; declare key_map: ifindex'

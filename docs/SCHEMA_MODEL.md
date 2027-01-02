@@ -188,6 +188,10 @@ Existing transport-level execute operations remain in `drivers/*.yaml` `execute_
 
 Three named create/delete methods write MIB objects that add or remove entries directly, because those MIBs define no RowStatus for the operation. They declare `fields` and `index_key` instead of `row_status`: `create_port_security`, `delete_port_security` (port-security add/remove objects) and `delete_profile` (`hm2FMProfileAction` `delete(2)`). Any other create/delete method still requires `row_status` or `linked_tables`.
 
+### Port selectors
+
+A method whose selector or index is a port on a table indexed by `ifIndex` or an `InterfaceIndex` textual convention MUST declare `key_map: ifindex`. The INDEX comes from the MIB table entry, or from the wire when the MIB does not define it. This applies to keyed getters, writes and execute methods; a port-keyed sub-table declares its own `key_map`. A mapping on a sibling method does not replace the method's own declaration. `ifindex_selector_declares_key_map` reports missing declarations.
+
 ### Sub-Table Keys (nested under `sub_tables`)
 
 | Key | Req | Type | Description |

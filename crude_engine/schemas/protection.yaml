@@ -107,6 +107,7 @@ methods:
         source: devmgmt
   auto_disable_reset:
     type: execute
+    key_map: ifindex
     fields: [auto_disable_reset]
     index_filter: '^\d+/\d+$'
 attributes:
